@@ -3,8 +3,10 @@
 // POST /api/guestbook {n,m,i,p}  -> { ok, item, total }
 // POST /api/guestbook {like:id}  -> { ok, l }
 // DELETE /api/guestbook?id=..&key=ADMIN  (set env GUESTBOOK_ADMIN_KEY to enable)
-const URL_ = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-const TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+// 연결할 때 붙는 접두사(예: STORAGE_KV_REST_API_URL)가 달라도 찾도록 끝말로 찾는다.
+function envEnd(ends) { const e = process.env; for (const w of ends) { if (e[w]) return e[w]; } for (const k of Object.keys(e)) { for (const w of ends) { if (k.endsWith('_' + w) && e[k]) return e[k]; } } return ''; }
+const URL_ = envEnd(['KV_REST_API_URL', 'UPSTASH_REDIS_REST_URL']);
+const TOKEN = envEnd(['KV_REST_API_TOKEN', 'UPSTASH_REDIS_REST_TOKEN']);
 const LIST = 'ca:guestbook:v1', COUNT = 'ca:guestbook:count', LIKES = 'ca:guestbook:likes', KEEP = 500, SHOW = 200;
 const ICONS = 8, PLANETS = 8, MAX_N = 16, MAX_M = 60;
 const BAD = [/https?:\/\//i, /www\./i, /\.(com|net|kr|io|ru|cn|xyz|top)\b/i, /<[a-z!/]/i, /(.)\1{9,}/,
