@@ -98,3 +98,11 @@ body.home{background:var(--ink);word-break:keep-all;overflow-wrap:break-word;ove
 .journey-rail button.done i{background:var(--gold-d)}
 .journey-rail button.done.active i{background:var(--gold)}
 @media (prefers-reduced-motion:reduce){.space-object canvas{transition:none}}
+
+/* 함께 보는 밤(event/event.js): 홈 첫 화면을 가리지 않는 작은 알약. 머리띠 바로 아래 왼쪽, 누르면 패널이 아래로 펼쳐진다 */
+.ev-home{position:fixed;left:16px;top:68px;z-index:25;max-width:calc(100vw - 32px)}
+.ev-home:empty{display:none}
+@media (max-width:760px){.ev-home{left:10px;top:58px;max-width:calc(100vw - 20px)}}
+/* 노트 격자를 읽을 때는 알약을 왼쪽 아래로 옮겨 글을 가리지 않는다(패널은 위로 펼친다) */
+.home.below-space .ev-home{top:auto;bottom:14px}
+.home.below-space .ev-home .ev-panel{top:auto;bottom:calc(100% + 8px)}

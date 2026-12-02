@@ -65,18 +65,35 @@ module.exports = async (req, res) => {
       const [steps] = await redis([['LRANGE', 'ca:t:s:' + sid, 0, 299]]);
       return send(200, { ok: true, steps: steps || [] });
     }
-    if (b.act === 'gb') {
-      const [items, lk] = await redis([['LRANGE', 'ca:guestbook:v1', 0, 199], ['HGETALL', 'ca:guestbook:likes']]);
-      const likes = pairs(lk);
-      return send(200, { ok: true, items: (items || []).map(x => { try { const o = JSON.parse(x); o.l = likes[o.id] || 0; return o; } catch (e) { return null; } }).filter(Boolean) });
-    }
-    if (b.act === 'gbdel') {
-      const id = String(parseInt(b.id, 10));
-      const [items] = await redis([['LRANGE', 'ca:guestbook:v1', 0, -1]]);
-      const hit = (items || []).filter(x => { try { return String(JSON.parse(x).id) === id; } catch (e) { return false; } });
-      const cmds = hit.map(x => ['LREM', 'ca:guestbook:v1', 0, x]);
-      if (cmds.length) await redis(cmds);
-      return send(200, { ok: true, removed: hit.length });
+    // ---- 방명록 관리 (공용 도구 _gb.js) ----
+    if (b.act && b.act.indexOf('gb') === 0) {
+      const G = require('./_gb.js'), K = G.K, id = parseInt(b.id, 10);
+      const saveMeta = async f => { const [mr] = await redis([['GET', K.META]]); const M = G.meta(mr); f(M); await redis([['SET', K.META, JSON.stringify(M)]]); return M; };
+      if (b.act === 'gb') {
+        const [raw, lk, mr, rp] = await redis([['LRANGE', K.LIST, 0, -1], ['HGETALL', K.LIKES], ['GET', K.META], ['HGETALL', K.REPS]]);
+        return send(200, { ok: true, items: G.view(G.parse(raw), G.meta(mr), G.pairs(lk), G.pairs(rp), true) });
+      }
+      if (b.act === 'gbpost') {                                     // 작가 글·답글: 이름 COSMIC ATLAS + 작가 배지
+        const m = G.clean(b.m, G.MAX_M, true); if (!m) return send(400, { ok: false, error: 'empty' });
+        let r = 0;
+        if (parseInt(b.r, 10) > 0) { const [raw, mr] = await redis([['LRANGE', K.LIST, 0, G.KEEP - 1], ['GET', K.META]]); const par = G.findParent(G.parse(raw), G.meta(mr), b.r); if (!par) return send(400, { ok: false, error: 'noparent' }); r = par.id; }
+        const [no] = await redis([['INCR', K.COUNT]]);
+        const item = G.makeItem(no, { n: 'COSMIC ATLAS', m, i: 0, p: -1, k: G.tag(b.k, !!r), r, a: 1 });
+        await redis([['LPUSH', K.LIST, JSON.stringify(item)], ['LTRIM', K.LIST, 0, G.KEEP - 1]]);
+        return send(200, { ok: true, item });
+      }
+      if (!(id > 0)) return send(400, { ok: false });
+      if (b.act === 'gbhide') { await saveMeta(M => { if (b.on) { M.h[id] = 1; delete M.ok[id]; } else { delete M.h[id]; M.ok[id] = 1; } }); return send(200, { ok: true }); }
+      if (b.act === 'gbpin') { await saveMeta(M => { if (b.on) M.pin[id] = 1; else delete M.pin[id]; }); return send(200, { ok: true }); }
+      if (b.act === 'gbtag') { const k = G.TAGS.includes(b.k) ? b.k : ''; await saveMeta(M => { M.k[id] = k; }); return send(200, { ok: true }); }
+      if (b.act === 'gbdel') {                                       // 글과 그 답글을 함께 지운다
+        const [items] = await redis([['LRANGE', K.LIST, 0, -1]]);
+        const hit = (items || []).filter(x => { try { const o = JSON.parse(x); return o.id === id || o.r === id; } catch (e) { return false; } });
+        const cmds = hit.map(x => ['LREM', K.LIST, 0, x]);
+        if (cmds.length) await redis(cmds);
+        await saveMeta(M => { ['h', 'ok', 'pin', 'k'].forEach(f => { delete M[f][id]; }); });
+        return send(200, { ok: true, removed: hit.length });
+      }
     }
     return send(400, { ok: false, error: 'act' });
   } catch (e) { return send(500, { ok: false, error: 'server' }); }

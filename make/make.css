@@ -1,0 +1,163 @@
+/* 내 행성 만들기: 위에 큰 픽셀 장면, 아래 조작 셋(별 · 거리 · 대기). 글은 최소, 모양과 색으로 보여 준다. */
+body[data-planet="make"]{--accent:#ffd36e;--accent-2:#ff8a4c}
+.mk{display:grid;gap:calc(var(--u)*6);max-width:1080px;padding-top:calc(var(--u)*5);padding-bottom:calc(var(--u)*12)}
+.mk-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* 장면 */
+.mk-stage{display:grid;gap:14px;min-width:0}
+.mk-view{position:relative;background:var(--ink);box-shadow:0 0 0 var(--u) var(--violet),0 0 0 calc(var(--u)*2) var(--ink);min-width:0;overflow:hidden}
+.mk-view canvas#mkScene{display:block;width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:pan-y}
+.mk-view.flash canvas#mkScene{animation:mkFlash .35s steps(3)}
+@keyframes mkFlash{0%{filter:brightness(1.7)}100%{filter:none}}
+.mk-hud{position:absolute;inset:8px 8px auto 8px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}
+.mk-globe{display:flex;align-items:center;gap:6px;min-width:0;max-width:55%}
+.mk-globe canvas{width:44px;height:44px;flex:none;image-rendering:pixelated}
+.mk-globe b{font-size:13.5px;font-weight:800;color:var(--paper);text-shadow:0 2px 0 rgba(7,5,26,.95);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mk-temp{display:grid;justify-items:end;gap:3px;text-shadow:0 2px 0 rgba(7,5,26,.95),0 0 10px rgba(7,5,26,.7)}
+.mk-temp b{font-size:clamp(30px,8vw,46px);font-weight:900;line-height:1;letter-spacing:-.03em;color:var(--paper)}
+.mk-temp b small{font-size:.5em;font-weight:800;margin-left:2px;color:var(--lav-3)}
+.mk-state{font-size:12.5px;font-weight:800;padding:3px 8px;color:var(--ink);background:var(--paper);text-shadow:none}
+.mk-state.s-lava{background:#ff6a2a}.mk-state.s-rock{background:#e0a466}.mk-state.s-ocean{background:#58a6dc}.mk-state.s-ice{background:#e2f0ff}.mk-state.s-frost{background:#ecc8b4}
+
+/* 발견 알림 · 구경 중 띠 */
+.mk-pop{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:10px;padding:10px 16px 10px 12px;background:var(--paper);color:var(--ink);box-shadow:0 var(--u) 0 var(--ink),0 0 0 var(--u) var(--ink);pointer-events:none;white-space:nowrap}
+.mk-pop.show{animation:mkPop .5s steps(4)}
+@keyframes mkPop{0%{transform:translate(-50%,-30%) scale(.6);opacity:0}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
+.mk-pop canvas{width:35px;height:35px;image-rendering:pixelated}
+.mk-pop span{display:grid;line-height:1.2}
+.mk-pop small{font-size:11.5px;font-weight:800;letter-spacing:.08em;color:#b8501f}
+.mk-pop b{font-size:16px;font-weight:900}
+.mk-browse{position:absolute;left:8px;right:8px;bottom:8px;display:grid;gap:4px;padding:10px 40px 10px 12px;background:rgba(7,5,26,.86);color:var(--lav-3)}
+.mk-browse small{font-size:12px;font-weight:700;color:var(--accent)}
+.mk-browse p{margin:0;font-size:14.5px;line-height:1.5;font-weight:600;color:var(--paper);display:flex;gap:8px;align-items:baseline;overflow-wrap:anywhere}
+.mk-browse .px-tag{flex:none}
+.mk-browse.mk-sent{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px}
+.mk-browse.mk-sent>span{font-size:15px;font-weight:800;color:var(--paper)}
+.mk-x{position:absolute;right:4px;top:4px;width:32px;height:32px;border:0;background:none;color:var(--lav-2);font-size:20px;line-height:1;cursor:pointer}
+.mk-x:hover{color:var(--paper)}
+
+/* 숫자 네 칸 */
+.mk-ctrl{display:grid;gap:14px;align-content:start;min-width:0}
+.mk-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.mk-tile{display:grid;gap:1px;padding:7px 8px;background:var(--night);min-width:0}
+.mk-tile small{font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mk-tile b{font-size:14.5px;font-weight:800;color:var(--paper);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mk-tile.on{box-shadow:inset 0 calc(var(--u)*-1) 0 #55d3a6}.mk-tile.on b{color:#7ff0c4}
+.mk-tile.on2{box-shadow:inset 0 calc(var(--u)*-1) 0 var(--accent)}.mk-tile.on2 b{color:var(--accent)}
+
+/* 별 · 대기 고르기 */
+.mk-stars,.mk-atm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.mk-pick{appearance:none;border:0;cursor:pointer;display:grid;justify-items:center;align-content:center;gap:2px;padding:8px 4px;min-height:84px;background:var(--night);color:var(--lav-3);box-shadow:inset 0 0 0 var(--u) #2f2475;min-width:0}
+.mk-pick canvas{width:45px;height:45px;image-rendering:pixelated}
+.mk-pick span{font-size:13px;font-weight:700;line-height:1.25;text-align:center}
+.mk-pick small{font-size:11px;color:var(--muted);font-family:var(--f-pix);letter-spacing:.04em}
+.mk-pick:hover{background:#150f3a}
+.mk-pick[aria-checked="true"]{background:#1d1650;color:var(--paper);box-shadow:inset 0 0 0 var(--u) var(--accent)}
+.mk-pick[aria-checked="true"] small{color:var(--accent)}
+.mk-pick:active{transform:translateY(var(--u))}
+.mk-pa{min-height:72px}
+.mk-pa canvas{width:36px;height:36px}
+
+/* 거리 */
+.mk-dist{display:grid;gap:4px;padding:10px 12px 8px;background:var(--night)}
+.mk-dhead{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;font-weight:700;color:var(--muted)}
+.mk-dhead output{font-family:var(--f-pix);font-size:17px;font-weight:800;color:var(--accent);letter-spacing:.02em}
+.mk-track{position:relative;height:44px}
+.mk-track canvas{position:absolute;left:12px;right:12px;top:13px;width:calc(100% - 24px);height:18px;image-rendering:pixelated}
+.mk-track input{position:absolute;inset:0;width:100%;height:44px;margin:0;background:none;-webkit-appearance:none;appearance:none;cursor:pointer;touch-action:none}
+.mk-track input::-webkit-slider-runnable-track{height:44px;background:none}
+.mk-track input::-moz-range-track{height:44px;background:none}
+.mk-track input::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:34px;margin-top:5px;background:var(--paper);border:0;box-shadow:inset 0 -4px 0 var(--gold-d),0 0 0 3px var(--ink);cursor:grab}
+.mk-track input::-moz-range-thumb{width:24px;height:34px;background:var(--paper);border:0;border-radius:0;box-shadow:inset 0 -4px 0 var(--gold-d),0 0 0 3px var(--ink);cursor:grab}
+.mk-track input:active::-webkit-slider-thumb{background:var(--accent);cursor:grabbing}
+.mk-track input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mk-ticks{position:relative;height:16px;margin:0 12px;font-family:var(--f-pix);font-size:11px;color:var(--muted)}
+.mk-ticks span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.mk-ticks span:nth-child(1){left:0;transform:none}.mk-ticks span:nth-child(2){left:27.03%}.mk-ticks span:nth-child(3){left:54.07%;color:var(--lav-3)}.mk-ticks span:nth-child(4){left:81.1%}.mk-ticks span:nth-child(5){left:auto;right:0;transform:none}
+
+/* 닮은 실제 행성 + 계산 보기 */
+.mk-twin{appearance:none;border:0;cursor:pointer;display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px;background:var(--night);color:var(--lav-3);text-align:left;box-shadow:inset 0 0 0 var(--u) #2f2475}
+.mk-twin:hover{box-shadow:inset 0 0 0 var(--u) var(--accent)}
+.mk-twin canvas{width:44px;height:44px;flex:none;image-rendering:pixelated}
+.mk-tw-t{display:grid;line-height:1.25;flex:1;min-width:0}
+.mk-tw-t small{font-size:12px;font-weight:700;color:var(--muted)}
+.mk-tw-t b{font-size:19px;font-weight:900;color:var(--paper)}
+.mk-twin i{width:10px;height:10px;border-right:3px solid var(--accent);border-bottom:3px solid var(--accent);transform:rotate(45deg);margin:0 6px 6px 0}
+.mk-twin[aria-expanded="true"] i{transform:rotate(225deg);margin:6px 6px 0 0}
+.mk-why{padding:4px 14px 12px;background:var(--night);margin-top:-14px}
+.mk-cite{display:inline-block;font-size:11.5px;color:var(--muted);margin-left:4px}
+.mk-why dl{margin:0;display:grid}
+.mk-why dl>div{display:grid;gap:2px;padding:9px 0;border-bottom:1px solid #241b5c}
+.mk-why dt{display:flex;gap:8px;align-items:center;font-size:12.5px;font-weight:700;color:var(--muted)}
+.mk-why dd{margin:0;font-size:14px;line-height:1.55;color:var(--lav-3);overflow-wrap:anywhere}
+.mk-why dd b{color:var(--paper)}
+.mk-src{display:inline-block;margin-top:10px;font-size:13px;font-weight:700}
+
+/* 올리기 */
+.mk-post{display:grid;gap:8px;padding:14px;background:var(--night);box-shadow:inset 0 0 0 var(--u) #3f3192}
+.mk-post:focus-within{box-shadow:inset 0 0 0 var(--u) var(--lav)}
+.mk-row{display:flex;gap:8px;align-items:stretch;min-width:0}
+.mk-post input[type=text]{width:100%;min-width:0;border:0;border-radius:0;background:var(--ink);color:var(--c-title);font:inherit;font-size:16px;line-height:1.5;padding:11px 13px;box-shadow:inset 0 0 0 var(--u) #2f2475}
+.mk-post input[type=text]:focus{outline:0;box-shadow:inset 0 0 0 var(--u) var(--accent)}
+.mk-post ::placeholder{color:#7d74c4}
+#mkNm{font-weight:800}
+.mk-line{position:relative}
+.mk-imag{position:absolute;left:8px;top:50%;transform:translateY(-50%);pointer-events:none;font-weight:700}
+.mk-line input[type=text]{padding-left:64px}
+html[data-lang="en"] .mk-line input[type=text]{padding-left:86px}
+.mk-dice,.mk-av,.mk-ic{appearance:none;border:0;padding:0;cursor:pointer;display:grid;place-items:center;flex:none;background:var(--ink);box-shadow:inset 0 0 0 var(--u) #2f2475}
+.mk-dice{width:48px}.mk-dice canvas{width:28px;height:28px;image-rendering:pixelated}
+.mk-dice.roll canvas{animation:mkRoll .4s steps(4)}
+@keyframes mkRoll{to{transform:rotate(360deg)}}
+.mk-av{position:relative;width:48px;height:48px;box-shadow:inset 0 0 0 var(--u) var(--accent)}
+.mk-av canvas{width:35px;height:35px;image-rendering:pixelated}
+.mk-av::after{content:"";position:absolute;right:-4px;bottom:-4px;width:14px;height:14px;background:var(--accent);box-shadow:0 0 0 2px var(--night);clip-path:polygon(15% 30%,85% 30%,50% 80%)}
+.mk-icons{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.mk-ic{aspect-ratio:1;position:relative}
+.mk-ic canvas{width:70%;height:auto;aspect-ratio:1;image-rendering:pixelated}
+.mk-ic[aria-checked="true"]{box-shadow:inset 0 0 0 var(--u) var(--accent);background:#1a1446}
+.mk-ic.locked canvas{opacity:.25}
+.mk-ic.locked::after{content:"";position:absolute;width:30%;height:30%;background:var(--lav-2);clip-path:polygon(20% 45%,20% 25%,35% 10%,65% 10%,80% 25%,80% 45%,90% 45%,90% 100%,10% 100%,10% 45%,30% 45%,30% 30%,40% 22%,60% 22%,70% 30%,70% 45%)}
+.mk-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.mk-go{width:100%;min-height:54px;font-size:18px}
+.mk-go[disabled]{opacity:.55;cursor:default}
+.mk-status{margin:0;min-height:0;font-size:14px;font-weight:700;color:var(--accent-2)}
+.mk-status:empty{display:none}
+.shake{animation:mkShake .3s steps(4)}
+@keyframes mkShake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+
+/* 발견 · 내 행성 · 다른 사람들 */
+.mk-shelf{display:grid;gap:10px;min-width:0}
+.mk-shelf h2{margin:0;font-size:16px;font-weight:800;color:var(--paper);display:flex;align-items:baseline;gap:8px}
+.mk-shelf h2 small{font-family:var(--f-pix);font-size:13px;color:var(--accent)}
+.mk-badges{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.mk-badge{display:grid;justify-items:center;gap:4px;padding:10px 4px 8px;background:rgba(14,10,42,.75);text-align:center;min-width:0}
+.mk-badge canvas{width:35px;height:35px;image-rendering:pixelated}
+.mk-badge span{font-size:12px;font-weight:700;color:var(--muted);line-height:1.25}
+.mk-badge.on{background:var(--night)}
+.mk-badge.on span{color:var(--paper)}
+.mk-badge.new{animation:mkPop2 .6s steps(4)}
+@keyframes mkPop2{0%{transform:scale(.6)}60%{transform:scale(1.12)}100%{transform:none}}
+.mk-reel{list-style:none;margin:0;padding:2px 2px 8px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:thin;scroll-snap-type:x proximity}
+.mk-reel li{flex:none;scroll-snap-align:start}
+.mk-card{appearance:none;border:0;cursor:pointer;display:grid;justify-items:center;gap:2px;width:92px;padding:10px 6px 8px;background:var(--night);color:var(--lav-3);box-shadow:inset 0 0 0 var(--u) #2f2475}
+.mk-card:hover{box-shadow:inset 0 0 0 var(--u) var(--accent)}
+.mk-card canvas{width:48px;height:48px;image-rendering:pixelated}
+.mk-card span{max-width:100%;font-size:12.5px;font-weight:800;color:var(--paper);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mk-card small{font-size:11.5px;color:var(--muted);font-family:var(--f-pix)}
+
+@media (max-width:760px){
+  .mk{gap:calc(var(--u)*6)}
+  .mk-view{margin:0 -16px;box-shadow:none}
+  .mk-stats{gap:3px}
+  .mk-tile{padding:6px 6px}
+  .mk-tile b{font-size:13.5px}
+}
+@media (max-width:370px){.mk-tile small{font-size:10.5px}.mk-tile b{font-size:12.5px}.mk-pick span{font-size:12px}}
+@media (min-width:900px){
+  .mk-stage{grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr);gap:20px;align-items:start}
+  .mk-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mk-view{position:sticky;top:76px}
+  .mk-badges{grid-template-columns:repeat(8,minmax(0,1fr))}
+}
+@media (prefers-reduced-motion:reduce){.mk-view.flash canvas#mkScene,.mk-pop.show,.mk-badge.new,.mk-dice.roll canvas,.shake{animation:none}}

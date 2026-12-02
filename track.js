@@ -10,6 +10,10 @@
   var ls = function (k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
   var ss = function (k, v) { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } };
   var rnd = function (n) { var a = '', c = '0123456789abcdef'; for (var i = 0; i < n; i++) a += c[Math.floor(Math.random() * 16)]; return a; };
+  /* 관제실 바로가기(?notrack=1)로 들어오면 이 브라우저의 방문은 세지 않는다. ?notrack=0 이면 다시 센다. */
+  var nt = (location.search.match(/[?&]notrack=([01])/) || [])[1];
+  if (nt) { ls(OFF, nt); try { var cu = new URL(location.href); cu.searchParams.delete('notrack'); history.replaceState(history.state, '', cu.pathname + cu.search + cu.hash); } catch (e) {} }
+  if (ls(OFF) === '1' && window.va) { try { window.va('beforeSend', function () { return null; }); } catch (e) {} }   // Vercel 통계에서도 빼기
   var off = ls(OFF) === '1' || /HeadlessChrome|bot|crawl|spider/i.test(navigator.userAgent) || navigator.webdriver;
 
   /* 방문자(이 기기)와 세션(이 탭) */
