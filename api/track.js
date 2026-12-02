@@ -66,9 +66,12 @@ module.exports = async (req, res) => {
   if (m) {
     add('ses'); add('ses:' + (Number(m.nv) ? 'new' : 'ret')); add('land:' + pathOk(s(m.land, 60))); add('ref:' + (s(m.ref, 40) || '(direct)'));
     add('dev:' + (m.dev === 'm' ? 'mobile' : 'desktop')); add('lang:' + (m.lang === 'en' ? 'en' : 'ko')); add('hr:' + kstHour(now)); add('visitn:' + visB(Number(m.k) || 1));
+    const hd = k => { try { return decodeURIComponent(String(req.headers[k] || '')).replace(/[^\p{L}\p{N} .\-]/gu, '').slice(0, 30); } catch (e) { return ''; } };
+    const cc = hd('x-vercel-ip-country') || '??', rg = hd('x-vercel-ip-country-region'), city = hd('x-vercel-ip-city');
+    add('geo:' + cc); if (rg) add('region:' + cc + '-' + rg); if (city) add('city:' + cc + ' ' + city); m.geo = cc + (city ? ' ' + city : '');
     if (Number(m.inapp)) add('inapp'); if (m.utm) add('utm:' + s(m.utm, 30));
     const gap = Number(m.gap); if (gap >= 0) add('gap:' + (gap < 1 ? '0' : gap < 2 ? '1' : gap < 7 ? '2-6' : gap < 30 ? '7-29' : '30+'));
-    cmds.push(['LPUSH', 'ca:t:sids', JSON.stringify({ s: sid, v: vid.slice(0, 8), at: now, nv: Number(m.nv) ? 1 : 0, k: Number(m.k) || 1, ref: s(m.ref, 40), dev: m.dev === 'm' ? 'm' : 'd', lang: m.lang === 'en' ? 'en' : 'ko', land: pathOk(s(m.land, 60)), inapp: Number(m.inapp) ? 1 : 0 })]);
+    cmds.push(['LPUSH', 'ca:t:sids', JSON.stringify({ s: sid, v: vid.slice(0, 8), at: now, nv: Number(m.nv) ? 1 : 0, k: Number(m.k) || 1, ref: s(m.ref, 40), dev: m.dev === 'm' ? 'm' : 'd', lang: m.lang === 'en' ? 'en' : 'ko', land: pathOk(s(m.land, 60)), inapp: Number(m.inapp) ? 1 : 0, geo: s(m.geo, 34) })]);
     cmds.push(['LTRIM', 'ca:t:sids', 0, 499]);
   }
   for (const f in inc) cmds.push(['HINCRBY', H, f, inc[f]]);

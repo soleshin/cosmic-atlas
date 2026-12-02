@@ -111,7 +111,7 @@ function render(){
   h+='<div class="bar">'+[1,7,30].map(function(n){return '<button class="chip" data-d="'+n+'" aria-pressed="'+(days===n)+'">'+(n===1?'오늘':n+'일')+'</button>';}).join('')+
      '<button class="chip" id="rf">새로고침</button><span class="sp"></span><label class="tog"><input type="checkbox" id="me" '+(localStorage.getItem('ca-track-off')==='1'?'checked':'')+'> 이 기기 방문 제외</label></div>';
   h+='<div class="grid">'+
-    kpi(D.uv,'방문자 (기기)')+kpi(ses,'세션')+kpi(pv,'페이지 조회')+kpi(pct(ret,ses),'재방문 세션')+kpi(tcnt?fmt(tsum/tcnt):'–','페이지당 머문 시간')+kpi(ses?(pv/ses).toFixed(1):'–','세션당 페이지')+kpi(D.gbLive,'방명록 글')+kpi(A['gb:like']||0,'별 주기')+
+    kpi(D.uv,'방문자 (기기)')+kpi(ses,'세션')+kpi(pv,'페이지 조회')+kpi(pct(ret,ses),'재방문 세션')+kpi(tcnt?fmt(tsum/tcnt):'–','페이지당 머문 시간')+kpi(ses?fmt(tsum/ses):'–','세션당 머문 시간')+kpi(ses?(pv/ses).toFixed(1):'–','세션당 페이지')+kpi(D.gbLive,'방명록 글')+kpi(A['gb:like']||0,'별 주기')+
   '</div>';
   /* 날짜별 */
   var mx=Math.max.apply(null,D.uvDay.concat(D.perDay.map(function(d){return d.ses||0;})).concat([1]));
@@ -142,6 +142,7 @@ function render(){
   h+='<div class="cols"><section class="card"><h2>어디서 왔나</h2>'+bars(pick(A,'ref:'))+'<h3>처음 들어온 페이지</h3>'+bars(pick(A,'land:'),0,nm)+'<h3>앱 안 브라우저 (인스타·카톡 등)</h3>'+bars([['앱 안',A.inapp||0],['그 밖',ses-(A.inapp||0)]])+'</section>';
   h+='<section class="card"><h2>누가 왔나</h2>'+bars([['처음',A['ses:new']||0],['다시',A['ses:ret']||0]])+'<h3>몇 번째 방문</h3>'+bars(['1','2','3','4-5','6-10','11+'].map(function(b){return [b+'번째',A['visitn:'+b]||0];}))+
      '<h3>지난 방문 뒤 며칠 만에</h3>'+bars(['0','1','2-6','7-29','30+'].map(function(b){return [b+'일',A['gap:'+b]||0];}))+'<h3>기기 · 언어</h3>'+bars(pick(A,'dev:').concat(pick(A,'lang:')))+'</section></div>';
+  h+='<div class="cols"><section class="card"><h2>지역 (나라 · 시도)</h2>'+bars(pick(A,'geo:'))+'<h3>시도</h3>'+bars(pick(A,'region:').slice(0,15))+'</section><section class="card"><h2>도시</h2>'+bars(pick(A,'city:').slice(0,20))+'<p class="note">접속 주소로 추정한 대략의 위치입니다. 주소 자체는 저장하지 않습니다.</p></section></div>';
   h+='<section class="card"><h2>들어온 시각</h2>'+bars(Array.from({length:24},function(_,i){return [i+'시',A['hr:'+i]||0];}))+'</section>';
   h+='<section class="card"><h2>새 기능 반응</h2>'+bars(pick(A,'ui:').slice(0,30))+'</section>';
   /* 오류 */
@@ -149,7 +150,7 @@ function render(){
   h+='<section class="card"><h2>화면 오류</h2>'+(errs.length?bars(errs):'<p class="empty">없음</p>')+'</section>';
   /* 최근 동선 */
   h+='<section class="card"><h2>최근 방문 동선</h2><div class="ses" id="ses">'+(D.sessions.length?D.sessions.slice(0,60).map(function(s){var d=new Date(s.at+9*3600e3);
-    return '<button data-s="'+esc(s.s)+'"><b>'+(d.getUTCMonth()+1)+'/'+d.getUTCDate()+' '+String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0')+'</b> · '+(s.nv?'처음':s.k+'번째')+' · '+(s.dev==='m'?'폰':'PC')+(s.inapp?' (앱 안)':'')+' · '+esc(s.ref||'직접')+' → '+esc(nm(s.land))+'</button><div class="steps" hidden></div>';}).join(''):'<p class="empty">아직 없음</p>')+'</div><p class="note">동선은 7일 동안만 남습니다. 방문자는 기기마다 무작위 번호로만 구분합니다.</p></section>';
+    return '<button data-s="'+esc(s.s)+'"><b>'+(d.getUTCMonth()+1)+'/'+d.getUTCDate()+' '+String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0')+'</b> · '+(s.nv?'처음':s.k+'번째')+' · '+(s.dev==='m'?'폰':'PC')+(s.inapp?' (앱 안)':'')+(s.geo?' · '+esc(s.geo):'')+' · '+esc(s.ref||'직접')+' → '+esc(nm(s.land))+'</button><div class="steps" hidden></div>';}).join(''):'<p class="empty">아직 없음</p>')+'</div><p class="note">동선은 7일 동안만 남습니다. 방문자는 기기마다 무작위 번호로만 구분합니다.</p></section>';
   /* 방명록 */
   h+='<section class="card"><h2>방명록 관리</h2><div class="gb" id="gb"><button class="chip" id="gbload">글 불러오기</button></div></section>';
   /* 사용량 */
