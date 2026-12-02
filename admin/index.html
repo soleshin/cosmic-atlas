@@ -86,6 +86,7 @@ td.k{word-break:break-all}
 .err{color:var(--p);font-size:13px;min-height:1.4em;margin:8px 0 0}
 a{color:var(--y)}
 .empty{color:var(--t3);font-size:13px}
+.gb .del,#gb button.del{background:#5a1f3a!important;color:#ffc2d8!important;box-shadow:inset 0 0 0 1px #a04a6e!important}
 </style>
 </head>
 <body>
@@ -134,6 +135,7 @@ function render(){
   var h='';
   h+='<h1>관제실</h1><p class="sub">익명 방문 기록 · 한국 시간 기준 · '+esc(D.days[0])+' ~ '+esc(D.days[D.days.length-1])+'</p>';
   h+='<nav class="go"><a href="/?notrack=1" target="_blank" rel="noopener">사이트 구경 ↗</a><a class="s" href="/play/?notrack=1" target="_blank" rel="noopener">게임</a><a class="s" href="/guestbook/?notrack=1" target="_blank" rel="noopener">방명록</a><a class="s" href="/make/?notrack=1" target="_blank" rel="noopener">내 행성</a><a class="s" href="/index.html?notrack=1#archive" target="_blank" rel="noopener">노트</a></nav><p class="note" style="margin:-6px 0 12px">여기서 열면 그 브라우저의 방문은 통계에 들어가지 않습니다 (Vercel 통계 포함).</p>';
+  h+='<section class="card" id="gbcard"><h2>방명록 관리</h2><div class="gb" id="gb"><p class="empty">불러오는 중…</p></div></section>';
   h+='<div class="bar">'+[1,7,30].map(function(n){return '<button class="chip" data-d="'+n+'" aria-pressed="'+(days===n)+'">'+(n===1?'오늘':n+'일')+'</button>';}).join('')+
      '<button class="chip" id="rf">새로고침</button><span class="sp"></span><label class="tog"><input type="checkbox" id="me" '+(localStorage.getItem('ca-track-off')==='1'?'checked':'')+'> 이 기기 방문 제외</label></div>';
   h+='<div class="grid">'+
@@ -179,7 +181,6 @@ function render(){
     return '<button data-s="'+esc(s.s)+'"><b>'+(d.getUTCMonth()+1)+'/'+d.getUTCDate()+' '+String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0')+'</b> · '+(s.nv?'처음':s.k+'번째')+' · '+(s.dev==='m'?'폰':'PC')+(s.inapp?' (앱 안)':'')+(s.geo?' · '+esc(s.geo):'')+' · '+esc(s.ref||'직접')+' → '+esc(nm(s.land))+'</button><div class="steps" hidden></div>';}).join(''):'<p class="empty">아직 없음</p>')+'</div><p class="note">동선은 7일 동안만 남습니다. 방문자는 기기마다 무작위 번호로만 구분합니다.</p></section>';
   /* 방명록 */
   h+='<section class="card" id="gbstat"><h2>방명록 현황</h2><p class="empty">불러오는 중…</p></section>';
-  h+='<section class="card"><h2>방명록 관리</h2><div class="gb" id="gb"><button class="chip" id="gbload">글 불러오기</button></div></section>';
   /* 사용량 */
   h+='<section class="card"><h2>사용량</h2><p>이번 달 저장소 명령(방문 기록분): <b>'+D.cmdsMonth.toLocaleString()+'</b> / 500,000 (무료 한도, 방명록 읽기·쓰기는 따로)</p><p class="note">페이지 조회 수·유입·국가는 <a href="https://vercel.com/soleshin11-5944/cosmic-atlas/analytics" target="_blank" rel="noopener">Vercel Analytics</a>에서도 볼 수 있습니다 (월 5만 건 무료).</p><p><button class="chip" id="out">로그아웃</button></p></section>';
   app.innerHTML=h;
@@ -191,7 +192,8 @@ function render(){
     call({act:'session',sid:b.dataset.s}).then(function(j){ box.textContent=(j.steps||[]).map(function(x){var p=x.split('|');var t=Number(p[0]);var nmz={view:'열기',leave:'떠남',click:'누름',planet:'행성',run_start:'게임 시작',card:'카드',ending:'결말',restart:'다시',mat:'재료',discover:'발견',hint:'힌트',undo:'되돌리기',win:'완성',clear:'성공',gb_post:'방명록 글',gb_like:'별 주기',err:'오류',ui:'기능'}[p[1]]||p[1];
       var dt=p[3]||''; if(p[1]==='mat'||p[1]==='discover') dt=NM.gs[dt]||dt; else if(p[1]==='ending') dt=(NM.sse[dt.split(' ')[0]]||dt.split(' ')[0])+' '+(dt.split(' ')[1]||''); else if(p[1]==='card'){var q=dt.split('.');dt=q[0]+'. '+(NM.ssc[q[1]]||q[1]);} else if(p[1]==='planet') dt=NM.pl[dt]||dt; else if(p[1]==='view'&&dt) dt='← '+nm(dt);
       return (t<60?t+'s':Math.floor(t/60)+'m'+(t%60)+'s').padStart(7)+'  '+nmz.padEnd(5)+' '+nm(p[2])+(dt?'  · '+dt:'');}).join('\n')||'(기록 없음)'; });};});
-  document.getElementById('gbload').onclick=gbLoad;
+  var gl=document.getElementById('gbload'); if(gl) gl.onclick=gbLoad;
+  gbLoad();
   gbStats(A);
 }
 function gbStats(A){ var box=document.getElementById('gbstat'); if(!box) return;
@@ -224,7 +226,7 @@ function gbLoad(){ var box=document.getElementById('gb'); box.textContent='…';
         (it.k?'<span class="bd k-'+esc(it.k)+'">'+(GBK.filter(function(g){return g[0]===it.k;})[0]||['',''])[1]+'</span>':'')+(it.ev?'<span class="bd">'+esc(it.ev)+'</span>':'')+(it.w?'<span class="bd">행성 '+esc(it.w.nm||'')+'</span>':'')+(it.rep?'<span class="bd red">신고 '+it.rep+'</span>':'')+(it.hid?'<span class="bd red">숨김</span>':'')+(it.pin?'<span class="bd k-know">고정</span>':'')+'</small>'+
         '<span class="acts"><button data-a="hide" data-id="'+it.id+'">'+(it.hid?'되살리기':'숨기기')+'</button>'+(rp?'':'<button data-a="pin" data-id="'+it.id+'" aria-pressed="'+!!it.pin+'">'+(it.pin?'고정 풀기':'고정')+'</button>')+
         GBK.map(function(g){return '<button data-a="tag" data-k="'+g[0]+'" data-id="'+it.id+'" aria-pressed="'+((it.k||'')===g[0])+'">'+g[1]+'</button>';}).join('')+
-        (rp?'':'<button data-a="re" data-id="'+it.id+'">작가 답글</button>')+'<button class="del" data-id="'+it.id+'">지우기</button></span></div>';};
+        (rp?'':'<button data-a="re" data-id="'+it.id+'">작가 답글</button>')+'<button class="del" data-id="'+it.id+'">삭제</button></span></div>';};
     var h='<div class="gbw"><b>작가로 올리기'+(gbW.r?' · #'+gbW.r+' 에 답글 <button id="gbwx" aria-label="답글 취소">×</button>':'')+'</b><textarea id="gbwm" placeholder="COSMIC ATLAS 이름과 작가 배지로 올라갑니다"></textarea><div class="row">'+
       GBK.filter(function(g){return !gbW.r||g[0]!=='ask';}).map(function(g){return '<button data-wk="'+g[0]+'" aria-pressed="'+(gbW.k===g[0])+'">'+g[1]+'</button>';}).join('')+'<span class="sp"></span><button class="go" id="gbwgo">올리기</button></div><p class="err" id="gbwer"></p></div>';
     h+='<div class="row acts" style="margin-bottom:8px">'+[['','전체 '+all.length],['rep','신고됨'],['hid','숨김'],['pin','고정']].map(function(f){return '<button data-f="'+f[0]+'" aria-pressed="'+(gbF===f[0])+'">'+f[1]+'</button>';}).join('')+'<button id="gbre">새로고침</button></div>';
@@ -242,7 +244,7 @@ function gbLoad(){ var box=document.getElementById('gb'); box.textContent='…';
       else if(b.dataset.a==='pin') act({act:'gbpin',id:id,on:!it.pin});
       else if(b.dataset.a==='tag') act({act:'gbtag',id:id,k:b.dataset.k});
       else if(b.dataset.a==='re'){ gbW={k:'',r:id}; gbLoad(); setTimeout(function(){var t=document.getElementById('gbwm'); if(t){t.focus(); t.scrollIntoView({block:'center'});}},50); } };});
-    box.querySelectorAll('.del').forEach(function(b){b.onclick=function(){ if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='한 번 더';return;} call({act:'gbdel',id:b.dataset.id}).then(gbLoad); };}); }); }
+    box.querySelectorAll('.del').forEach(function(b){b.onclick=function(){ if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='정말 삭제';setTimeout(function(){b.dataset.armed='';b.textContent='삭제';},4000);return;} b.disabled=true;b.textContent='삭제 중…'; call({act:'gbdel',id:b.dataset.id}).then(gbLoad); };}); }); }
 start();
 })();
 </script>
