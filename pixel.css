@@ -6,13 +6,18 @@
 :root{
   --u:3px;
   --ink:#07051a; --night:#0e0a2a; --deep:#17113f; --violet:#2f2475; --violet-2:#4b3196; --violet-3:#5a4bb0;
-  --lav:#8a7fd6; --lav-2:#b9b0f0; --lav-3:#e4e0ff; --paper:#fffbea; --muted:#a9a1e0;
+  /* 글자 색은 3단: 제목 --paper(따뜻한 크림) · 본문 --lav-3(연보라빛 흰색) · 보조 --muted/--lav-2(차분한 라벤더). 강조는 --gold 하나. */
+  --lav:#8a7fd6; --lav-2:#b6aeea; --lav-3:#ebe8ff; --paper:#fff3d6; --muted:#a59ddc;
+  --c-title:var(--paper); --c-body:var(--lav-3); --c-sub:var(--muted); --c-key:var(--gold);
+  /* 크기 4단과 라벨 자간, 제목 그림자(한 가지: 아래로 딱 한 칸) */
+  --fs-title:clamp(26px,3.2vw,40px); --fs-sub:clamp(17px,1.7vw,20px); --fs-body:15.5px; --fs-label:12px; --ls-label:.16em;
+  --title-shadow:0 2px 0 rgba(7,5,26,.9);
   --gold:#ffd36e; --gold-d:#c98a2e; --gold-l:#fff4c8; --ember:#ff8a4c; --ember-d:#b8501f; --ember-l:#ffc49a;
   --rose:#ff5fa2; --rose-l:#ffb0d0; --teal:#55d3a6;
   /* 행성이 바꿔 끼우는 주인공 색 (기본: 사이트 공통) */
   --accent:var(--gold); --accent-d:var(--gold-d); --accent-l:var(--gold-l);
   --accent-2:var(--ember); --accent-2-d:var(--ember-d); --accent-2-l:var(--ember-l);
-  --f-pix:"Pixelify Sans", "Pretendard Variable", Pretendard, Inter, "Noto Sans KR", ui-monospace, monospace;
+  --f-pix:"Pretendard Variable", Pretendard, Inter, "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; /* 라벨·숫자도 프리텐다드: 자간으로만 구분한다 */
   --f-body:"Pretendard Variable", Pretendard, Inter, "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   --maxw:1140px;
   color-scheme:dark;
@@ -21,15 +26,16 @@
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
-body{margin:0;background:var(--ink);color:var(--paper);font-family:var(--f-body);font-size:15.5px;line-height:1.65;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--ink);color:var(--c-body);font-family:var(--f-body);font-size:var(--fs-body);line-height:1.65;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+h1,h2,h3,h4{color:var(--c-title)}
 a{color:var(--accent)}
 button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 canvas.px,img.px{image-rendering:pixelated;image-rendering:crisp-edges}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 #sky{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:0;pointer-events:none}
-/* 규칙 6: 하늘 바로 위에 놓이는 글은 픽셀 외곽선을 두른다 */
-.px-outline,.px-page .lede,.px-page .px-label,.px-page .hub-rec>span,.px-page .hub-foot{text-shadow:1px 1px 0 var(--ink),-1px 1px 0 var(--ink),1px -1px 0 var(--ink),-1px -1px 0 var(--ink),0 2px 0 var(--ink)}
+/* 규칙 6: 하늘 바로 위에 놓이는 글에는 제목과 같은 그림자 한 줄만 */
+.px-outline,.px-page .lede,.px-page .px-label,.px-page .hub-rec>span,.px-page .hub-foot{text-shadow:var(--title-shadow)}
 .px-page{position:relative;z-index:1}
 .px-wrap{max-width:var(--maxw);margin:0 auto;padding:0 16px}
 
@@ -44,45 +50,52 @@ html[data-lang="en"] body [lang="ko"]{display:none!important}
 .px-win{position:relative;background:var(--ink);box-shadow:0 0 0 var(--u) var(--violet-3),0 0 0 calc(var(--u)*2) var(--ink)}
 
 /* 라벨, 칩, 태그 */
-.px-label{font-family:var(--f-pix);font-size:14px;letter-spacing:.12em;color:var(--accent);margin:0 0 10px;display:flex;align-items:center;gap:8px;text-transform:uppercase}
+.px-label{font-family:var(--f-pix);font-size:var(--fs-label);font-weight:600;letter-spacing:var(--ls-label);color:var(--accent);margin:0 0 10px;display:flex;align-items:center;gap:8px;text-transform:uppercase}
 .px-label::before{content:"";width:calc(var(--u)*3);height:calc(var(--u)*3);background:var(--accent-2);transform:rotate(45deg);flex:none}
-.px-chip{font-family:var(--f-pix);font-size:14px;padding:calc(var(--u)*1.2) calc(var(--u)*3);background:var(--ink);color:var(--lav-3);box-shadow:inset 0 0 0 var(--u) var(--lav);display:inline-flex;gap:6px;align-items:center}
+.px-chip{font-family:var(--f-pix);font-size:13px;font-weight:500;letter-spacing:.04em;padding:calc(var(--u)*1.2) calc(var(--u)*3);background:var(--ink);color:var(--lav-3);box-shadow:inset 0 0 0 var(--u) var(--lav);display:inline-flex;gap:6px;align-items:center}
 .px-chip b{color:var(--accent);font-weight:600}
 .px-tag{display:inline-block;font-size:12px;padding:1px calc(var(--u)*2.5);background:#241b5c;color:var(--lav-3);box-shadow:inset 0 0 0 1px #3f3192}
 .px-tag.is-gold{background:var(--accent);color:var(--ink);box-shadow:none}
 .px-tag.is-ember{background:var(--accent-2);color:var(--ink);box-shadow:none}
 
-/* 단추 */
-.px-btn{border:0;cursor:pointer;text-decoration:none;font-family:var(--f-body);font-size:16px;font-weight:700;color:var(--ink);background:var(--accent);padding:calc(var(--u)*3.5) calc(var(--u)*7);box-shadow:inset calc(var(--u)*-1) calc(var(--u)*-1) 0 var(--accent-d),inset var(--u) var(--u) 0 var(--accent-l);display:inline-flex;align-items:center;gap:10px}
-.px-btn::after{content:"";width:calc(var(--u)*3);height:calc(var(--u)*3);background:currentColor;transform:rotate(45deg)}
+/* 단추는 두 가지: 주 단추 = 노랑 채움(.px-btn), 보조 단추 = 테두리만(.is-ghost · 예전 이름 .is-lav) */
+.px-btn{border:0;cursor:pointer;text-decoration:none;font-family:var(--f-body);font-size:16px;font-weight:700;line-height:1.3;color:var(--ink);background:var(--accent);padding:calc(var(--u)*3.5) calc(var(--u)*7);box-shadow:inset 0 calc(var(--u)*-1) 0 var(--accent-d);display:inline-flex;align-items:center;justify-content:center;gap:10px;text-shadow:none}
+.px-btn::after{content:"";width:calc(var(--u)*2);height:calc(var(--u)*2);background:currentColor;transform:rotate(45deg)}
 .px-btn:hover{filter:brightness(1.08)}
-.px-btn:active{transform:translate(var(--u),var(--u))}
-.px-btn.is-ember,.px-btn.is-accent2{background:var(--accent-2);box-shadow:inset calc(var(--u)*-1) calc(var(--u)*-1) 0 var(--accent-2-d),inset var(--u) var(--u) 0 var(--accent-2-l)}
-.px-btn.is-lav{background:var(--lav-2);box-shadow:inset calc(var(--u)*-1) calc(var(--u)*-1) 0 #6e5bc8,inset var(--u) var(--u) 0 #f0edff}
+.px-btn:active{transform:translate(0,var(--u))}
+.px-btn.is-ember,.px-btn.is-accent2{background:var(--accent-2);box-shadow:inset 0 calc(var(--u)*-1) 0 var(--accent-2-d)}
+.px-btn.is-ghost,.px-btn.is-lav{background:rgba(7,5,26,.55);color:var(--c-body);box-shadow:inset 0 0 0 var(--u) var(--lav)}
+.px-btn.is-ghost:hover,.px-btn.is-lav:hover{filter:none;color:var(--c-title);box-shadow:inset 0 0 0 var(--u) var(--accent)}
+.px-btn.is-ghost::after,.px-btn.is-lav::after{display:none}
 .px-btn.is-small{font-size:14px;padding:calc(var(--u)*2.5) calc(var(--u)*5)}
 
-/* 제목 글자: 프리텐다드에 금빛 그라데이션과 픽셀식 그림자 */
-.px-title{font-family:var(--f-body);font-weight:800;letter-spacing:-.01em;line-height:1.15;text-wrap:balance;color:var(--paper);background:linear-gradient(180deg,var(--accent-l) 0%,var(--accent) 45%,var(--accent-2) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(1px 0 0 var(--ink)) drop-shadow(-1px 0 0 var(--ink)) drop-shadow(0 1px 0 var(--ink)) drop-shadow(0 -1px 0 var(--ink)) drop-shadow(var(--u) var(--u) 0 #2f2475)}
-.px-title.is-lav{background:linear-gradient(180deg,#fff 0%,var(--lav-3) 45%,var(--lav-2) 100%);-webkit-background-clip:text;background-clip:text}
+/* 제목 글자(한 가지 방식): 크림에서 그 페이지·행성의 강조색으로 내려가는 그라데이션 + 아래로 딱 한 칸 떨어진 단단한 픽셀 그림자(흐림 없음).
+   background-clip:text 를 못 쓰는 브라우저에서는 크림 단색 + 같은 그림자. 본문·보조 글자는 언제나 단색. */
+.px-title{font-family:var(--f-body);font-weight:800;letter-spacing:-.025em;line-height:1.22;text-wrap:balance;color:var(--c-title);text-shadow:var(--title-shadow)}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+  .px-title{background:linear-gradient(180deg,var(--c-title) 0%,var(--c-title) 38%,var(--accent-l,var(--c-title)) 62%,var(--accent) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 var(--u) 0 rgba(7,5,26,.92));padding-bottom:.06em}
+  .px-title.is-lav{background:linear-gradient(180deg,#fff 0%,var(--lav-3) 45%,var(--lav-2) 100%);-webkit-background-clip:text;background-clip:text}
+}
+.px-title.is-lav{color:var(--c-body)}
 
 /* 공통 머리띠 */
 .site-header{position:sticky;top:0;z-index:20;background:rgba(7,5,26,.92);border-bottom:var(--u) solid var(--violet);backdrop-filter:blur(2px)}
 .site-header .px-wrap{display:flex;align-items:center;gap:18px;min-height:58px;flex-wrap:wrap}
-.site-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--paper);font-family:var(--f-pix);font-weight:700;font-size:17px;letter-spacing:.14em}
+.site-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--c-title);font-family:var(--f-pix);font-weight:700;font-size:15px;letter-spacing:var(--ls-label)}
 .site-brand canvas{width:30px;height:30px}
 .site-nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
-.site-nav a{font-size:14px;font-weight:600;color:var(--lav-3);text-decoration:none;padding:6px 10px}
+.site-nav a{font-size:14px;font-weight:600;color:var(--c-body);text-decoration:none;padding:6px 10px}
 .site-nav a:hover,.site-nav a[aria-current="page"]{color:var(--ink);background:var(--accent)}
 .lang-toggle{display:inline-flex;box-shadow:inset 0 0 0 var(--u) var(--lav);background:var(--ink)}
-.lang-toggle button{border:0;background:none;cursor:pointer;font-family:var(--f-pix);font-size:13px;letter-spacing:.08em;color:var(--lav-2);padding:6px 10px}
-.lang-toggle button[aria-pressed="true"]{background:var(--accent-2);color:var(--ink)}
+.lang-toggle button{border:0;background:none;cursor:pointer;font-family:var(--f-pix);font-size:var(--fs-label);font-weight:600;letter-spacing:.08em;color:var(--c-sub);padding:6px 10px}
+.lang-toggle button[aria-pressed="true"]{background:var(--accent);color:var(--ink)}
 /* 모바일: 로고 · 메뉴 3개 · KO/EN이 한 줄에 들어온다 (글자 상표는 숨기고 작은 행성 로고만) */
 @media (max-width:760px){.site-header .px-wrap{gap:4px 6px;padding:5px 10px;min-height:50px}.site-brand{font-size:0;letter-spacing:0;gap:0}.site-brand .brand-text{display:none}.site-brand canvas{width:28px;height:28px}.site-nav{margin-left:auto;flex-wrap:nowrap;gap:0}.site-nav a{padding:8px 7px;font-size:13.5px;white-space:nowrap}.lang-toggle{margin-left:2px}.lang-toggle button{padding:7px 7px;font-size:12px}}
 
 /* 공통 바닥글 */
 .site-footer{position:relative;z-index:1;margin-top:48px;border-top:var(--u) solid var(--violet);background:rgba(7,5,26,.9)}
 .site-footer .px-wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:22px;padding-bottom:28px;font-size:13px;color:var(--muted)}
-.site-footer .wordmark{font-family:var(--f-pix);letter-spacing:.14em;color:var(--lav-2)}
+.site-footer .wordmark{font-family:var(--f-pix);font-weight:600;font-size:var(--fs-label);letter-spacing:var(--ls-label);color:var(--lav-2)}
 .site-footer a{color:var(--lav-2)}
 
 /* 행성별 주인공 색 (제안값). 그림 팔레트는 행성마다 따로 정한다. */

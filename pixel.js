@@ -45,6 +45,7 @@
   const SPACE = ['#07051a','#0b0822','#100b2e','#17113f'].map(hex2u);   // 위(칠흑) → 아래(깊은 보라)
   const STAR  = ['#8a7fd6','#c8bff5','#fffbea'].map(hex2u);
   const DIM   = ['#2f2475','#4b3d8a','#8a7fd6'].map(hex2u);
+  const WARMPINK = ['#8a7fd6','#b8a06a','#b07aa8'].map(hex2u);
   const reduced = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
   const sky = { cv:null, g:null, base:null, W:0, H:0, sparks:[], comet:null, nextComet:0, last:0, raf:0 };
   function paintSkyBase(){
@@ -55,7 +56,7 @@
       const f = Math.max(0, Math.min(1, 0.04 + 0.92 * (y / H) + 0.06 * (x / W - 0.5))) * n; let i = Math.floor(f); const fr = f - i;
       if (fr > 0.5 + w) i++; else if (fr > 0.5 - w && bay(x,y) < (fr - 0.5 + w) / (2 * w)) i++;
       let c = SPACE[Math.min(n, i)];
-      const s = hsh(x+0.3,y+0.7); if (s < 0.0026) c = DIM[s < 0.0003 ? 2 : s < 0.0011 ? 1 : 0];
+      const s = hsh(x+0.3,y+0.7); if (s < 0.0026) c = s < 0.0003 ? WARMPINK[(x + y) % 3] : DIM[s < 0.0011 ? 1 : 0]; // 밝은 별은 흰보라·연노랑·연분홍 세 가지
       buf[y*W+x] = c;
     }
     g.putImageData(img,0,0); sky.base = base;

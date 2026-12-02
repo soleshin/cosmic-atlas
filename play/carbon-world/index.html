@@ -87,7 +87,7 @@ html[data-lang="en"] body [lang="ko"]{display:none!important}
   function cleared(){ var q=rd(); if(q[ME]&&q[ME].cleared) return; q[ME].cleared=true; q[ME].at=Date.now(); wr(q); paint(); }
   function scan(){ var n=document.getElementById('next'); if(n && n.offsetParent!==null) return cleared();
     var els=document.querySelectorAll('button,a,div,span,h2,h3,p'); for (var i=0;i<els.length;i++){ var t=els[i].textContent||''; if(t.length<40 && /성공\s*·\s*다음 행성/.test(t) && els[i].offsetParent!==null) return cleared(); } }
-  var mo=new MutationObserver(function(){ clearTimeout(mo._t); mo._t=setTimeout(scan,120); });
+  var mo=new MutationObserver(function(){ if(mo._t) return; mo._t=setTimeout(function(){ mo._t=0; scan(); },200); });
   document.addEventListener('DOMContentLoaded', function(){ mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden','style']}); scan(); });
   document.addEventListener('click', function(e){ var b=e.target.closest&&e.target.closest('button,a'); if(!b||b.closest('.stage-bar')||b.closest('.site-header'))return; var t=(b.textContent||'').trim(); if(b.id==='next' || (t.length<30 && /다음 행성/.test(t))){ e.preventDefault(); e.stopPropagation(); cleared(); location.href=NEXT; } }, true);
 })();

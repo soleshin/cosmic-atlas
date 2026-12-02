@@ -4,7 +4,6 @@
 body.home{background:var(--ink);word-break:keep-all;overflow-wrap:break-word;overflow-x:hidden}
 .home h1,.home h2,.home h3,.home p{margin:0}
 .home main{position:relative;z-index:1}
-.home #sky{opacity:1}
 .home .skip-link{position:fixed;left:8px;top:-60px;z-index:50;background:var(--gold);color:var(--ink);font-weight:700;padding:8px 12px;text-decoration:none}
 .home .skip-link:focus{top:8px}
 
@@ -21,63 +20,64 @@ body.home{background:var(--ink);word-break:keep-all;overflow-wrap:break-word;ove
 .space-object canvas{display:block;width:100%;height:100%}
 .space-object:focus-visible{outline-offset:calc(var(--u)*-8)}
 
-.stop{position:absolute;left:0;right:0;bottom:74px;z-index:30;padding:0 20px;text-align:center;display:flex;flex-direction:column;align-items:center;--hue:var(--gold);
-  text-shadow:1px 1px 0 var(--ink),-1px 1px 0 var(--ink),1px -1px 0 var(--ink),-1px -1px 0 var(--ink)}
-.stop-label{font:500 13px/1.4 var(--f-pix);letter-spacing:.1em;color:var(--lav-2)}
-.stop-label b{color:var(--hue);font-weight:700}
-.stop-label span{margin-left:12px;color:var(--lav-3)}
-.stop-name{font:800 clamp(28px,3.4vw,42px)/1.2 var(--f-body);letter-spacing:-.03em;color:var(--paper);margin-top:6px!important;text-wrap:balance}
-.stop-line{font:600 17px/1.6 var(--f-body);color:var(--gold-l);margin-top:6px!important;max-width:32em;text-wrap:balance}
-.stop-actions{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px;margin-top:18px;text-shadow:none}
-.stop-actions .px-btn{min-height:44px}
-.stop-soon{font:600 13px/1.4 var(--f-body);color:var(--lav-2);padding:6px 10px;box-shadow:inset 0 0 0 1px var(--violet-3);background:rgba(7,5,26,.7)}
+.stop{position:absolute;left:0;right:0;bottom:78px;z-index:30;padding:0 20px;text-align:center;display:flex;flex-direction:column;align-items:center}
+.stop-label{font:600 var(--fs-label)/1.4 var(--f-pix);letter-spacing:var(--ls-label);color:var(--lav-2);display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 10px;text-shadow:var(--title-shadow)}
+.stop-label b{color:var(--hue,var(--c-key));font-weight:700}
+.stop-label i{font-style:normal}
+.stop-label span{color:var(--lav-2);padding-left:12px;position:relative}
+.stop-label span::before{content:"";position:absolute;left:0;top:50%;width:var(--u);height:var(--u);margin-top:calc(var(--u)*-.5);background:var(--hue,var(--lav))}
+.stop-label em{font-style:normal;color:var(--c-key)}
+.stop-name{font-size:var(--fs-title);--accent:var(--hue);--accent-l:var(--hue);margin-top:10px!important;max-width:19em}
+.stop-line{font:500 14px/1.5 var(--f-body);letter-spacing:.01em;color:var(--lav-2);margin-top:8px!important;text-shadow:var(--title-shadow)}
+.stop-actions{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px;margin-top:20px}
+.stop-actions .px-btn{min-height:46px;min-width:8.5em}
 
 .journey-rail{position:absolute;right:22px;top:41%;transform:translateY(-50%);z-index:31;display:flex;flex-direction:column;gap:2px}
 .journey-rail button{position:relative;border:0;background:none;cursor:pointer;width:28px;height:22px;display:flex;align-items:center;justify-content:flex-end;padding:0}
-.journey-rail i{display:block;width:calc(var(--u)*2);height:calc(var(--u)*2);background:var(--violet-3)}
+.journey-rail i{display:block;width:calc(var(--u)*2);height:calc(var(--u)*2);background:var(--lav)}
 .journey-rail button.active i{width:calc(var(--u)*5);background:var(--gold)}
 .journey-rail button:hover i{background:var(--gold-l)}
-.journey-rail span{position:absolute;right:34px;white-space:nowrap;font:600 12px/1 var(--f-body);color:var(--paper);background:var(--ink);padding:5px 8px;opacity:0;pointer-events:none}
+.journey-rail span{position:absolute;right:34px;white-space:nowrap;font:600 var(--fs-label)/1 var(--f-pix);letter-spacing:.08em;color:var(--c-body);background:var(--ink);padding:6px 8px;opacity:0;pointer-events:none}
 .journey-rail button:hover span,.journey-rail button:focus-visible span{opacity:1}
 
 .scroll-cue{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:31;border:0;background:none;cursor:pointer;width:44px;height:40px;display:grid;place-items:center;padding:0}
 .scroll-cue span{width:calc(var(--u)*4);height:calc(var(--u)*4);border-right:var(--u) solid var(--gold);border-bottom:var(--u) solid var(--gold);transform:rotate(45deg);animation:cue 1.2s steps(2) infinite}
 @keyframes cue{50%{transform:translateY(var(--u)) rotate(45deg)}}
-.journey-progress{position:absolute;left:0;right:0;bottom:0;height:var(--u);background:rgba(47,36,117,.6)}
+.journey-progress{position:absolute;left:0;right:0;bottom:0;height:var(--u);background:transparent}
 .journey-progress i{display:block;height:100%;width:0;background:var(--gold)}
 
 /* ---------- 행성 노트 격자 ---------- */
 .archive{position:relative;background:var(--ink);padding:72px 0 40px;scroll-margin-top:56px}
 .archive-head{display:flex;align-items:baseline;gap:8px 20px;flex-wrap:wrap;margin-bottom:28px}
-.archive-head h2{font:800 28px/1.2 var(--f-body);letter-spacing:-.02em;color:var(--paper)}
-.archive-head p{font:400 15px/1.6 var(--f-body);color:var(--muted)}
+.archive-head h2{font:800 28px/1.2 var(--f-body);letter-spacing:-.02em;color:var(--c-title)}
+.archive-head p{font:400 15px/1.6 var(--f-body);color:var(--c-sub)}
 .archive-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:36px 22px}
 .note-card{display:flex;flex-direction:column;min-width:0;--hue:var(--gold)}
 .card-image{display:block;aspect-ratio:17/10;background:var(--ink);overflow:hidden;box-shadow:0 0 0 1px var(--deep)}
 .card-image img{display:block;width:100%;height:100%;object-fit:cover}
-.note-card:hover .card-image{box-shadow:0 0 0 var(--u) var(--hue)}
-.card-meta{font:500 12px/1.4 var(--f-pix);letter-spacing:.05em;color:var(--hue);margin-top:12px!important;display:flex;flex-wrap:wrap;gap:2px 10px}
-.card-meta span{color:var(--muted);font-family:var(--f-body);letter-spacing:0}
+.note-card:hover .card-image{box-shadow:0 0 0 var(--u) var(--gold)}
+.card-meta{font:600 var(--fs-label)/1.4 var(--f-pix);letter-spacing:.1em;color:var(--lav-2);margin-top:12px!important;display:flex;flex-wrap:wrap;gap:2px 8px}
+.card-meta b{color:var(--c-key);font-weight:700}
+.card-meta span{color:var(--c-sub);font-weight:500;letter-spacing:0;margin-left:auto}
 .note-card h3{font:700 18px/1.4 var(--f-body);letter-spacing:-.02em;margin-top:6px!important}
-.note-card h3 a{color:var(--paper);text-decoration:none}
-.note-card h3 a:hover{color:var(--hue)}
-.card-dek{font:400 14px/1.65 var(--f-body);color:var(--lav-2);margin-top:6px!important}
+.note-card h3 a{color:var(--c-title);text-decoration:none}
+.note-card h3 a:hover{color:var(--c-key)}
+.card-dek{font:400 14px/1.65 var(--f-body);color:var(--c-body);margin-top:6px!important}
 .card-foot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-top:auto!important;padding-top:12px;font:700 13.5px/1.4 var(--f-body)}
 .card-foot a{text-decoration:none;padding:6px 0;border-bottom:var(--u) solid currentColor}
-.card-read{color:var(--gold)}
-.card-play{color:var(--ember)}
-.card-foot a:hover{color:var(--paper)}
-.card-soon{font-weight:500;font-size:12.5px;color:var(--muted)}
+.card-read{color:var(--c-body)}
+.card-play{color:var(--c-key)}
+.card-foot a:hover{color:var(--c-title)}
+.card-soon{font-weight:500;font-size:12.5px;color:var(--c-sub)}
 .home .site-footer{margin-top:0;background:var(--ink)}
 
 @media (max-width:1000px){.archive-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:760px){
   .space-object{top:37%}
-  .stop{bottom:62px;padding:0 16px}
-  .stop-label{font-size:12px}
-  .stop-name{font-size:25px}
-  .stop-line{font-size:14.5px}
-  .stop-actions{margin-top:14px;gap:10px}
+  .stop{bottom:64px;padding:0 18px}
+  .stop-name{font-size:25px;margin-top:8px!important}
+  .stop-line{font-size:13.5px;margin-top:6px!important}
+  .stop-actions{margin-top:16px;gap:10px}
   .journey-rail{display:none}
   .scroll-cue{bottom:10px}
   .archive{padding:52px 0 28px}
@@ -91,12 +91,10 @@ body.home{background:var(--ink);word-break:keep-all;overflow-wrap:break-word;ove
 }
 @media (max-height:560px){.stop{bottom:50px}.stop-line{display:none}.space-object{top:34%}}
 
-/* 재미: 행성을 누르면 바로 반응(살짝 커지고 반짝임), 열린 게임은 '지금 플레이'가 가장 크게, 완성한 행성에는 작은 별 */
+/* 재미: 행성을 누르면 바로 반응(살짝 커지고 반짝임), 완성한 행성에는 작은 별 */
 .space-object canvas{transition:transform .12s steps(2)}
 @media (hover:hover){.space-object:hover canvas{transform:scale(1.04)}}
 .space-object:active canvas,.space-object.pop canvas{transform:scale(1.08);filter:brightness(1.15)}
-.stop-play{font-size:17px;min-width:9.5em;justify-content:center}
-.stop-label em{font:700 12px/1 var(--f-body);font-style:normal;letter-spacing:0;color:var(--ink);background:var(--gold);padding:3px 7px;margin-left:12px;text-shadow:none}
 .journey-rail button.done i{background:var(--gold-d)}
 .journey-rail button.done.active i{background:var(--gold)}
 @media (prefers-reduced-motion:reduce){.space-object canvas{transition:none}}

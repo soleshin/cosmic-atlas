@@ -30,7 +30,7 @@
 .note-catalog{margin:0 0 18px}
 .big-number{font-family:var(--f-body);font-weight:800;font-size:clamp(34px,4vw,48px);line-height:1.05;color:var(--accent);text-shadow:var(--u) var(--u) 0 var(--violet);margin:0}
 .number-label{margin:8px 0 0;font-size:13px;color:var(--muted);line-height:1.5}
-.note-prose p{margin:0 0 1.1em;font-size:16.5px;line-height:1.85;color:var(--paper);max-width:40em}
+.note-prose p{margin:0 0 1.1em;font-size:16.5px;line-height:1.85;color:var(--c-body,var(--lav-3));max-width:40em}
 .note-takeaway{margin:22px 0;padding:16px 18px 16px 22px;font-size:17px;line-height:1.7;font-weight:600;color:var(--accent-l);background:var(--ink);box-shadow:inset var(--u) 0 0 var(--accent-2),inset 0 0 0 1px rgba(138,127,214,.3)}
 .note-takeaway p{margin:0}
 
@@ -44,7 +44,7 @@
 .boundary-row:first-child{border-top:0}
 .boundary-row dt{margin:0}
 .boundary-row dt .px-tag{font-family:var(--f-pix);letter-spacing:.06em;font-size:12px}
-.boundary-row dd{margin:0;font-size:15px;line-height:1.75;color:var(--paper)}
+.boundary-row dd{margin:0;font-size:15px;line-height:1.75;color:var(--c-body,var(--lav-3))}
 .boundary-note{margin:14px 0 0;font-size:14px;line-height:1.7;color:var(--muted)}
 
 /* Prev / next */

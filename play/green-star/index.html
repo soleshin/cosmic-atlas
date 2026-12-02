@@ -3,137 +3,158 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>녹색 별 · 우주 연금술 · STAGE 02 — COSMIC ATLAS</title>
+<title>녹색 별 · STAGE 02 — COSMIC ATLAS</title>
 <link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
 <style>
 @font-face{font-family:"Pretendard Variable";src:url("../../assets/fonts/PretendardVariable.woff2") format("woff2");font-weight:45 920;font-display:swap}
 :root{--bg:#1b1446;--card:#33287c;--card2:#40339a;--lav:#8a7fd6;--lav2:#b9b0f0;--lav3:#e4e0ff;--gold:#ffd36e;--ember:#ff8a4c;--rose:#ff8fc0;--grey:#8d88a8;--ink:#0e0a2a;--deep:#160f3a}
 html,body{margin:0}
 body{background:#1b1446;color:var(--lav3);font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
-/* 게임은 #ga 안에만 있다. 높이를 화면에 묶지 않는다(위에 사이트 머리띠가 붙는다) → 페이지가 세로로 스크롤된다. */
-#ga,#ga *,#sheet,#sheet *{box-sizing:border-box}
-#ga{max-width:760px;margin:0 auto;padding:8px 10px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;user-select:none;-webkit-user-select:none}
-#ga button,#sheet button{font:inherit;color:inherit;border:0;margin:0;cursor:pointer;border-radius:0}
-#ga canvas,#sheet canvas{image-rendering:pixelated;display:block;flex:none}
+/* 게임은 #ga 안에만 있다. 높이를 화면에 묶지 않는다(위에 사이트 머리띠가 붙는다). 무대 높이만 남는 화면에 맞춘다. */
+#ga,#ga *,#sheet,#sheet *,#found,#found *{box-sizing:border-box}
+#ga{max-width:760px;margin:0 auto;padding:8px 10px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px;user-select:none;-webkit-user-select:none}
+#ga button,#sheet button,#found button{font:inherit;color:inherit;border:0;margin:0;cursor:pointer;border-radius:0}
+#ga canvas,#sheet canvas,#found canvas,.matGhost canvas{image-rendering:pixelated;display:block;flex:none}
+/* 머리 */
 #gaTop{display:flex;align-items:center;gap:6px;min-height:40px}
 #ga .lvl{font-weight:800;font-size:15px;white-space:nowrap}#ga .lvl small{color:var(--lav2);font-weight:700;margin-right:6px}
 #ga .sp{flex:1;min-width:0}
-#dex{font-size:12px;color:var(--lav2);font-variant-numeric:tabular-nums;white-space:nowrap;margin-right:2px}
-#dex b{color:var(--lav3)}
 #ga .tbtn{background:#2c2370;box-shadow:inset -2px -2px 0 #1d1650;height:40px;min-width:40px;padding:0 10px;font-size:13px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
-@media (hover:hover){#ga .tbtn:hover{background:#3a2f8a}}
-#ga .tbtn .dot{width:6px;height:6px;background:var(--gold);display:none}
-#ga .tbtn.on .dot{display:block}
-#ga .tbtn.arm{background:var(--ember);color:#1a0c00;box-shadow:none}
+#ga .tbtn b{font-variant-numeric:tabular-nums;color:var(--gold)}
+#ga .tbtn:disabled{opacity:.4;cursor:default}
+#ga .tbtn.nudge{animation:gaNudge .6s ease-in-out 2}
+#ga .tbtn.guide{box-shadow:inset 0 0 0 3px var(--ember)}
+@media (hover:hover){#ga .tbtn:not(:disabled):hover{background:#3a2f8a}}
 #hintBtn{background:var(--gold)!important;color:var(--ink)!important;box-shadow:inset -2px -2px 0 #c98a2e!important}
-#hintBtn .dot{background:var(--ink)!important}
-/* 목표 + 길 */
-#path{background:var(--deep);padding:8px 8px 10px;display:flex;flex-direction:column;gap:8px}
-#goal{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800;min-height:28px;flex-wrap:wrap}
-#goal #goalIcon{width:24px;height:24px}
-#goal.done #goalText{color:var(--gold)}
-#chainN{margin-left:auto;font-size:12px;font-weight:700;color:var(--lav2);font-variant-numeric:tabular-nums}
-#chainN::before{content:"길 "}
-#moreBtn{background:var(--gold);color:var(--ink)!important;font-weight:800;font-size:13px;height:40px;padding:0 12px;box-shadow:inset -2px -2px 0 #c98a2e}
-#moreBtn[hidden]{display:none}
-#chain{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
-#chain .st{display:flex;align-items:center;justify-content:center;gap:2px;overflow:hidden;height:40px;padding:0 2px;background:#221a5e;min-width:0}
-#chain .st em{display:none;font-style:normal;font-size:11px;font-weight:800;color:var(--lav);margin-right:2px}
-#chain .st b{font-size:12px;font-weight:800;color:var(--lav);line-height:1}
-#chain .st canvas{width:24px;height:24px}
-#chain .st canvas.ghost{opacity:.45}
-#chain .st .q{width:22px;height:22px;font-style:normal;font-size:12px;font-weight:800;color:var(--lav);background:#2f2475;display:flex;align-items:center;justify-content:center;flex:none}
-#chain .st.cur{background:#3a2f8a;box-shadow:inset 0 -3px 0 var(--ember)}
-#chain .st.cur .q{color:var(--gold);background:#4a3fa0}
-#chain .st.cur em,#chain .st.done em{color:var(--gold)}
-#chain .st.done{background:#2c2370}
-/* 한 줄 알림 (판을 끊지 않는다. 높이 고정 → 손패가 밀리지 않는다) */
-#toast{display:flex;align-items:center;gap:10px;height:72px;padding:0 10px;background:#251b5e;overflow:hidden}
-#toast canvas{width:48px;height:48px}
-#toast p{margin:0;font-size:13px;line-height:1.38;color:var(--lav3);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
+/* 목표: 목표 색 · 지금 색 · 가까움 */
+#goal{display:flex;align-items:center;gap:10px;background:var(--deep);padding:6px 10px;min-height:48px}
+#goal .sw{display:flex;align-items:center;gap:7px;min-width:0}
+#goal .chip{width:28px;height:28px;flex:none;background:#000}
+#goal .sw span{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+#goal .sw small{font-size:10.5px;font-weight:700;color:var(--lav2);white-space:nowrap}
+#goal .sw b{font-size:14px;font-weight:800;white-space:nowrap}
+#goal .arrow{color:var(--lav);font-weight:800;font-size:13px}
+#near{flex:1;min-width:60px;display:flex;flex-direction:column;gap:4px}
+#near small{font-size:10.5px;font-weight:700;color:var(--lav2);display:flex;justify-content:space-between;white-space:nowrap}
+#near small b{color:var(--lav3);font-variant-numeric:tabular-nums}
+#nearBar{height:8px;background:#2a2068;position:relative}
+#nearFill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--gold);transition:width .25s steps(6)}
+#goal.done #nearFill{background:#86fe1f}
+/* 무대: 살아 있는 별 */
+#stage{position:relative;height:clamp(140px,calc(100vh - var(--ca-top,90px) - 356px),320px);height:clamp(140px,calc(100dvh - var(--ca-top,90px) - 356px),320px);background:#120c36;overflow:hidden}
+#star{width:100%;height:100%}
+#stage.over{box-shadow:inset 0 0 0 3px var(--gold)}
+#stage.shake{animation:gaShake .3s}
+#tempLb{position:absolute;left:8px;top:6px;font-size:13px;font-weight:800;line-height:1.25;pointer-events:none}
+#tempLb b{display:block;font-size:20px;font-variant-numeric:tabular-nums;color:#fffbea}
+#tags{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;align-items:flex-end;gap:4px;pointer-events:none}
+#tags span{font-size:11.5px;font-weight:800;padding:3px 7px;background:#2c2370;color:var(--lav3)}
+#tags span.he{background:#5a4c1e;color:#fff0a8}#tags span.h{background:#1e3a5a;color:#cfe9ff}#tags span.c{background:#2a2440;color:#e4e0ff}#tags span.m{background:#4a2f1e;color:#ffd9b0}
+#gauge{position:absolute;left:8px;bottom:8px;width:min(46%,170px);display:none;flex-direction:column;gap:3px;pointer-events:none}
+#gauge.on{display:flex}
+#gauge small{font-size:11px;font-weight:800;color:#ffd9b0;white-space:nowrap}
+#gauge i{display:block;height:8px;background:#2a2068;position:relative}
+#gauge i u{position:absolute;left:0;top:0;bottom:0;background:var(--ember)}
+#gauge.low small{color:var(--rose)}
+#floats{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#floats .fl{position:absolute;left:50%;top:22%;transform:translateX(-50%);font-size:15px;font-weight:800;color:#fffbea;background:#0e0a2acc;padding:4px 10px;white-space:nowrap;animation:gaFloat 1.5s ease-out forwards}
+#floats .fl.b{top:auto;bottom:10px;left:auto;right:8px;transform:none;animation-name:gaFloatB}
+#dropTip{position:absolute;right:8px;bottom:8px;font-size:11.5px;font-weight:700;color:var(--lav2);pointer-events:none}
+/* 스펙트럼 */
+#specBox{background:var(--deep);padding:6px 8px 4px;position:relative}
+#spec{width:100%;height:54px}
+#specLb{position:absolute;left:8px;right:8px;top:6px;height:16px;pointer-events:none}
+#specLb span{position:absolute;top:0;transform:translateX(-50%);font-size:10.5px;font-weight:800;line-height:15px;padding:0 4px;background:#0e0a2a;color:var(--rose);white-space:nowrap}
+#specAx{display:flex;justify-content:space-between;font-size:10.5px;font-weight:700;color:var(--lav2);margin-top:3px}
+#specAx b{color:var(--lav3);font-weight:700}
+/* 한 줄 알림 */
+#toast{display:flex;align-items:center;gap:8px;height:46px;padding:0 10px;background:#251b5e;overflow:hidden}
+#toast canvas{width:24px;height:24px}
+#toast p{margin:0;font-size:12.5px;line-height:1.35;color:var(--lav3);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
 #toast b{font-weight:800;color:#fffbea}
-#toast.gold b{color:var(--gold)}
-#toast.warn b{color:var(--rose)}
+#toast.gold b{color:var(--gold)}#toast.warn b{color:var(--rose)}
 #toast.flash{animation:gaFlash .5s ease-out}
-/* 손패: 여기 카드만 끌 수 있다 → 카드에만 touch-action:none */
-#hand{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px}
-#ga .card,.card.ghost{position:relative;height:92px;padding:6px 2px 4px;background:var(--card);box-shadow:inset -3px -3px 0 #221a5e;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;touch-action:none;cursor:grab;color:var(--lav3);font-family:inherit;border:0;transition:opacity .12s}
-#ga .card canvas,.card.ghost canvas{width:48px;height:48px;pointer-events:none;image-rendering:pixelated}
-#ga .card .n,.card.ghost .n{font-size:11.5px;font-weight:700;line-height:1.15;text-align:center;word-break:keep-all;overflow:hidden;max-height:27px;pointer-events:none}
-@media (hover:hover){#ga .card:hover{background:var(--card2)}}
-#ga .card.sel{background:#4a3fa0;box-shadow:inset 0 0 0 3px #fffbea;transform:translateY(-3px)}
-#ga .card.can{background:var(--card2);box-shadow:inset 0 0 0 3px var(--lav2)}
-#ga .card.can.fresh{box-shadow:inset 0 0 0 3px var(--gold),0 0 0 2px #ffd36e55;animation:gaGlow 1s steps(2) infinite}
-#ga .card.dim{opacity:.32}
-#ga .card.over{box-shadow:inset 0 0 0 4px var(--ember)!important;opacity:1}
-#ga .card.guide{box-shadow:inset 0 0 0 3px var(--ember);animation:gaGuide .8s steps(2) infinite}
-#ga .card.pop{animation:gaPop .45s ease-out}
-#ga .card.shake{animation:gaShake .3s}
-#ga .card.nudge{animation:gaNudge .6s ease-in-out 2}
-.card.ghost{position:fixed;left:0;top:0;z-index:80;pointer-events:none;opacity:.92;background:var(--card2);box-shadow:inset 0 0 0 3px var(--gold),0 10px 0 #0004;margin:0;box-sizing:border-box}
-/* 세계 도감 */
-#world{display:flex;flex-direction:column;gap:6px;padding-top:4px}
-#world h2{margin:0;font-size:12px;font-weight:700;color:var(--lav2);display:flex;gap:6px;align-items:baseline}
-#world h2 b{color:var(--lav3);font-variant-numeric:tabular-nums}
-#worldRow{display:grid;grid-template-columns:repeat(8,minmax(40px,48px));gap:2px}
-#ga .sw{height:44px;background:var(--deep);display:flex;align-items:center;justify-content:center;padding:0}
-#ga .sw canvas{width:24px;height:24px}
-#ga .sw.tg{box-shadow:inset 0 -3px 0 var(--gold)}
-#ga .sw.unk i{width:16px;height:16px;background:#2f2475;display:block;position:relative}
-#ga .sw.unk i::after{content:"?";position:absolute;inset:0;font-style:normal;font-size:11px;font-weight:800;color:var(--lav);display:flex;align-items:center;justify-content:center}
-#ga .sw.pop{animation:gaPop .45s ease-out}
+/* 재료: 여기서만 끈다 → 재료에만 touch-action:none */
+#tray{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+#ga .mat{position:relative;height:64px;padding:5px 2px 3px;background:var(--card);box-shadow:inset -3px -3px 0 #221a5e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;touch-action:none;cursor:grab;color:var(--lav3)}
+#ga .mat canvas{width:36px;height:36px;pointer-events:none}
+#ga .mat .n{font-size:11.5px;font-weight:700;line-height:1.1;white-space:nowrap;pointer-events:none}
+@media (hover:hover){#ga .mat:not(.lock):hover{background:var(--card2)}}
+#ga .mat.guide{box-shadow:inset 0 0 0 3px var(--gold);animation:gaGuide .8s steps(2) infinite}
+#ga .mat.nudge{animation:gaNudge .6s ease-in-out 2}
+#ga .mat.shake{animation:gaShake .3s}
+#ga .mat.held{opacity:.4}
+#ga .mat.lock{background:#221a5e;box-shadow:none;cursor:default;color:var(--lav);touch-action:auto}
+#ga .mat.lock i{width:20px;height:20px;background:#2f2475;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;font-weight:800;margin-bottom:6px}
+.matGhost{position:fixed;left:0;top:0;z-index:80;pointer-events:none;width:56px;height:56px;background:#40339a;box-shadow:inset 0 0 0 3px #ffd36e;display:flex;align-items:center;justify-content:center}
+.matGhost canvas{width:40px;height:40px}
+/* 발견 카드 */
+#found{position:fixed;inset:0;z-index:75;display:none;align-items:center;justify-content:center;padding:16px;background:#0e0a2ab8}
+#found.show{display:flex}
+#found .dc{width:min(340px,100%);max-height:100%;overflow-y:auto;background:#2c2370;box-shadow:0 8px 0 #0e0a2a;padding:14px 16px 14px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;color:#e4e0ff;animation:gaCard .28s cubic-bezier(.2,1.5,.5,1)}
+#found .tg{font-size:12px;font-weight:800;background:#ffd36e;color:#0e0a2a;padding:3px 10px}
+#found .pic{width:96px;height:96px;background:#160f3a}
+#found h3{margin:0;font-size:19px;font-weight:800;color:#fffbea}
+#found h3 small{display:block;font-size:12px;font-weight:700;color:#b9b0f0;margin-top:2px}
+#found .ln{margin:0;font-size:14.5px;font-weight:700;line-height:1.45;word-break:keep-all}
+#found .ex{width:100%;display:flex;flex-direction:column;gap:4px}
+#found .ex div{display:flex;align-items:center;gap:8px;background:#1d154b;padding:6px 8px;text-align:left;font-size:12.5px;line-height:1.35;word-break:keep-all}
+#found .ex i{width:20px;height:20px;flex:none;display:block}
+#found .ex canvas{width:24px;height:24px}
+#found .ex b{color:#fffbea}
+#found .dn{font-size:12px;font-weight:700;color:#b9b0f0;font-variant-numeric:tabular-nums}
+#found .dn b{color:#ffd36e}
+#found .ok{width:100%;height:46px;font-size:15px;font-weight:800;background:#ffd36e;color:#0e0a2a;box-shadow:inset -3px -3px 0 #c98a2e}
 /* 시트 (성공 · 도감) */
-#sheet{position:fixed;left:50%;bottom:0;transform:translate(-50%,105%);visibility:hidden;width:min(620px,100%);max-height:84vh;max-height:calc(100dvh - 60px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#251b5e;box-shadow:0 -6px 0 #0e0a2a88;padding:14px 16px 0;transition:transform .25s ease-out,visibility 0s .25s;z-index:70;color:var(--lav3)}
+#sheet{position:fixed;left:50%;bottom:0;transform:translate(-50%,105%);visibility:hidden;width:min(620px,100%);max-height:84vh;max-height:calc(100dvh - 60px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#251b5e;box-shadow:0 -6px 0 #0e0a2a88;padding:14px 16px 0;transition:transform .25s ease-out,visibility 0s .25s;z-index:70;color:#e4e0ff}
 #sheet.show{transform:translate(-50%,0);visibility:visible;transition:transform .25s ease-out}
 #sheet .shTop{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-#sheet .pill{font-size:12px;font-weight:800;padding:4px 10px}
-#sheet .pill.pink{background:#4a2350;color:var(--rose)}#sheet .pill.gold{background:var(--gold);color:var(--ink)}
+#sheet .pill{font-size:12px;font-weight:800;padding:4px 10px;background:#ffd36e;color:#0e0a2a}
 #sheet .shName{font-size:18px;font-weight:800}
-#sheet .endRow{display:flex;gap:12px;align-items:flex-start;margin:12px 0 4px}
-#sheet .bigIcon{width:96px;height:96px;background:var(--deep)}
-#sheet .why{font-size:15px;font-weight:700;margin:2px 0 6px;line-height:1.45;word-break:keep-all}
-#sheet .real{font-size:12.5px;color:var(--lav2);margin:0}#sheet .real b{color:var(--lav3)}
-#sheet .specRow{display:flex;align-items:center;gap:10px;margin:8px 0}
-#sheet .spec{width:min(100%,270px);height:52px;background:var(--deep);flex:0 1 auto;min-width:0}
-#sheet .specRow .lb{white-space:nowrap;font-size:12px;color:var(--rose);font-weight:700}
-#sheet .facts{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
-#sheet .facts span{font-size:12px;background:#33287c;padding:4px 9px;font-weight:700}
-#sheet .facts .src{background:transparent;color:var(--lav2);font-weight:600;padding-left:0}
+#sheet .x{margin-left:auto;width:40px;height:40px;background:#3a2f80;font-weight:800}
+#sheet .q{font-size:15px;font-weight:800;margin:12px 0 8px;color:#fffbea}
+#sheet .scenes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#sheet .sc{background:#1d154b;padding:6px;display:flex;flex-direction:column;gap:4px;opacity:.55;transition:opacity .2s}
+#sheet .sc.on{opacity:1;box-shadow:inset 0 -3px 0 #ffd36e}
+#sheet .sc canvas{width:100%}
+#sheet .sc canvas.s1{aspect-ratio:60/40;background:#120c36}
+#sheet .sc canvas.s2{aspect-ratio:60/16}
+#sheet .sc b{font-size:12.5px;font-weight:800;color:#ffd36e}
+#sheet .sc p{margin:0;font-size:12px;line-height:1.35;word-break:keep-all}
+#sheet .real{font-size:12.5px;color:#b9b0f0;margin:10px 0 0;line-height:1.5;word-break:keep-all}#sheet .real b{color:#e4e0ff}
 #sheet .btns{display:flex;gap:8px;margin:10px -16px 0;padding:10px 16px calc(14px + env(safe-area-inset-bottom));position:sticky;bottom:0;background:#251b5e}
-#sheet .big{flex:1;height:48px;font-size:16px;font-weight:800;background:var(--gold);color:var(--ink);box-shadow:inset -3px -3px 0 #c98a2e}
-#sheet .big.sub{background:#3a2f80;color:var(--lav3);box-shadow:inset -3px -3px 0 #221a5e}
-#sheet .big.next{background:var(--ember);color:#1a0c00;box-shadow:inset -3px -3px 0 #c95a22}
-#sheet .book{display:flex;flex-direction:column;gap:4px;margin:12px 0 8px}
+#sheet .big{flex:1;height:48px;font-size:16px;font-weight:800;background:#ffd36e;color:#0e0a2a;box-shadow:inset -3px -3px 0 #c98a2e}
+#sheet .big.sub{background:#3a2f80;color:#e4e0ff;box-shadow:inset -3px -3px 0 #221a5e}
+#sheet .big.next{background:#ff8a4c;color:#1a0c00;box-shadow:inset -3px -3px 0 #c95a22}
+#sheet h4{margin:14px 0 6px;font-size:12.5px;font-weight:800;color:#b9b0f0}#sheet h4 b{color:#ffd36e;font-variant-numeric:tabular-nums}
+#sheet .book{display:flex;flex-direction:column;gap:4px}
 #sheet .bk{display:flex;gap:10px;align-items:flex-start;background:#1d154b;padding:8px}
 #sheet .bk canvas{width:24px;height:24px;margin-top:2px}
 #sheet .bk div{display:flex;flex-direction:column;gap:2px;min-width:0}
 #sheet .bk .bn{font-size:14px;font-weight:800}
-#sheet .bk .bn small{font-size:11px;font-weight:700;color:var(--rose);margin-left:4px}
-#sheet .bk .bh{font-size:12px;color:var(--gold);font-weight:700}
-#sheet .bk .bw{font-size:12.5px;color:var(--lav2);line-height:1.45;word-break:keep-all}
-#sheet .bk .bw em{font-style:normal;color:var(--grey)}
-#sheet .bkLeft{font-size:12px;font-weight:700;color:var(--lav2);margin:10px 0 6px}
-#sheet .unkRow{display:flex;flex-wrap:wrap;gap:4px}
-#sheet .unk{display:flex;align-items:center;gap:6px;background:#1d154b;padding:6px 8px;font-size:12px;font-weight:700;color:var(--grey)}
-#sheet .unk i{width:14px;height:14px;background:#2f2475;display:block}
-@keyframes gaPop{0%{filter:brightness(2.4);transform:scale(.8)}60%{transform:scale(1.06)}100%{filter:brightness(1);transform:scale(1)}}
+#sheet .bk .bn small{font-size:11px;font-weight:700;color:#ff8fc0;margin-left:4px}
+#sheet .bk .bh{font-size:12.5px;color:#ffd36e;font-weight:700;line-height:1.4;word-break:keep-all}
+#sheet .bk .bw{font-size:12px;color:#b9b0f0;line-height:1.45;word-break:keep-all}
+#sheet .bk .bw em{font-style:normal;color:#8d88a8}
+#sheet .bk.unk{align-items:center;color:#8d88a8;font-size:12.5px;font-weight:700}
+#sheet .bk.unk i{width:24px;height:24px;background:#2f2475;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;color:#8a7fd6;flex:none}
+#sheet .pad{height:14px}
 @keyframes gaShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 @keyframes gaNudge{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-5px) rotate(-3deg)}75%{transform:translateY(-5px) rotate(3deg)}}
-@keyframes gaGlow{0%{filter:brightness(1)}50%{filter:brightness(1.22)}}
-@keyframes gaGuide{0%{box-shadow:inset 0 0 0 3px var(--ember)}50%{box-shadow:inset 0 0 0 5px var(--gold)}}
+@keyframes gaGuide{0%{box-shadow:inset 0 0 0 3px #ff8a4c}50%{box-shadow:inset 0 0 0 5px #ffd36e}}
 @keyframes gaFlash{0%{background:#4a3fa0}100%{background:#251b5e}}
+@keyframes gaFloat{0%{opacity:0;margin-top:10px}15%{opacity:1;margin-top:0}75%{opacity:1}100%{opacity:0;margin-top:-14px}}
+@keyframes gaFloatB{0%{opacity:0}15%{opacity:1}75%{opacity:1}100%{opacity:0}}
+@keyframes gaCard{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
 @media (min-width:600px){
-  #ga{padding-top:14px;gap:10px}
-  #chain{grid-template-columns:repeat(5,1fr)}
-  #chain .st{gap:4px}#chain .st em{display:inline}
-  #hand{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
-  #ga .card{height:104px;padding-top:10px}
-  #ga .card .n{font-size:12.5px}
+  #ga{padding-top:14px;gap:8px}
+  #ga .mat{height:76px}#ga .mat canvas{width:48px;height:48px}#ga .mat .n{font-size:12.5px}
+  #spec{height:72px}
   #toast p{font-size:14px}
-  #worldRow{grid-template-columns:repeat(8,56px);gap:4px}
+  #tempLb b{font-size:24px}
 }
-@media (max-width:380px){#dex .lb{display:none}}
-@media (prefers-reduced-motion:reduce){#ga .card,#toast{animation-duration:.01s!important}}
+@media (max-width:379px){#ga .lvl small{display:none}#goal{gap:7px;padding:6px 8px}#goal .sw b{font-size:13px}}
+@media (prefers-reduced-motion:reduce){#ga .mat,#toast,#found .dc{animation-duration:.01s!important}}
 
 /* ---------- 사이트 공통 머리띠 + 행성 줄 ---------- */
 header.site-header{display:block;position:relative;z-index:60;background:rgba(7,5,26,.96);border-bottom:3px solid #2f2475;height:auto;min-height:0;padding:0;margin:0;gap:0;box-shadow:none;border-radius:0;width:auto;max-width:none}
@@ -199,7 +220,7 @@ html.ca-guide-open,html.ca-guide-open body{overflow:hidden!important}
 </head>
 <body>
 <header class="site-header"><div class="px-wrap"><a class="site-brand" href="../../index.html" aria-label="COSMIC ATLAS"><canvas data-logo aria-hidden="true"></canvas><span class="bt">COSMIC ATLAS</span></a><nav class="site-nav" aria-label="주요 메뉴"><a href="../../index.html#archive"><span lang="ko">행성 노트</span><span lang="en">Notes</span></a><a href="../index.html" aria-current="page"><span lang="ko">게임</span><span lang="en">Play</span></a><a href="../../practice/index.html"><span lang="ko">소개</span><span lang="en">About</span></a></nav><div class="lang-toggle" role="group" aria-label="Language / 언어"><button type="button" data-set-lang="ko" aria-pressed="true">KO</button><button type="button" data-set-lang="en" aria-pressed="false">EN</button></div></div></header>
-<nav class="stage-bar" aria-label="행성 이동"><div class="px-wrap"><a href="../index.html"><span lang="ko"><span class="l">← 행성 목록</span><span class="s">← 목록</span></span><span lang="en"><span class="l">← All planets</span><span class="s">← List</span></span></a><span class="sb-mid"><b>STAGE 02</b><span class="sb-title">· 녹색 별 · 우주 연금술</span><span class="dots"><i data-d="sand-sky"></i><i data-d="green-star" class=cur></i></span></span><a href="#" class="sb-guide" data-guide-open><span lang="ko"><span class="l">게임 설명</span><span class="s">설명</span></span><span lang="en"><span class="l">How to play</span><span class="s">Help</span></span></a><a href="../../notes/green-star/index.html"><span lang="ko"><span class="l">이 행성의 노트</span><span class="s">노트</span></span><span lang="en"><span class="l">Planet note</span><span class="s">Note</span></span></a><a href="../index.html" data-next><span lang="ko"><span class="l">목록으로 →</span><span class="s">목록 →</span></span><span lang="en"><span class="l">Back to list →</span><span class="s">List →</span></span></a></div></nav>
+<nav class="stage-bar" aria-label="행성 이동"><div class="px-wrap"><a href="../index.html"><span lang="ko"><span class="l">← 행성 목록</span><span class="s">← 목록</span></span><span lang="en"><span class="l">← All planets</span><span class="s">← List</span></span></a><span class="sb-mid"><b>STAGE 02</b><span class="sb-title">· 녹색 별</span><span class="dots"><i data-d="sand-sky"></i><i data-d="green-star" class=cur></i></span></span><a href="#" class="sb-guide" data-guide-open><span lang="ko"><span class="l">게임 설명</span><span class="s">설명</span></span><span lang="en"><span class="l">How to play</span><span class="s">Help</span></span></a><a href="../../notes/green-star/index.html"><span lang="ko"><span class="l">이 행성의 노트</span><span class="s">노트</span></span><span lang="en"><span class="l">Planet note</span><span class="s">Note</span></span></a><a href="../index.html" data-next><span lang="ko"><span class="l">목록으로 →</span><span class="s">목록 →</span></span><span lang="en"><span class="l">Back to list →</span><span class="s">List →</span></span></a></div></nav>
 <p class="en-note" lang="en">Game text is in Korean for now.</p>
 <script>
 (function(){
@@ -227,400 +248,618 @@ html.ca-guide-open,html.ca-guide-open body{overflow:hidden!important}
   function cleared(){ var q=rd(); if(q[ME]&&q[ME].cleared) return; q[ME].cleared=true; q[ME].at=Date.now(); wr(q); paint(); }
   function scan(){ var n=document.getElementById('next'); if(n && n.offsetParent!==null) return cleared();
     var els=document.querySelectorAll('button,a,div,span,h2,h3,p'); for (var i=0;i<els.length;i++){ var t=els[i].textContent||''; if(t.length<40 && /성공\s*·\s*다음 행성/.test(t) && els[i].offsetParent!==null) return cleared(); } }
-  var mo=new MutationObserver(function(){ clearTimeout(mo._t); mo._t=setTimeout(scan,120); });
+  var mo=new MutationObserver(function(){ if(mo._t) return; mo._t=setTimeout(function(){ mo._t=0; scan(); },200); });
   document.addEventListener('DOMContentLoaded', function(){ mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden','style']}); scan(); });
   document.addEventListener('click', function(e){ var b=e.target.closest&&e.target.closest('button,a'); if(!b||b.closest('.stage-bar')||b.closest('.site-header'))return; var t=(b.textContent||'').trim(); if(b.id==='next' || (t.length<30 && /다음 행성/.test(t))){ e.preventDefault(); e.stopPropagation(); cleared(); location.href=NEXT; } }, true);
 })();
 </script>
-<div class="ca-guide" id="caGuide" role="dialog" aria-modal="true" aria-labelledby="caGuideTitle"><div class="box"><div class="hd"><p class="k">WD J1330+6435 · 게임 설명</p><h2 id="caGuideTitle">녹색 별 · 우주 연금술</h2><button class="x" type="button" data-guide-close aria-label="닫기">✕</button></div><div class="bd" tabindex="0"><p class="pm">2026년, 약 280광년 떨어진 백색왜성 WD J1330+6435가 사람 눈에는 연두색으로 보인다는 계산이 나왔습니다. 별이 초록빛을 내는 게 아닙니다. 부서진 행성에서 떨어진 금속이 조밀한 헬륨 대기 속에서 붉은 쪽과 보라 쪽 빛을 지워, 초록 근처만 남은 것입니다.</p><h3>이기는 법</h3><ul class="win"><li>연두 별 카드를 만든다 — 위쪽 사슬(? + ? → ?)이 길을 보여 줍니다</li><li>다른 색 별이 나와도 괜찮습니다. 그것도 실제 백색왜성이고, 도감에 남습니다</li></ul><h3>하는 법</h3><ul class="how"><li>카드 한 장을 고르면 합쳐지는 짝이 빛납니다. 끌어다 겹치거나, 차례로 두 번 누르세요.</li><li>합쳐지면 새 카드와 그 카드의 과학 한 줄이 나옵니다.</li><li>막히면 힌트를 누르세요. 다음에 합칠 두 장을 알려 줍니다.</li></ul><h3>알아 두면 풀립니다</h3><ul class="facts"><li>백색왜성은 식을수록 흰색 → 노랑 → 주황으로 변합니다. 흡수가 없으면 약 4,000°C의 별은 주황입니다.</li><li>헬륨 대기는 물만큼 조밀해서, 나트륨 하나가 노랑·주황·빨강을 넓게 지웁니다. 칼슘은 보라 쪽을 지웁니다.</li><li>금속은 저절로 가라앉습니다. 보인다는 것은 지금 행성 잔해가 떨어지고 있다는 뜻입니다.</li></ul><p class="src">출처 · Hollands &amp; Gänsicke 2026, RAS Techniques and Instruments · 워릭대 보도자료</p></div><div class="ft"><button class="go" type="button" data-guide-close>시작 ◆</button></div></div></div><script>(function(){var K="cosmic-atlas-guide-seen",ME="green-star";function seen(){try{return JSON.parse(localStorage.getItem(K)||"{}")||{};}catch(e){return {};}}function open(){var g=document.getElementById("caGuide");g.classList.add("on");document.documentElement.classList.add("ca-guide-open");var b=g.querySelector(".bd");if(b)b.scrollTop=0;}function close(){document.getElementById("caGuide").classList.remove("on");document.documentElement.classList.remove("ca-guide-open");var s=seen();s[ME]=1;try{localStorage.setItem(K,JSON.stringify(s));}catch(e){}}document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("[data-guide-close]"))return close();if(e.target.closest&&e.target.closest("[data-guide-open]")){e.preventDefault();open();}if(e.target.id==="caGuide")close();});document.addEventListener("keydown",function(e){if(e.key==="Escape")close();});document.addEventListener("DOMContentLoaded",function(){if(!seen()[ME])open();});})();</script>
+<div class="ca-guide" id="caGuide" role="dialog" aria-modal="true" aria-labelledby="caGuideTitle"><div class="box"><div class="hd"><p class="k">WD J1330+6435 · 게임 설명</p><h2 id="caGuideTitle">녹색 별</h2><button class="x" type="button" data-guide-close aria-label="닫기">✕</button></div><div class="bd" tabindex="0"><p class="pm">2026년, 약 280광년 떨어진 백색왜성 WD J1330+6435가 사람 눈에는 연두색으로 보인다는 계산이 나왔습니다. 별이 초록빛을 내는 게 아닙니다. 부서진 행성에서 떨어진 금속이 조밀한 헬륨 대기 속에서 붉은 쪽과 보라 쪽 빛을 지워, 초록 근처만 남은 것입니다.</p><h3>이기는 법</h3><ul class="win"><li>가운데 별을 연두색으로 만든다 — 위쪽 목표 색과 지금 색, 가까움 막대를 보세요</li><li>다른 색 별이 나와도 괜찮습니다. 그것도 실제 백색왜성이고, 도감에 남습니다</li></ul><h3>하는 법</h3><ul class="how"><li>아래 재료를 별에 끌어 넣거나 누르세요. 별과 무지개 띠가 바로 변합니다.</li><li>처음 보는 현상은 발견 카드로 나옵니다. 누르면 닫히고 이어집니다.</li><li>실패는 없습니다. 되돌리기와 힌트를 마음껏 쓰세요.</li></ul><h3>알아 두면 풀립니다</h3><ul class="facts"><li>백색왜성은 식을수록 흰색 → 노랑 → 주황으로 변합니다. 흡수가 없으면 약 4,000°C의 별은 주황입니다.</li><li>헬륨 대기는 물만큼 조밀해서, 나트륨 하나가 노랑·주황·빨강을 넓게 지웁니다. 칼슘은 보라 쪽을 지웁니다.</li><li>금속은 저절로 가라앉습니다. 보인다는 것은 지금 행성 잔해가 떨어지고 있다는 뜻입니다.</li></ul><p class="src">출처 · Hollands &amp; Gänsicke 2026, RAS Techniques and Instruments · 워릭대 보도자료</p></div><div class="ft"><button class="go" type="button" data-guide-close>시작 ◆</button></div></div></div><script>(function(){var K="cosmic-atlas-guide-seen",ME="green-star";function seen(){try{return JSON.parse(localStorage.getItem(K)||"{}")||{};}catch(e){return {};}}function open(){var g=document.getElementById("caGuide");g.classList.add("on");document.documentElement.classList.add("ca-guide-open");var b=g.querySelector(".bd");if(b)b.scrollTop=0;}function close(){document.getElementById("caGuide").classList.remove("on");document.documentElement.classList.remove("ca-guide-open");var s=seen();s[ME]=1;try{localStorage.setItem(K,JSON.stringify(s));}catch(e){}}document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("[data-guide-close]"))return close();if(e.target.closest&&e.target.closest("[data-guide-open]")){e.preventDefault();open();}if(e.target.id==="caGuide")close();});document.addEventListener("keydown",function(e){if(e.key==="Escape")close();});document.addEventListener("DOMContentLoaded",function(){if(!seen()[ME])open();});})();</script>
 
 <div id="ga">
   <div id="gaTop">
     <div class="lvl"><small id="lvlNum"></small><span id="lvlName"></span></div>
     <div class="sp"></div>
-    <div id="dex"><span class="lb">발견 </span><b id="dexN"></b></div>
-    <button type="button" class="tbtn" id="hintBtn">힌트<span class="dot"></span></button>
-    <button type="button" class="tbtn" id="bookBtn">도감</button>
+    <button type="button" class="tbtn" id="hintBtn">힌트</button>
+    <button type="button" class="tbtn" id="bookBtn">도감 <b id="dexN"></b></button>
+    <button type="button" class="tbtn" id="undoBtn" aria-label="되돌리기" title="되돌리기">↶</button>
     <button type="button" class="tbtn" id="restart" aria-label="처음부터" title="처음부터">↺</button>
   </div>
-  <div id="path">
-    <div id="goal"><canvas id="goalIcon" width="24" height="24"></canvas><span id="goalText"></span><span id="chainN"></span><button type="button" id="moreBtn" hidden>더 발견하기</button></div>
-    <div id="chain" aria-label="목표까지의 단계"></div>
+  <div id="goal">
+    <div class="sw"><i class="chip" id="goalChip"></i><span><small id="goalLb"></small><b id="goalName"></b></span></div>
+    <span class="arrow">←</span>
+    <div class="sw"><i class="chip" id="nowChip"></i><span><small>눈에 보이는 색</small><b id="nowName"></b></span></div>
+    <div id="near"><small>가까움 <b id="nearN"></b></small><div id="nearBar"><div id="nearFill"></div></div></div>
+  </div>
+  <div id="stage" aria-label="별. 재료를 여기에 넣는다">
+    <canvas id="star" width="120" height="60"></canvas>
+    <div id="tempLb"><b id="tempN"></b><span id="stName"></span></div>
+    <div id="tags"></div>
+    <div id="gauge"><small id="gaugeLb"></small><i><u id="gaugeFill"></u></i></div>
+    <div id="dropTip"></div>
+    <div id="floats"></div>
+  </div>
+  <div id="specBox">
+    <canvas id="spec" width="170" height="27"></canvas>
+    <div id="specLb"></div>
+    <div id="specAx"><span>보라 <b>400</b></span><span>파랑</span><span>초록</span><span>노랑</span><span>주황</span><span><b>700 nm</b> 빨강</span></div>
   </div>
   <div id="toast" role="status" aria-live="polite"></div>
-  <div id="hand" aria-label="손패"></div>
-  <div id="world"><h2>세계 도감 <b id="worldN"></b></h2><div id="worldRow"></div></div>
+  <div id="tray" aria-label="재료"></div>
 </div>
+<div id="found" role="dialog" aria-modal="true"></div>
 <div id="sheet" role="dialog" aria-modal="false"><div id="sheetIn"></div></div>
 <script type="application/json" id="planet">
-{"id": "green-star", "num": "02", "title": "녹색 별", "goalText": "카드 두 장을 겹쳐 연두 별을 만들자.", "target": "lime", "eye": "eye", "nextPlanet": "02 소금 구름", "spec": {"unit": "nm", "lo": 400, "hi": 700, "temps": [10000, 6800, 4300]}, "palette": {"hot": "#9fd8ff", "cool": "#f1eefc", "cold": "#ffb15c"}, "base": ["wd", "time", "he", "rock", "eye"], "later": ["h", "c"], "hintAt": 1, "elements": {"wd": {"n": "백색왜성", "v": "뜨겁다 · 10,000 K", "kind": "base", "icon": {"t": "star", "c": "#dff2ff", "glow": "#9fd8ff"}, "spec": {"T": 0, "bands": []}, "why": "별이 죽고 남은 속. 새 열원 없이 식어 간다. 처음엔 1만 K가 넘는다."}, "time": {"n": "시간", "v": "수십억 년", "kind": "base", "icon": {"t": "time"}, "why": "백색왜성은 아주 느리게 식는다. 가장 차가운 것도 110억 년 동안 약 3,000 K까지만."}, "he": {"n": "헬륨", "v": "가볍고 투명", "kind": "base", "icon": {"t": "gas", "c": "#fff0a8"}, "why": "헬륨은 가시광선을 흡수하지 않아 그 자체로는 색을 바꾸지 않는다."}, "h": {"n": "수소", "v": "가장 가볍다", "kind": "base", "icon": {"t": "gas", "c": "#cfe9ff"}, "why": "가장 가벼운 원소. 대기 맨 위에 뜬다."}, "rock": {"n": "암석 행성", "v": "돌고 있다", "kind": "base", "icon": {"t": "rock"}, "why": "별이 죽은 뒤에도 남은 행성·소행성. 나트륨이 많은 암석이다."}, "c": {"n": "탄소", "v": "속에 있다", "kind": "base", "icon": {"t": "gas", "c": "#4a4260"}, "why": "백색왜성 속은 탄소·산소다. 깊은 대류가 끌어올릴 수 있다."}, "eye": {"n": "눈", "v": "본다", "kind": "base", "icon": {"t": "eye"}, "why": "연구진이 한 일: 스펙트럼을 사람 색각 모델(CIE)에 넣어 색을 계산했다. 맨눈에 보이는 백색왜성은 없다."}, "wd1": {"n": "식은 백색왜성", "v": "6,800 K", "kind": "mid", "icon": {"t": "star", "c": "#f1eefc", "glow": "#d8d2ff"}, "spec": {"T": 1, "bands": []}, "why": "수십억 년이 지나면 태양 정도 온도로 식는다. 20 pc 안 백색왜성 색온도 중앙값이 약 6,800 K.", "src": "Warwick 2026 보도자료"}, "wd2": {"n": "차가운 백색왜성", "v": "4,300 K", "kind": "mid", "icon": {"t": "star", "c": "#ffb15c", "glow": "#ff8a4c"}, "spec": {"T": 2, "bands": []}, "why": "더 식어 약 4,000 °C. 흡수가 없으면 이 별빛은 주황이다.", "src": "Warwick 2026, Kaiser 2021"}, "wdh": {"n": "수소 백색왜성", "v": "DA형", "kind": "mid", "icon": {"t": "star", "c": "#dff2ff", "glow": "#9fd8ff", "ring": "#cfe9ff"}, "spec": {"T": 0, "bands": [[656, 2, 0.6, "H"], [486, 2, 0.5, ""], [434, 2, 0.4, ""]]}, "why": "뜨거운 수소 대기. 가는 수소선만 있어 색은 그대로 하늘빛. 시리우스 B가 이런 별이다.", "src": "Warwick 2026 그림 설명"}, "debris": {"n": "부서진 행성", "v": "잔해 · Na Ca Li", "kind": "mid", "icon": {"t": "debris"}, "why": "백색왜성 가까이 온 암석 천체는 조석력에 부서져 잔해가 되어 별로 떨어진다. 잔해에는 나트륨·칼슘·리튬이 들어 있다.", "src": "Kaiser 2021, Warwick 2026"}, "dense": {"n": "조밀한 헬륨 대기", "v": "물만큼 조밀", "kind": "mid", "icon": {"t": "star", "c": "#ffb15c", "glow": "#ff8a4c", "ring": "#fff0a8"}, "spec": {"T": 2, "bands": []}, "why": "차가운 헬륨 대기는 약 1 g/cm³, 물과 비슷하고 태양 광구보다 수백만 배 조밀하다. '열쇠는 밀도다.'", "src": "Warwick 2026, Hollands 2021"}, "thin": {"n": "가는 금속선 별", "v": "뜨거움 + 잔해", "kind": "mid", "icon": {"t": "star", "c": "#dff2ff", "glow": "#9fd8ff", "dots": "#b98a63"}, "spec": {"T": 0, "bands": [[589, 1.5, 0.9, "Na"], [394, 1.5, 0.9, "Ca"], [671, 1, 0.4, "Li"]]}, "why": "뜨겁고 묽은 대기에서는 금속선이 가늘다. 색은 거의 그대로다. 같은 나트륨이라도 뜨거운 별이면 색이 안 변한다.", "src": "CRAQ 2019"}, "ywd": {"n": "잔해 섞인 식은 별", "v": "6,800 K + 잔해", "kind": "mid", "icon": {"t": "star", "c": "#fff3b0", "glow": "#ffd36e", "dots": "#b98a63"}, "spec": {"T": 1, "bands": [[589, 7, 1.2, "Na"], [405, 30, 2.5, "Ca"], [671, 2, 0.5, "Li"]]}, "why": "식은 별에 잔해가 섞이면 칼슘이 보라를 조금 지워 노란빛이 돈다. 20 pc 안에 2개 있다.", "src": "Warwick 2026, Daily Galaxy"}, "nab": {"n": "넓은 나트륨 띠", "v": "주황·빨강 지움", "kind": "mid", "icon": {"t": "star", "c": "#ffb15c", "glow": "#86fe1f", "ring": "#fff0a8", "dots": "#b98a63"}, "spec": {"T": 2, "bands": [[589, 60, 2.5, "Na"], [420, 40, 4.0, "Ca"], [671, 4, 1.0, "Li"]]}, "why": "조밀한 헬륨 속에서 나트륨이 헬륨 원자와 부딪혀 노랑·주황·빨강에 걸친 넓은 띠를 흡수한다. 칼슘은 보라를 지운다.", "src": "Warwick 2026, Hollands 2021"}, "na2": {"n": "나트륨 과다", "v": "잔해 두 번", "kind": "mid", "icon": {"t": "star", "c": "#ffb15c", "glow": "#4a6cff", "ring": "#fff0a8", "dots": "#b98a63", "dots2": true}, "spec": {"T": 2, "bands": [[589, 85, 4.0, "Na"], [405, 24, 3.5, "Ca"], [671, 5, 1.2, "Li"]]}, "why": "나트륨이 칼슘의 10배쯤 많으면 가운데 가시광을 거의 다 지운다. 너무 지우면 지나친다.", "src": "CRAQ 2019, Daily Galaxy"}, "c2": {"n": "C₂ 분자", "v": "스완 띠", "kind": "mid", "icon": {"t": "star", "c": "#ffb15c", "glow": "#ff5fa2", "ring": "#fff0a8", "soot": true}, "spec": {"T": 2, "bands": [[515, 42, 2.4, "C₂"]]}, "why": "차가운 대기에서 깊은 대류가 탄소를 끌어올리면 C₂ 분자가 생겨 파랑·초록·노랑을 흡수한다.", "src": "Warwick 2026, Daily Galaxy"}, "h2he": {"n": "수소·헬륨 충돌 흡수", "v": "빨강 지움", "kind": "mid", "icon": {"t": "star", "c": "#ffb15c", "glow": "#6ef0e0", "ring": "#cfe9ff"}, "spec": {"T": 2, "bands": [[790, 130, 3.2, "H₂", 688]]}, "why": "차가운 대기에서 수소 분자가 헬륨 원자와 부딪히며 빨강 바깥쪽부터 빛을 흡수한다.", "src": "Warwick 2026"}, "sky": {"n": "하늘빛 별", "v": "시리우스 B", "kind": "end", "icon": {"t": "star", "c": "#9fd8ff", "glow": "#9fd8ff", "big": true}, "real": "시리우스 B", "facts": ["약 25,000 K", "8.6광년"], "why": "뜨거운 별빛은 파란 쪽이 많다. 흡수선이 가늘어 색을 못 바꾼다. 하늘빛.", "src": "Warwick 2026 그림 설명", "spec": {"T": 0, "bands": []}}, "white": {"n": "흰 별", "v": "보통 백색왜성", "kind": "end", "icon": {"t": "star", "c": "#f4f2ff", "glow": "#e4e0ff", "big": true}, "real": "20 pc 안 백색왜성 대부분", "facts": ["색온도 중앙값 6,800 K"], "why": "태양 정도 온도의 별빛은 거의 희다. 가까운 백색왜성 대부분이 이렇다.", "src": "Warwick 2026", "spec": {"T": 1, "bands": []}}, "orange": {"n": "주황 별", "v": "WD J1147-7449", "kind": "end", "icon": {"t": "star", "c": "#ffb15c", "glow": "#ff8a4c", "big": true}, "real": "WD J1147-7449", "facts": ["가장 차가운 축", "흡수선 없음"], "why": "4,300 K 별빛은 붉은 쪽이 많다. 지우는 것이 없으면 주황이다. 헬륨은 투명해 색을 못 바꾼다.", "src": "Warwick 2026 그림 설명", "spec": {"T": 2, "bands": []}}, "yellow": {"n": "노랑 별", "v": "잔해 섞인 별", "kind": "end", "icon": {"t": "star", "c": "#ffe36e", "glow": "#ffd36e", "big": true}, "real": "20 pc 안 151개 중 2개", "facts": ["소행성·혜성 잔해"], "why": "덜 조밀한 대기에서는 띠가 좁아 보라만 조금 지워진다. 흰빛이 노랗게 기운다.", "src": "Warwick 2026, Daily Galaxy", "spec": {"T": 1, "bands": [[589, 7, 1.2, "Na"], [405, 30, 2.5, "Ca"], [671, 2, 0.5, "Li"]]}}, "pink": {"n": "분홍 별", "v": "WD J0902+2010", "kind": "end", "icon": {"t": "star", "c": "#ff8fc0", "glow": "#ff5fa2", "big": true}, "real": "WD J0902+2010 · WD J1011+2845", "facts": ["48광년", "400–600 nm 억제"], "why": "C₂가 파랑·초록·노랑을 지우면 빨강과 보라만 남아 분홍이 된다.", "src": "Warwick 2026, Daily Galaxy", "spec": {"T": 2, "bands": [[515, 42, 2.4, "C₂"]]}}, "cyan": {"n": "청록 별", "v": "수소 + 헬륨", "kind": "end", "icon": {"t": "star", "c": "#8ef0e4", "glow": "#6ef0e0", "big": true}, "real": "수소·헬륨 섞인 차가운 백색왜성", "facts": ["H₂–He 충돌 흡수"], "why": "빨강 바깥쪽이 지워지면 파랑·초록이 남아 청록이 된다.", "src": "Warwick 2026", "spec": {"T": 2, "bands": [[790, 130, 3.2, "H₂", 688]]}}, "blue": {"n": "파랑 별", "v": "WD J2356-2054", "kind": "end", "icon": {"t": "star", "c": "#6a8cff", "glow": "#4a6cff", "big": true}, "real": "WD J2356-2054", "facts": ["약 4,000 K", "212광년", "Na가 Ca의 10배"], "why": "약 4,000 K인데 나트륨이 너무 많아 가운데 가시광을 다 지웠다. 어떤 온도의 흑체도 못 내는 파랑.", "src": "CRAQ 2019, 위키백과 WD J2356−209", "spec": {"T": 2, "bands": [[589, 85, 4.0, "Na"], [405, 24, 3.5, "Ca"], [671, 5, 1.2, "Li"]]}}, "lime": {"n": "연두 별", "v": "WD J1330+6435", "kind": "end", "icon": {"t": "star", "c": "#86fe1f", "glow": "#77ff00", "big": true}, "real": "WD J1330+6435", "facts": ["약 4,000 °C", "약 280광년", "2026.10 워릭대"], "why": "나트륨이 주황·빨강을, 칼슘이 보라를 지워 연두가 남았다. 처음 믿을 만하게 보고된 녹색 별. 사진이 아니라 계산한 색이다.", "src": "Hollands & Gänsicke 2026, Warwick 보도자료", "spec": {"T": 2, "bands": [[589, 60, 2.5, "Na"], [420, 40, 4.0, "Ca"], [671, 4, 1.0, "Li"]]}}}, "recipes": [{"a": "wd", "b": "time", "out": "wd1", "why": "새 열원이 없어 식기만 한다. 수십억 년 → 6,800 K.", "src": "Space.com 백색왜성 냉각"}, {"a": "wd1", "b": "time", "out": "wd2", "why": "더 식어 4,300 K. 가장 차가운 백색왜성이 약 3,000 K.", "src": "Space.com, Kaiser 2021"}, {"a": "wd", "b": "h", "out": "wdh", "why": "수소는 가장 가벼워 대기 맨 위에 뜬다. 뜨거운 수소 대기 = 시리우스 B형.", "src": "CRAQ 2019, Warwick 2026"}, {"a": "wd", "b": "rock", "out": "debris", "why": "백색왜성 가까이 온 암석 천체는 조석력에 부서진다.", "src": "Kaiser 2021"}, {"a": "wd1", "b": "rock", "out": "debris", "why": "식은 별도 조석력은 같다. 암석이 부서져 잔해가 된다.", "src": "Kaiser 2021"}, {"a": "wd2", "b": "rock", "out": "debris", "why": "차가운 별도 조석력은 같다. 암석이 부서져 잔해가 된다.", "src": "Kaiser 2021"}, {"a": "wd2", "b": "he", "out": "dense", "why": "차가운 헬륨 대기는 물만큼 조밀하다(약 1 g/cm³).", "src": "Warwick 2026"}, {"a": "wd", "b": "debris", "out": "thin", "why": "뜨겁고 묽은 대기에서는 금속선이 가늘다.", "src": "CRAQ 2019"}, {"a": "wd1", "b": "debris", "out": "ywd", "why": "식은 별에 잔해가 섞이면 띠가 조금 넓어져 노란빛이 돈다.", "src": "Warwick 2026"}, {"a": "dense", "b": "debris", "out": "nab", "why": "조밀한 헬륨 속에서 나트륨 띠가 노랑·주황·빨강까지 넓어진다.", "src": "Warwick 2026, Hollands 2021"}, {"a": "dense", "b": "rock", "out": "nab", "why": "암석이 부서져 잔해로 떨어지고, 조밀한 헬륨 속에서 나트륨 띠가 넓어진다.", "src": "Kaiser 2021, Warwick 2026"}, {"a": "nab", "b": "debris", "out": "na2", "why": "잔해를 더 넣으면 나트륨이 칼슘의 10배쯤. 가운데 가시광을 다 지운다.", "src": "CRAQ 2019"}, {"a": "nab", "b": "rock", "out": "na2", "why": "암석이 또 부서져 들어가면 나트륨이 너무 많아진다.", "src": "CRAQ 2019"}, {"a": "dense", "b": "c", "out": "c2", "why": "차가운 대기에서 탄소가 분자 C₂가 된다. 분자는 차가워야 생긴다.", "src": "Warwick 2026"}, {"a": "dense", "b": "h", "out": "h2he", "why": "차가운 대기에서 수소 분자가 헬륨 원자와 부딪혀 흡수한다.", "src": "Warwick 2026"}, {"a": "thin", "b": "time", "out": "wd1", "why": "무거운 원소는 10만~100만 년 안에 가라앉는다. 수십억 년이면 잔해는 사라지고 별만 식는다.", "src": "Bauer & Bildsten 2019"}, {"a": "ywd", "b": "time", "out": "wd2", "why": "금속이 가라앉고 별만 더 식는다. 보이는 금속은 '지금' 떨어지는 잔해다.", "src": "Bauer & Bildsten 2019"}, {"a": "wd", "b": "eye", "out": "sky", "why": "10,000 K 흑체는 파란 쪽이 많다.", "src": "Warwick 2026"}, {"a": "wdh", "b": "eye", "out": "sky", "why": "가는 수소선은 색을 못 바꾼다. 시리우스 B.", "src": "Warwick 2026"}, {"a": "thin", "b": "eye", "out": "sky", "why": "가는 금속선은 색을 못 바꾼다. 뜨거우면 그대로 하늘빛.", "src": "CRAQ 2019"}, {"a": "wd1", "b": "eye", "out": "white", "why": "6,800 K 별빛은 거의 희다.", "src": "Warwick 2026"}, {"a": "wd2", "b": "eye", "out": "orange", "why": "4,300 K, 흡수 없음 → 주황.", "src": "Warwick 2026"}, {"a": "dense", "b": "eye", "out": "orange", "why": "헬륨은 투명하다. 조밀해도 흡수할 원소가 없으면 그대로 주황.", "src": "Warwick 2026"}, {"a": "ywd", "b": "eye", "out": "yellow", "why": "보라가 조금 지워진 흰빛 → 노랑.", "src": "Warwick 2026"}, {"a": "nab", "b": "eye", "out": "lime", "why": "주황·빨강·보라가 지워진 4,300 K 별빛 → 연두(샤르트뢰즈).", "src": "Hollands & Gänsicke 2026"}, {"a": "na2", "b": "eye", "out": "blue", "why": "가운데 가시광이 다 지워져 파랑만 남는다.", "src": "CRAQ 2019"}, {"a": "c2", "b": "eye", "out": "pink", "why": "파랑·초록·노랑이 지워져 분홍.", "src": "Warwick 2026"}, {"a": "h2he", "b": "eye", "out": "cyan", "why": "빨강이 지워져 청록.", "src": "Warwick 2026"}, {"a": "nab", "b": "time", "out": "dense", "why": "헬륨 대기에서 금속은 10만~100만 년이면 가라앉는다. 수십억 년이면 띠는 사라진다.", "src": "Bauer & Bildsten 2019"}, {"a": "na2", "b": "time", "out": "dense", "why": "나트륨도 가라앉는다. 보이는 금속은 지금 떨어지는 것뿐이다.", "src": "Bauer & Bildsten 2019"}], "blocks": [{"a": "wd2", "b": "time", "msg": "우주가 더 늙어야 한다. 아직 검은 왜성은 없다."}, {"a": "wd", "b": "he", "msg": "뜨거운 대기는 묽다. 식어야 물만큼 조밀해진다."}, {"a": "wd1", "b": "he", "msg": "아직 묽다. 더 식어야 조밀해진다."}, {"a": "wd2", "b": "debris", "msg": "띠를 넓힐 조밀한 대기가 없다."}, {"a": "wd2", "b": "c", "msg": "탄소를 녹일 조밀한 대기가 없다."}, {"a": "wd2", "b": "h", "msg": "부딪힐 헬륨이 없다."}, {"a": "wd", "b": "c", "msg": "뜨거우면 분자가 못 생긴다."}, {"a": "wd1", "b": "c", "msg": "아직 뜨겁다. 분자는 차가워야 생긴다."}, {"a": "rock", "b": "eye", "msg": "별빛을 봐야 색이 나온다."}, {"a": "debris", "b": "eye", "msg": "별빛을 봐야 색이 나온다."}, {"a": "eye", "b": "eye", "msg": "볼 별이 없다."}, {"a": "dense", "b": "time", "msg": "더 식을 수 없다. 우주가 더 늙어야 한다."}]}
+{"id": "green-star", "num": "02", "title": "녹색 별", "goalText": "이 색을 만들어라", "target": "lime", "eye": "eye", "nextPlanet": "02 소금 구름", "spec": {"unit": "nm", "lo": 400, "hi": 700, "temps": [10000, 6800, 4300]}, "palette": {"hot": "#9fd8ff", "cool": "#f1eefc", "cold": "#ffb15c"}, "base": ["wd", "time", "he", "rock", "eye"], "later": ["h", "c"], "hintAt": 1, "elements": {"wd": {"n": "백색왜성", "v": "뜨겁다 · 10,000 K", "kind": "base", "icon": {"t": "star", "c": "#dff2ff", "glow": "#9fd8ff"}, "spec": {"T": 0, "bands": []}, "why": "별이 죽고 남은 속. 새 열원 없이 식어 간다. 처음엔 1만 K가 넘는다."}, "time": {"n": "시간", "v": "수십억 년", "kind": "base", "icon": {"t": "time"}, "why": "백색왜성은 아주 느리게 식는다. 가장 차가운 것도 110억 년 동안 약 3,000 K까지만."}, "he": {"n": "헬륨", "v": "가볍고 투명", "kind": "base", "icon": {"t": "gas", "c": "#fff0a8"}, "why": "헬륨은 가시광선을 흡수하지 않아 그 자체로는 색을 바꾸지 않는다."}, "h": {"n": "수소", "v": "가장 가볍다", "kind": "base", "icon": {"t": "gas", "c": "#cfe9ff"}, "why": "가장 가벼운 원소. 대기 맨 위에 뜬다."}, "rock": {"n": "암석 행성", "v": "돌고 있다", "kind": "base", "icon": {"t": "rock"}, "why": "별이 죽은 뒤에도 남은 행성·소행성. 나트륨이 많은 암석이다."}, "c": {"n": "탄소", "v": "속에 있다", "kind": "base", "icon": {"t": "gas", "c": "#4a4260"}, "why": "백색왜성 속은 탄소·산소다. 깊은 대류가 끌어올릴 수 있다."}, "eye": {"n": "눈", "v": "본다", "kind": "base", "icon": {"t": "eye"}, "why": "연구진이 한 일: 스펙트럼을 사람 색각 모델(CIE)에 넣어 색을 계산했다. 맨눈에 보이는 백색왜성은 없다."}, "wd1": {"n": "식은 백색왜성", "v": "6,800 K", "kind": "mid", "icon": {"t": "star", "c": "#f1eefc", "glow": "#d8d2ff"}, "spec": {"T": 1, "bands": []}, "why": "수십억 년이 지나면 태양 정도 온도로 식는다. 20 pc 안 백색왜성 색온도 중앙값이 약 6,800 K.", "src": "Warwick 2026 보도자료", "line": "새 열원이 없는 백색왜성은 식기만 한다."}, "wd2": {"n": "차가운 백색왜성", "v": "4,300 K", "kind": "mid", "icon": {"t": "star", "c": "#ffb15c", "glow": "#ff8a4c"}, "spec": {"T": 2, "bands": []}, "why": "더 식어 약 4,000 °C. 흡수가 없으면 이 별빛은 주황이다.", "src": "Warwick 2026, Kaiser 2021", "line": "더 식은 별빛은 붉은 쪽이 많다. 지우는 것이 없으면 주황."}, "wdh": {"n": "수소 백색왜성", "v": "DA형", "kind": "mid", "icon": {"t": "star", "c": "#dff2ff", "glow": "#9fd8ff", "ring": "#cfe9ff"}, "spec": {"T": 0, "bands": [[656, 2, 0.6, "H"], [486, 2, 0.5, ""], [434, 2, 0.4, ""]]}, "why": "뜨거운 수소 대기. 가는 수소선만 있어 색은 그대로 하늘빛. 시리우스 B가 이런 별이다.", "src": "Warwick 2026 그림 설명", "line": "수소는 가장 가벼워 대기 맨 위에 뜬다. 선이 가늘어 색은 그대로."}, "debris": {"n": "부서진 행성", "v": "잔해 · Na Ca Li", "kind": "mid", "icon": {"t": "debris"}, "why": "백색왜성 가까이 온 암석 천체는 조석력에 부서져 잔해가 되어 별로 떨어진다. 잔해에는 나트륨·칼슘·리튬이 들어 있다.", "src": "Kaiser 2021, Warwick 2026", "line": "가까이 온 암석은 별의 조석력에 부서져 잔해로 떨어진다."}, "dense": {"n": "조밀한 헬륨 대기", "v": "물만큼 조밀", "kind": "mid", "icon": {"t": "star", "c": "#ffb15c", "glow": "#ff8a4c", "ring": "#fff0a8"}, "spec": {"T": 2, "bands": []}, "why": "차가운 헬륨 대기는 약 1 g/cm³, 물과 비슷하고 태양 광구보다 수백만 배 조밀하다. '열쇠는 밀도다.'", "src": "Warwick 2026, Hollands 2021", "line": "차가운 헬륨 대기는 물만큼 조밀하다. 헬륨은 투명해 색은 그대로."}, "thin": {"n": "가는 금속선 별", "v": "뜨거움 + 잔해", "kind": "mid", "icon": {"t": "star", "c": "#dff2ff", "glow": "#9fd8ff", "dots": "#b98a63"}, "spec": {"T": 0, "bands": [[589, 1.5, 0.9, "Na"], [394, 1.5, 0.9, "Ca"], [671, 1, 0.4, "Li"]]}, "why": "뜨겁고 묽은 대기에서는 금속선이 가늘다. 색은 거의 그대로다. 같은 나트륨이라도 뜨거운 별이면 색이 안 변한다.", "src": "CRAQ 2019", "line": "뜨겁고 묽은 대기에서는 금속선이 가늘다. 색은 거의 그대로."}, "ywd": {"n": "잔해 섞인 식은 별", "v": "6,800 K + 잔해", "kind": "mid", "icon": {"t": "star", "c": "#fff3b0", "glow": "#ffd36e", "dots": "#b98a63"}, "spec": {"T": 1, "bands": [[589, 7, 1.2, "Na"], [405, 30, 2.5, "Ca"], [671, 2, 0.5, "Li"]]}, "why": "식은 별에 잔해가 섞이면 칼슘이 보라를 조금 지워 노란빛이 돈다. 20 pc 안에 2개 있다.", "src": "Warwick 2026, Daily Galaxy", "line": "칼슘이 보라를 조금 삼켜 흰 별이 노랗게 기운다."}, "nab": {"n": "넓은 나트륨 띠", "v": "주황·빨강 지움", "kind": "mid", "icon": {"t": "star", "c": "#ffb15c", "glow": "#86fe1f", "ring": "#fff0a8", "dots": "#b98a63"}, "spec": {"T": 2, "bands": [[589, 60, 2.5, "Na"], [420, 40, 4.0, "Ca"], [671, 4, 1.0, "Li"]]}, "why": "조밀한 헬륨 속에서 나트륨이 헬륨 원자와 부딪혀 노랑·주황·빨강에 걸친 넓은 띠를 흡수한다. 칼슘은 보라를 지운다.", "src": "Warwick 2026, Hollands 2021", "line": "조밀한 헬륨 속 나트륨은 노랑·주황·빨강을 넓게 삼킨다. 칼슘은 보라를 삼킨다."}, "na2": {"n": "나트륨 과다", "v": "잔해 두 번", "kind": "mid", "icon": {"t": "star", "c": "#ffb15c", "glow": "#4a6cff", "ring": "#fff0a8", "dots": "#b98a63", "dots2": true}, "spec": {"T": 2, "bands": [[589, 85, 4.0, "Na"], [405, 24, 3.5, "Ca"], [671, 5, 1.2, "Li"]]}, "why": "나트륨이 칼슘의 10배쯤 많으면 가운데 가시광을 거의 다 지운다. 너무 지우면 지나친다.", "src": "CRAQ 2019, Daily Galaxy", "line": "나트륨이 너무 많으면 가운데 빛을 다 삼켜 파랑만 남는다."}, "c2": {"n": "C₂ 분자", "v": "스완 띠", "kind": "mid", "icon": {"t": "star", "c": "#ffb15c", "glow": "#ff5fa2", "ring": "#fff0a8", "soot": true}, "spec": {"T": 2, "bands": [[515, 42, 2.4, "C₂"]]}, "why": "차가운 대기에서 깊은 대류가 탄소를 끌어올리면 C₂ 분자가 생겨 파랑·초록·노랑을 흡수한다.", "src": "Warwick 2026, Daily Galaxy", "line": "차가운 대기에서 탄소는 C₂ 분자가 되어 파랑·초록·노랑을 삼킨다."}, "h2he": {"n": "수소·헬륨 충돌 흡수", "v": "빨강 지움", "kind": "mid", "icon": {"t": "star", "c": "#ffb15c", "glow": "#6ef0e0", "ring": "#cfe9ff"}, "spec": {"T": 2, "bands": [[790, 130, 3.2, "H₂", 688]]}, "why": "차가운 대기에서 수소 분자가 헬륨 원자와 부딪히며 빨강 바깥쪽부터 빛을 흡수한다.", "src": "Warwick 2026", "line": "수소 분자가 헬륨과 부딪히며 빨강 쪽부터 빛을 삼킨다."}, "sky": {"n": "하늘빛 별", "v": "시리우스 B", "kind": "end", "icon": {"t": "star", "c": "#9fd8ff", "glow": "#9fd8ff", "big": true}, "real": "시리우스 B", "facts": ["약 25,000 K", "8.6광년"], "why": "뜨거운 별빛은 파란 쪽이 많다. 흡수선이 가늘어 색을 못 바꾼다. 하늘빛.", "src": "Warwick 2026 그림 설명", "spec": {"T": 0, "bands": []}, "cn": "하늘빛"}, "white": {"n": "흰 별", "v": "보통 백색왜성", "kind": "end", "icon": {"t": "star", "c": "#f4f2ff", "glow": "#e4e0ff", "big": true}, "real": "20 pc 안 백색왜성 대부분", "facts": ["색온도 중앙값 6,800 K"], "why": "태양 정도 온도의 별빛은 거의 희다. 가까운 백색왜성 대부분이 이렇다.", "src": "Warwick 2026", "spec": {"T": 1, "bands": []}, "cn": "흰색"}, "orange": {"n": "주황 별", "v": "WD J1147-7449", "kind": "end", "icon": {"t": "star", "c": "#ffb15c", "glow": "#ff8a4c", "big": true}, "real": "WD J1147-7449", "facts": ["가장 차가운 축", "흡수선 없음"], "why": "4,300 K 별빛은 붉은 쪽이 많다. 지우는 것이 없으면 주황이다. 헬륨은 투명해 색을 못 바꾼다.", "src": "Warwick 2026 그림 설명", "spec": {"T": 2, "bands": []}, "cn": "주황"}, "yellow": {"n": "노랑 별", "v": "잔해 섞인 별", "kind": "end", "icon": {"t": "star", "c": "#ffe36e", "glow": "#ffd36e", "big": true}, "real": "20 pc 안 151개 중 2개", "facts": ["소행성·혜성 잔해"], "why": "덜 조밀한 대기에서는 띠가 좁아 보라만 조금 지워진다. 흰빛이 노랗게 기운다.", "src": "Warwick 2026, Daily Galaxy", "spec": {"T": 1, "bands": [[589, 7, 1.2, "Na"], [405, 30, 2.5, "Ca"], [671, 2, 0.5, "Li"]]}, "cn": "노랑"}, "pink": {"n": "분홍 별", "v": "WD J0902+2010", "kind": "end", "icon": {"t": "star", "c": "#ff8fc0", "glow": "#ff5fa2", "big": true}, "real": "WD J0902+2010 · WD J1011+2845", "facts": ["48광년", "400–600 nm 억제"], "why": "C₂가 파랑·초록·노랑을 지우면 빨강과 보라만 남아 분홍이 된다.", "src": "Warwick 2026, Daily Galaxy", "spec": {"T": 2, "bands": [[515, 42, 2.4, "C₂"]]}, "cn": "분홍"}, "cyan": {"n": "청록 별", "v": "수소 + 헬륨", "kind": "end", "icon": {"t": "star", "c": "#8ef0e4", "glow": "#6ef0e0", "big": true}, "real": "수소·헬륨 섞인 차가운 백색왜성", "facts": ["H₂–He 충돌 흡수"], "why": "빨강 바깥쪽이 지워지면 파랑·초록이 남아 청록이 된다.", "src": "Warwick 2026", "spec": {"T": 2, "bands": [[790, 130, 3.2, "H₂", 688]]}, "cn": "청록"}, "blue": {"n": "파랑 별", "v": "WD J2356-2054", "kind": "end", "icon": {"t": "star", "c": "#6a8cff", "glow": "#4a6cff", "big": true}, "real": "WD J2356-2054", "facts": ["약 4,000 K", "212광년", "Na가 Ca의 10배"], "why": "약 4,000 K인데 나트륨이 너무 많아 가운데 가시광을 다 지웠다. 어떤 온도의 흑체도 못 내는 파랑.", "src": "CRAQ 2019, 위키백과 WD J2356−209", "spec": {"T": 2, "bands": [[589, 85, 4.0, "Na"], [405, 24, 3.5, "Ca"], [671, 5, 1.2, "Li"]]}, "cn": "파랑"}, "lime": {"n": "연두 별", "v": "WD J1330+6435", "kind": "end", "icon": {"t": "star", "c": "#86fe1f", "glow": "#77ff00", "big": true}, "real": "WD J1330+6435", "facts": ["약 4,000 °C", "약 280광년", "2026.10 워릭대"], "why": "나트륨이 주황·빨강을, 칼슘이 보라를 지워 연두가 남았다. 처음 믿을 만하게 보고된 녹색 별. 사진이 아니라 계산한 색이다.", "src": "Hollands & Gänsicke 2026, Warwick 보도자료", "spec": {"T": 2, "bands": [[589, 60, 2.5, "Na"], [420, 40, 4.0, "Ca"], [671, 4, 1.0, "Li"]]}, "cn": "연두"}}, "recipes": [{"a": "wd", "b": "time", "out": "wd1", "why": "새 열원이 없어 식기만 한다. 수십억 년 → 6,800 K.", "src": "Space.com 백색왜성 냉각"}, {"a": "wd1", "b": "time", "out": "wd2", "why": "더 식어 4,300 K. 가장 차가운 백색왜성이 약 3,000 K.", "src": "Space.com, Kaiser 2021"}, {"a": "wd", "b": "h", "out": "wdh", "why": "수소는 가장 가벼워 대기 맨 위에 뜬다. 뜨거운 수소 대기 = 시리우스 B형.", "src": "CRAQ 2019, Warwick 2026"}, {"a": "wd", "b": "rock", "out": "debris", "why": "백색왜성 가까이 온 암석 천체는 조석력에 부서진다.", "src": "Kaiser 2021"}, {"a": "wd1", "b": "rock", "out": "debris", "why": "식은 별도 조석력은 같다. 암석이 부서져 잔해가 된다.", "src": "Kaiser 2021"}, {"a": "wd2", "b": "rock", "out": "debris", "why": "차가운 별도 조석력은 같다. 암석이 부서져 잔해가 된다.", "src": "Kaiser 2021"}, {"a": "wd2", "b": "he", "out": "dense", "why": "차가운 헬륨 대기는 물만큼 조밀하다(약 1 g/cm³).", "src": "Warwick 2026"}, {"a": "wd", "b": "debris", "out": "thin", "why": "뜨겁고 묽은 대기에서는 금속선이 가늘다.", "src": "CRAQ 2019"}, {"a": "wd1", "b": "debris", "out": "ywd", "why": "식은 별에 잔해가 섞이면 띠가 조금 넓어져 노란빛이 돈다.", "src": "Warwick 2026"}, {"a": "dense", "b": "debris", "out": "nab", "why": "조밀한 헬륨 속에서 나트륨 띠가 노랑·주황·빨강까지 넓어진다.", "src": "Warwick 2026, Hollands 2021"}, {"a": "dense", "b": "rock", "out": "nab", "why": "암석이 부서져 잔해로 떨어지고, 조밀한 헬륨 속에서 나트륨 띠가 넓어진다.", "src": "Kaiser 2021, Warwick 2026"}, {"a": "nab", "b": "debris", "out": "na2", "why": "잔해를 더 넣으면 나트륨이 칼슘의 10배쯤. 가운데 가시광을 다 지운다.", "src": "CRAQ 2019"}, {"a": "nab", "b": "rock", "out": "na2", "why": "암석이 또 부서져 들어가면 나트륨이 너무 많아진다.", "src": "CRAQ 2019"}, {"a": "dense", "b": "c", "out": "c2", "why": "차가운 대기에서 탄소가 분자 C₂가 된다. 분자는 차가워야 생긴다.", "src": "Warwick 2026"}, {"a": "dense", "b": "h", "out": "h2he", "why": "차가운 대기에서 수소 분자가 헬륨 원자와 부딪혀 흡수한다.", "src": "Warwick 2026"}, {"a": "thin", "b": "time", "out": "wd1", "why": "무거운 원소는 10만~100만 년 안에 가라앉는다. 수십억 년이면 잔해는 사라지고 별만 식는다.", "src": "Bauer & Bildsten 2019"}, {"a": "ywd", "b": "time", "out": "wd2", "why": "금속이 가라앉고 별만 더 식는다. 보이는 금속은 '지금' 떨어지는 잔해다.", "src": "Bauer & Bildsten 2019"}, {"a": "wd", "b": "eye", "out": "sky", "why": "10,000 K 흑체는 파란 쪽이 많다.", "src": "Warwick 2026"}, {"a": "wdh", "b": "eye", "out": "sky", "why": "가는 수소선은 색을 못 바꾼다. 시리우스 B.", "src": "Warwick 2026"}, {"a": "thin", "b": "eye", "out": "sky", "why": "가는 금속선은 색을 못 바꾼다. 뜨거우면 그대로 하늘빛.", "src": "CRAQ 2019"}, {"a": "wd1", "b": "eye", "out": "white", "why": "6,800 K 별빛은 거의 희다.", "src": "Warwick 2026"}, {"a": "wd2", "b": "eye", "out": "orange", "why": "4,300 K, 흡수 없음 → 주황.", "src": "Warwick 2026"}, {"a": "dense", "b": "eye", "out": "orange", "why": "헬륨은 투명하다. 조밀해도 흡수할 원소가 없으면 그대로 주황.", "src": "Warwick 2026"}, {"a": "ywd", "b": "eye", "out": "yellow", "why": "보라가 조금 지워진 흰빛 → 노랑.", "src": "Warwick 2026"}, {"a": "nab", "b": "eye", "out": "lime", "why": "주황·빨강·보라가 지워진 4,300 K 별빛 → 연두(샤르트뢰즈).", "src": "Hollands & Gänsicke 2026"}, {"a": "na2", "b": "eye", "out": "blue", "why": "가운데 가시광이 다 지워져 파랑만 남는다.", "src": "CRAQ 2019"}, {"a": "c2", "b": "eye", "out": "pink", "why": "파랑·초록·노랑이 지워져 분홍.", "src": "Warwick 2026"}, {"a": "h2he", "b": "eye", "out": "cyan", "why": "빨강이 지워져 청록.", "src": "Warwick 2026"}, {"a": "nab", "b": "time", "out": "dense", "why": "헬륨 대기에서 금속은 10만~100만 년이면 가라앉는다. 수십억 년이면 띠는 사라진다.", "src": "Bauer & Bildsten 2019"}, {"a": "na2", "b": "time", "out": "dense", "why": "나트륨도 가라앉는다. 보이는 금속은 지금 떨어지는 것뿐이다.", "src": "Bauer & Bildsten 2019"}], "blocks": [{"a": "wd2", "b": "time", "msg": "우주가 더 늙어야 한다. 아직 검은 왜성은 없다."}, {"a": "wd", "b": "he", "msg": "뜨거운 대기는 묽다. 식어야 물만큼 조밀해진다."}, {"a": "wd1", "b": "he", "msg": "아직 묽다. 더 식어야 조밀해진다."}, {"a": "wd2", "b": "debris", "msg": "띠를 넓힐 조밀한 대기가 없다."}, {"a": "wd2", "b": "c", "msg": "탄소를 녹일 조밀한 대기가 없다."}, {"a": "wd2", "b": "h", "msg": "부딪힐 헬륨이 없다."}, {"a": "wd", "b": "c", "msg": "뜨거우면 분자가 못 생긴다."}, {"a": "wd1", "b": "c", "msg": "아직 뜨겁다. 분자는 차가워야 생긴다."}, {"a": "rock", "b": "eye", "msg": "별빛을 봐야 색이 나온다."}, {"a": "debris", "b": "eye", "msg": "별빛을 봐야 색이 나온다."}, {"a": "eye", "b": "eye", "msg": "볼 별이 없다."}, {"a": "dense", "b": "time", "msg": "더 식을 수 없다. 우주가 더 늙어야 한다."}], "mats": ["time", "rock", "he"], "model": {"note": "색 계산용 띠: [중심 nm, 왼쪽 폭, 오른쪽 폭, 세기, 이름]. 1차판(research.md 5절)과 같은 값 — 논문이 보고한 색을 다시 내도록 맞춘 게임 모델.", "sinkMs": 45000, "bands": {"wd": [], "wd1": [], "wd2": [], "dense": [], "wdh": [[656, 1.5, 1.5, 0.8, "H"], [486, 1.5, 1.5, 0.6, "H"], [434, 1.2, 1.2, 0.4, "H"]], "thin": [[589, 1.0, 1.0, 1.5, "Na"], [394, 1.2, 1.2, 1.5, "Ca"], [671, 0.8, 0.8, 0.5, "Li"]], "ywd": [[589, 3, 4, 0.8, "Na"], [402, 26, 36, 3.0, "Ca"], [671, 1.5, 1.5, 0.4, "Li"]], "nab": [[589, 10, 90, 2.5, "Na"], [420, 30, 50, 5.0, "Ca"], [671, 4, 4, 1.0, "Li"]], "na2": [[589, 80, 90, 4.0, "Na"], [405, 22, 25, 3.5, "Ca"], [671, 5, 5, 1.2, "Li"]], "c2": [[515, 40, 45, 2.4, "C₂"]], "h2he": [[790, 130, 1, 3.2, "H₂"]]}, "look": {"dense": {"he": 1}, "nab": {"he": 1, "metal": 1}, "na2": {"he": 1, "metal": 2}, "c2": {"he": 1, "soot": 1}, "h2he": {"he": 1, "h": 1}, "wdh": {"h": 1}, "thin": {"metal": 1}, "ywd": {"metal": 1}}}, "sink": {"map": {"thin": "wd", "ywd": "wd1", "nab": "dense", "na2": "dense"}, "n": "가라앉은 금속", "v": "10만~100만 년", "line": "금속은 가라앉는다. 보인다면 지금 떨어지고 있다는 뜻.", "why": "무거운 원소는 헬륨 대기에서 10만~100만 년이면 가라앉는다. 그래서 보이는 금속은 지금 떨어지는 잔해다.", "src": "Bauer & Bildsten 2019"}}
 </script>
 <script>
 /* ============================================================================
-   COSMIC ATLAS · 조합 엔진 (Alchemy식, 쉬운 판)  — 재료표는 planet.json.
-   데이터: <script type="application/json" id="planet">  {base, later, elements, recipes, blocks, target, spec}
-   규칙:   두 카드를 합치면 recipes에서 (a,b) 짝을 찾는다(조합표는 그대로). 있으면 out 카드가 나오고,
-           blocks에 있으면 한 줄 이유, 둘 다 없으면 '아무 일도 없다'. 어떤 결과도 판을 끊지 않는다(알림 한 줄).
-   쉬움:   목표까지의 길(? + ? → ?)이 보이고 발견할 때마다 채워진다. 카드를 집거나 고르면 합쳐지는 짝이 빛난다.
-           힌트는 다음에 합칠 두 장을 가리키고, 10초 멈추면 그 두 장이 들썩인다.
-           later 카드(목표와 무관한 재료)는 첫 완성 뒤 '더 발견하기'로 열린다.
-           kind:'end' 카드는 '세계' 카드(세계 도감에 모인다). target이면 '성공 · 다음 행성'.
-   조작:   끌어서 다른 카드에 놓기 / 탭 두 번(고르기 → 합치기). 카드에만 touch-action:none.
+   COSMIC ATLAS · 녹색 별  — 살아 있는 별에 재료를 넣어 보는 장난감 + 목표(연두).
+   데이터: <script type="application/json" id="planet">  (planet.json: 조합표 recipes/blocks 는 그대로 쓴다)
+   규칙:   가운데 별이 '지금 상태'(조합표의 별 카드 하나)다. 재료 m 을 넣으면 조합표에서 (별, m) 을 찾는다.
+           있으면 별이 그 결과로 변하고, blocks 에 있으면 한 줄 이유, 없으면 아무 일도 없다.
+           암석 행성은 표대로 두 걸음이다: (별+암석→부서진 행성) 다음 (별+부서진 행성→…).
+           '눈'은 늘 켜져 있다: (별+눈) 의 결과가 '별 색' 도감에 모이고, 그 색이 목표(연두)면 성공.
+           금속은 가라앉는다(sink.map): 게이지가 다 줄면 금속이 사라진다. 다시 넣으면 다시 보인다.
+   색:     흑체(플랑크) × exp(-흡수) → CIE 1931(Wyman 2013 근사) → sRGB. 별·견본·가까움 막대가 모두 이 계산을 쓴다.
+   쉬움:   실패로 끝나지 않는다. 되돌리기 한 단계 · 처음부터 · 힌트(다음 재료) · 10초 멈추면 다음 재료가 흔들린다.
+   조작:   재료를 별로 끌어 넣기 / 탭. 재료에만 touch-action:none.
    ============================================================================ */
 (() => {
 'use strict';
 const P = JSON.parse(document.getElementById('planet').textContent);
-const E = P.elements, FAST = !!window.__fast, $ = s => document.querySelector(s);
-const KEY = 'cosmic-atlas-alchemy-' + P.id + '-v2', KEY1 = 'cosmic-atlas-alchemy-' + P.id + '-v1';
+const E = P.elements, MD = P.model, FAST = !!window.__fast, $ = s => document.querySelector(s);
+const KEY = 'cosmic-atlas-green-star-v3';
 const key = (a, b) => a < b ? a + '|' + b : b + '|' + a;
 const REC = {}; for (const r of P.recipes) REC[key(r.a, r.b)] = r;
 const BLK = {}; for (const b of (P.blocks || [])) BLK[key(b.a, b.b)] = b.msg;
+const MATS = P.mats, LATER = P.later || [], ALLM = MATS.concat(LATER);
+const STATES = Object.keys(MD.bands), START = 'wd';
+const endOf = s => { const r = REC[key(s, P.eye)]; return r ? r.out : null; };
+const TARGET_STATE = STATES.find(s => endOf(s) === P.target);
+const PHEN = Object.keys(E).filter(k => E[k].kind === 'mid').concat('sink');
 const ENDS = Object.keys(E).filter(k => E[k].kind === 'end');
-const TOTAL = Object.keys(E).length;
-const LATER = P.later || [];
+const DEX_TOTAL = PHEN.length + ENDS.length;
+const info = id => id === 'sink' ? P.sink : E[id];
+const look = s => MD.look[s] || {};
+const metalOf = s => look(s).metal || 0;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, p) => a + (b - a) * p;
+const ease = p => p * p * (3 - 2 * p);
 
 /* ---------- 저장 ---------- */
-const fresh = () => ({ disc: P.base.slice(), recipes: [], clear: false, more: false, fails: 0 });
-let SAVE = fresh();
-try {
-  let s = JSON.parse(localStorage.getItem(KEY) || 'null');
-  if (!s) { s = JSON.parse(localStorage.getItem(KEY1) || 'null'); if (s && Array.isArray(s.disc)) { s.more = !!s.clear; if (!s.more) s.disc = s.disc.filter(id => !LATER.includes(id)); } }   // 예전 기록 이어받기
-  if (s && Array.isArray(s.disc)) { SAVE = Object.assign(SAVE, s); SAVE.disc = SAVE.disc.filter(id => E[id]); if (!Array.isArray(SAVE.recipes)) SAVE.recipes = []; }
-} catch (e) {}
+let SAVE = { dex: [], clear: false, more: false };
+try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && Array.isArray(s.dex)) SAVE = { dex: s.dex.filter(id => id === 'sink' || E[id]), clear: !!s.clear, more: !!s.more }; } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(SAVE)); } catch (e) {} };
-const disc = new Set(SAVE.disc); for (const id of P.base) disc.add(id);
+const dex = new Set(SAVE.dex);
 
-/* ---------- 픽셀 아이콘 (행성과 무관한 그리기 함수들) ---------- */
-const IC = 24;   // 아이콘 논리 해상도
-const hexRgb = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16));
-const shade = (h, k) => '#' + hexRgb(h).map(v => Math.max(0, Math.min(255, Math.round(v * k))).toString(16).padStart(2, '0')).join('');
-const MAPS = {
-  time: ['........', '.######.', '.#oooo#.', '..#oo#..', '...##...', '..#.o#..', '.#.ooo#.', '.######.'],
-  eye:  ['........', '..####..', '.#wwww#.', '#wwiiww#', '#wiippw#', '.#wiiw#.', '..####..', '........'],
-  debris: ['...##...', '..#rr#..', '#..##.#.', 'rr#...rr', '#rb#..#.', '.##.rr..', '...#rb#.', '....##..']
-};
-function px(x, cx, cy, ch, col) { x.fillStyle = col; x.fillRect(cx, cy, 1, 1); }
-function drawMap(x, name, ox, oy, pal, scale) {
-  const m = MAPS[name]; scale = scale || 2;
-  m.forEach((row, j) => [...row].forEach((c, i) => { if (c !== '.' && pal[c]) { x.fillStyle = pal[c]; x.fillRect(ox + i * scale, oy + j * scale, scale, scale); } }));
-}
-function disc_(x, cx, cy, r, col, hi) {
-  for (let j = -r - 1; j <= r + 1; j++) for (let i = -r - 1; i <= r + 1; i++) {
-    const d = Math.hypot(i + 0.5, j + 0.5);
-    if (d <= r) { const sh = (i + j) > r * 0.5 ? 0.78 : (i + j) < -r * 0.8 && hi !== false ? 1.12 : 1; px(x, cx + i, cy + j, 1, shade(col, sh)); }
+/* ---------- 규칙: 조합표만 본다 ---------- */
+function trans(S, m) {      // → {to, block, none, why, ev:[새로 일어난 현상 id]}
+  const ev = [];
+  let to = S, why = '', block = null;
+  if (m === 'rock') {
+    const r1 = REC[key(S, 'rock')]; if (!r1) return { to: S, none: true, ev };
+    ev.push('debris'); why = r1.why;
+    if (r1.out === 'debris') { const r2 = REC[key(S, 'debris')]; if (r2) { to = r2.out; why = r2.why; } else block = BLK[key(S, 'debris')] || '색은 그대로다.'; }
+    else to = r1.out;
+  } else {
+    const r = REC[key(S, m)];
+    if (r) { to = r.out; why = r.why; }
+    else if (BLK[key(S, m)] != null) return { to: S, block: BLK[key(S, m)], ev };
+    else return { to: S, none: true, ev };
   }
+  if (metalOf(S) && !metalOf(to)) ev.push('sink');
+  if (to !== S) ev.push(to);
+  return { to, block, why, ev };
 }
-function glowRing(x, cx, cy, r, col, a) {
-  x.globalAlpha = a; for (let k = 0; k < 40; k++) { const t = k / 40 * Math.PI * 2; px(x, Math.round(cx + Math.cos(t) * r), Math.round(cy + Math.sin(t) * r), 1, col); } x.globalAlpha = 1;
+const avail = () => SAVE.more ? ALLM : MATS;
+function firstStep(from, pred) {      // BFS: pred(S, m, R) 를 만족하는 가장 가까운 걸음까지의 첫 재료
+  const seen = new Set([from]); let q = [[from, null]];
+  while (q.length) {
+    const nq = [];
+    for (const [S, first] of q) for (const m of avail()) {
+      const R = trans(S, m); if (pred(S, m, R)) return first || m;
+      if (R.to !== S && !seen.has(R.to)) { seen.add(R.to); nq.push([R.to, first || m]); }
+    }
+    q = nq;
+  }
+  return null;
 }
-function lemonShape(x, cx, cy, W, H, col, opt) {
-  for (let i = -W; i <= W; i++) {
-    const u = Math.abs(i) / W, h = Math.max(0, Math.round(H * Math.pow(1 - u, 0.55) * (opt && opt.fill != null ? opt.fill : 1)));
-    for (let j = -h; j <= h; j++) {
-      let c = col;
-      if (opt && opt.hot && i < -W * 0.2) c = shade(col, 1.15); else if (j > h * 0.45) c = shade(col, 0.8);
-      px(x, cx + i, cy + j, 1, c);
+const isNewStep = (S, m, R) => R.ev.some(id => !dex.has(id)) || (R.to !== S && !dex.has(endOf(R.to)));
+function nextHint() {       // 'time' 같은 재료 id · 'undo' · 'restart' · null(전부 찾음)
+  const pred = !SAVE.clear ? (S, m, R) => R.to === TARGET_STATE && R.to !== S : isNewStep;
+  const m = firstStep(cur, pred); if (m) return m;
+  if (prev && firstStep(prev, pred)) return 'undo';
+  if (cur !== START && firstStep(START, pred)) return 'restart';
+  return null;
+}
+
+/* ---------- 색 모델: 흑체 × exp(-tau) → CIE 1931 → sRGB ---------- */
+const g2 = (l, m, s1, s2) => { const u = (l - m) / (l < m ? s1 : s2); return Math.exp(-0.5 * u * u); };
+const cmf = l => [
+  1.056 * g2(l, 599.8, 37.9, 31.0) + 0.362 * g2(l, 442.0, 16.0, 26.7) - 0.065 * g2(l, 501.1, 20.4, 26.2),
+  0.821 * g2(l, 568.8, 46.9, 40.5) + 0.286 * g2(l, 530.9, 16.3, 31.1),
+  1.217 * g2(l, 437.0, 11.8, 36.0) + 0.681 * g2(l, 459.0, 26.0, 13.8)];
+const planck = (l, T) => { const lm = l * 1e-9; return 1 / (Math.pow(lm, 5) * (Math.exp(1.4388e-2 / (lm * T)) - 1)); };
+function tau(l, bands) {      // 띠 {c,l,r,k,q}: q<1 이면 가운데에서 바깥으로 지워지는 중
+  let t = 0;
+  for (const b of bands) { if (b.k <= 0) continue; if (b.q < 1 && Math.abs(l - b.c) > b.q * 3 * (l < b.c ? b.l : b.r)) continue; t += b.k * g2(l, b.c, b.l, b.r); }
+  return t;
+}
+const LAM = []; for (let l = 380; l <= 780; l += 5) LAM.push(l);
+const CMF = LAM.map(cmf);
+function colorOf(T, bands) {
+  let X = 0, Y = 0, Z = 0;
+  LAM.forEach((l, i) => { const f = planck(l, T) * Math.exp(-tau(l, bands)), c = CMF[i]; X += f * c[0]; Y += f * c[1]; Z += f * c[2]; });
+  let R = 3.2406 * X - 1.5372 * Y - 0.4986 * Z, G = -0.9689 * X + 1.8758 * Y + 0.0415 * Z, B = 0.0557 * X - 0.2040 * Y + 1.0570 * Z;
+  const mn = Math.min(R, G, B); if (mn < 0) { R -= mn; G -= mn; B -= mn; }
+  const mx = Math.max(R, G, B) || 1;
+  const gam = u => u <= 0.0031308 ? 12.92 * u : 1.055 * Math.pow(u, 1 / 2.4) - 0.055;
+  const rgb = [R, G, B].map(v => Math.round(gam(v / mx) * 255));
+  return { rgb, hex: '#' + rgb.map(v => v.toString(16).padStart(2, '0')).join('') };
+}
+function lab(rgb) {
+  const lin = rgb.map(v => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+  const X = (0.4124 * lin[0] + 0.3576 * lin[1] + 0.1805 * lin[2]) / 0.9505, Y = 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2], Z = (0.0193 * lin[0] + 0.1192 * lin[1] + 0.9505 * lin[2]) / 1.089;
+  const f = t => t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116;
+  return [116 * f(Y) - 16, 500 * (f(X) - f(Y)), 200 * (f(Y) - f(Z))];
+}
+const dE = (a, b) => { const A = lab(a), B = lab(b); return Math.hypot(A[0] - B[0], A[1] - B[1], A[2] - B[2]); };
+
+/* ---------- 별의 모습(view): 온도 · 띠 · 대기 ---------- */
+const Tof = s => P.spec.temps[E[s].spec.T];
+const bandsOf = s => MD.bands[s].map((b, i) => ({ id: b[4] + i, c: b[0], l: b[1], r: b[2], k: b[3], n: b[4], q: 1 }));
+const tv = s => ({ T: Tof(s), bands: bandsOf(s), he: look(s).he || 0, h: look(s).h || 0, soot: look(s).soot || 0, metal: metalOf(s), fall: 0 });
+function mixView(a, b, p, wipe) {     // a → b. wipe: 새 띠는 차례로 '싹' 지워진다
+  const v = { T: lerp(a.T, b.T, p), he: lerp(a.he, b.he, p), h: lerp(a.h, b.h, p), soot: lerp(a.soot, b.soot, p), metal: lerp(a.metal, b.metal, p), fall: 0, bands: [] };
+  const fresh = b.bands.filter(x => !a.bands.some(y => y.id === x.id));
+  for (const x of b.bands) {
+    const y = a.bands.find(o => o.id === x.id);
+    if (y) v.bands.push({ id: x.id, n: x.n, c: lerp(y.c, x.c, p), l: lerp(y.l, x.l, p), r: lerp(y.r, x.r, p), k: lerp(y.k, x.k, p), q: 1 });
+    else if (wipe) { const i = fresh.indexOf(x), n = fresh.length; v.bands.push(Object.assign({}, x, { q: clamp(p * (n + 1) / 2 - i / 2, 0, 1) })); }
+    else v.bands.push(Object.assign({}, x, { k: x.k * p }));
+  }
+  for (const y of a.bands) if (!b.bands.some(o => o.id === y.id)) v.bands.push(Object.assign({}, y, { k: y.k * (1 - p) }));
+  return v;
+}
+const TARGET_RGB = (() => { const v = tv(TARGET_STATE); return colorOf(v.T, v.bands).rgb; })();
+const stateRgb = s => { const v = tv(s); return colorOf(v.T, v.bands); };
+const DE_MAX = Math.max(...STATES.map(s => dE(stateRgb(s).rgb, TARGET_RGB)));
+
+/* ---------- 픽셀 그리기 ---------- */
+const BAY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + 0.5) / 16);
+const bay = (x, y) => BAY[((y & 3) << 2) | (x & 3)];
+const hex = c => '#' + c.map(v => clamp(Math.round(v), 0, 255).toString(16).padStart(2, '0')).join('');
+const mix3 = (a, b, p) => [lerp(a[0], b[0], p), lerp(a[1], b[1], p), lerp(a[2], b[2], p)];
+const BG = [18, 12, 54], WHITE = [255, 255, 255];
+const rnd = (() => { const o = []; let s = 7; for (let i = 0; i < 400; i++) { s = (s * 16807) % 2147483647; o.push(s / 2147483647); } return i => o[((i % 400) + 400) % 400]; })();
+function dot(x, px, py, col, s) { x.fillStyle = col; x.fillRect(Math.round(px), Math.round(py), s || 1, s || 1); }
+function puff(x, cx, cy, r, col, dens) { for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (i * i + j * j <= r * r && bay(Math.round(cx) + i, Math.round(cy) + j) < dens) dot(x, cx + i, cy + j, col); }
+
+function drawStar(x, W, H, v, t, fx, o) {
+  o = o || {};
+  const cx = Math.round(W / 2), cy = Math.round(H / 2), r = o.r || Math.max(5, Math.round(Math.min(H * 0.25, W * 0.2)));
+  const eff = v.bands, C = colorOf(v.T, eff).rgb;
+  x.fillStyle = hex(BG); x.fillRect(0, 0, W, H);
+  for (let k = 0; k < (o.small ? 6 : 26); k++) {      // 먼 별
+    const sx = Math.floor(rnd(k * 3) * W), sy = Math.floor(rnd(k * 3 + 1) * H), tw = Math.floor(t / 420 + k * 1.7) % 5;
+    if (tw) dot(x, sx, sy, tw > 2 ? '#8a7fd6' : '#4a3fa0');
+  }
+  const hr = r * (o.small ? 1.6 : 1.95), pulse = o.small ? 0 : Math.sin(t / 700) * 0.04;
+  const c0 = hex(mix3(C, BG, 0.35)), c1 = hex(mix3(C, BG, 0.62)), cHi = hex(mix3(C, WHITE, 0.7)), cMid = hex(C), cLo = hex(mix3(C, BG, 0.2)), cLo2 = hex(mix3(C, BG, 0.38));
+  const R2 = Math.ceil(hr) + 1;
+  for (let j = -R2; j <= R2; j++) for (let i = -R2; i <= R2; i++) {
+    const d = Math.hypot(i, j), X = cx + i, Y = cy + j;
+    if (d > r + 0.3) {         // 빛무리(디더)
+      if (d >= hr) continue; const a = Math.pow(1 - (d - r) / (hr - r), 1.7) * 0.95 + pulse;
+      if (a > bay(X, Y)) dot(x, X, Y, a > 0.55 ? c0 : c1);
+    } else {                   // 원반
+      const li = 0.62 - (i + j) / (2.6 * r) - d / r * 0.18 + (bay(X, Y) - 0.5) * 0.2;
+      dot(x, X, Y, li > 0.86 ? cHi : li > 0.5 ? cMid : li > 0.3 ? cLo : cLo2);
     }
   }
-  if (opt && opt.soot) { let s = 3; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let k = 0; k < 10; k++) { const i = Math.round((rnd() - 0.5) * W * 1.4), u = Math.abs(i) / W, h = Math.round(H * Math.pow(1 - u, 0.55)); px(x, cx + i, cy + Math.round((rnd() - 0.5) * h * 1.6), 1, '#2a2440'); } }
-  if (opt && opt.tint) { for (let i = -W; i <= W; i += 2) { const u = Math.abs(i) / W, h = Math.round(H * Math.pow(1 - u, 0.55)); if (h > 1) px(x, cx + i, cy - h, 1, opt.tint); } }
-}
-function dashedLemon(x, cx, cy, W, H, col) {
-  for (let i = -W; i <= W; i++) { const u = Math.abs(i) / W, h = Math.round(H * Math.pow(1 - u, 0.55)); if ((i + W) % 2 === 0) { px(x, cx + i, cy - h, 1, col); px(x, cx + i, cy + h, 1, col); } }
-}
-function drawIcon(cv, id, big) {
-  const e = E[id], ic = e.icon || {}, x = cv.getContext('2d'), S = cv.width, c = S / 2; x.clearRect(0, 0, S, S);
-  const sc = S / IC;
-  x.save(); x.scale(sc, sc);
-  const C = IC / 2;
-  switch (ic.t) {
-    case 'star': { const r = ic.big || big ? 8 : 6; glowRing(x, C, C, r + 3, ic.glow || ic.c, 0.35); glowRing(x, C, C, r + 2, ic.glow || ic.c, 0.6); disc_(x, C, C, r, ic.c);
-      if (ic.ring) glowRing(x, C, C, r + 1, ic.ring, 0.9);
-      if (ic.dots) { const n = ic.dots2 ? 7 : 4; for (let k = 0; k < n; k++) { const t = k / n * Math.PI * 2 + 0.4; px(x, Math.round(C + Math.cos(t) * (r + 3.5)), Math.round(C + Math.sin(t) * (r + 3.5) * 0.5 + 2), 1, ic.dots); } }
-      if (ic.soot) for (let k = 0; k < 6; k++) px(x, C - 3 + ((k * 5) % 7), C - 2 + ((k * 3) % 5), 1, '#2a2440');
-      break; }
-    case 'time': drawMap(x, 'time', 4, 4, { '#': '#e4e0ff', o: '#ffd36e' }, 2); break;
-    case 'eye': drawMap(x, 'eye', 4, 4, { '#': '#e4e0ff', w: '#ffffff', i: ic.ir ? '#ff8a4c' : '#86a8ff', p: '#1a0c00' }, 2); if (ic.ir) { px(x, 2, 20, 1, '#ff8a4c'); px(x, 4, 21, 1, '#ff8a4c'); px(x, 6, 20, 1, '#ff8a4c'); } break;
-    case 'gas': { const pts = [[0, 0, 4], [-5, 2, 3], [5, 1, 3], [-2, -5, 3], [3, -4, 2.5], [1, 5, 2.5]]; for (const [dx, dy, r] of pts) disc_(x, C + dx, C + dy, r, ic.c, false); break; }
-    case 'rock': { disc_(x, C, C, 7, '#b98a63'); for (const [dx, dy] of [[-3, -2], [2, 1], [0, 4], [3, -4]]) { px(x, C + dx, C + dy, 1, '#7c5a44'); px(x, C + dx + 1, C + dy, 1, '#7c5a44'); } break; }
-    case 'debris': drawMap(x, 'debris', 4, 4, { '#': '#e4e0ff', r: '#b98a63', b: '#7c5a44' }, 2); break;
-    case 'pulsar': { for (let k = -10; k <= 10; k++) { x.globalAlpha = 0.5 + 0.5 * (1 - Math.abs(k) / 10); px(x, C + k, C - k, 1, '#ffd36e'); px(x, C + k + 1, C - k, 1, '#ff8a4c'); } x.globalAlpha = 1; glowRing(x, C, C, 7, '#9fd8ff', 0.5); glowRing(x, C, C, 10, '#9fd8ff', 0.3); disc_(x, C, C, 2.5, '#ffffff'); break; }
-    case 'ball': { if (ic.lobe) dashedLemon(x, C, C, 11, 7, '#8d88a8'); disc_(x, C, C, ic.r || 4, ic.c); if (ic.band) { for (let i = -5; i <= 5; i++) { px(x, C + i, C - 1, 1, ic.band); px(x, C + i, C + 2, 1, ic.band); } } break; }
-    case 'lemon': { const W = ic.big || big ? 11 : 9, H = ic.big || big ? 7 : 6; if (ic.hot) glowRing(x, C, C, 10, '#ff8a4c', 0.25); lemonShape(x, C, C, W, H, ic.c, ic); break; }
-    case 'overflow': { dashedLemon(x, C + 3, C, 8, 5, '#8d88a8'); lemonShape(x, C + 3, C, 8, 6, '#cfe9ff', { fill: 1.15 }); for (let k = 0; k < 8; k++) px(x, C - 6 - k, C - Math.round(k * 0.5), 1, '#ff5fa2'); px(x, 2, C - 5, 1, '#ffd36e'); px(x, 3, C - 5, 1, '#ffffff'); break; }
-    case 'mol': { const at = ic.atoms || []; x.strokeStyle = '#e4e0ff'; x.lineWidth = 1; for (let k = 1; k < at.length; k++) { x.beginPath(); x.moveTo(C + at[k - 1][1], C + at[k - 1][2]); x.lineTo(C + at[k][1], C + at[k][2]); x.stroke(); } for (const [col, dx, dy] of at) disc_(x, Math.round(C + dx), Math.round(C + dy), 2.5, col); break; }
-    default: disc_(x, C, C, 6, '#8d88a8');
+  if (v.soot > 0.02) for (let k = 0; k < Math.round(16 * v.soot); k++) {      // 탄소(C₂)
+    const a = rnd(k + 50) * 6.283, rr = Math.sqrt(rnd(k + 90)) * r * 0.85 * Math.min(1, v.soot * 1.4);
+    dot(x, cx + Math.cos(a) * rr, cy + Math.sin(a) * rr, k % 3 ? '#2a2440' : '#4a4260');
   }
-  x.restore();
+  if (v.he > 0.02) {           // 헬륨 대기: 묽고 넓다 → 눌려서 조밀하고 두껍다
+    const ra = r + 1, rb = r + 2 + 3 * v.he + (1 - v.he) * r * 0.9, dens = 0.22 + 0.62 * v.he, hc = hex(mix3([255, 240, 168], C, 0.25));
+    for (let j = -Math.ceil(rb); j <= rb; j++) for (let i = -Math.ceil(rb); i <= rb; i++) { const d = Math.hypot(i, j); if (d > ra && d <= rb && bay(cx + i + (v.he < 1 ? Math.floor(t / 90) : 0), cy + j) < dens) dot(x, cx + i, cy + j, hc); }
+  }
+  if (v.h > 0.02) {            // 수소: 맨 위에 뜬다
+    const ra = r + (v.he > 0.5 ? 5.5 : 1.2), rb = ra + 1.7;
+    for (let j = -Math.ceil(rb); j <= rb; j++) for (let i = -Math.ceil(rb); i <= rb; i++) { const d = Math.hypot(i, j); if (d > ra && d <= rb && bay(cx + i, cy + j) < v.h * 0.95) dot(x, cx + i, cy + j, '#cfe9ff'); }
+  }
+  if (v.metal > 0.02) {        // 금속 입자(나트륨 노랑 · 칼슘 보라 · 리튬 빨강): 대기에서 반짝인다. 가라앉으면 안으로.
+    const n = Math.round((o.small ? 7 : 18) * Math.min(2, v.metal)), MC = ['#ffd36e', '#ffd36e', '#c9a8ff', '#ff6a6a', '#ffffff'];
+    for (let k = 0; k < n; k++) {
+      const a = rnd(k + 130) * 6.283 + t / 2600, rr = r * (0.7 + rnd(k + 170) * 0.55) * (1 - 0.75 * v.fall);
+      if (Math.floor(t / 150 + k * 2.3) % 4 === 0) continue;
+      dot(x, cx + Math.cos(a) * rr, cy + Math.sin(a) * rr, MC[k % 5]);
+    }
+  }
+  if (fx) drawFx(x, W, H, cx, cy, r, fx, t);
+}
+function drawFx(x, W, H, cx, cy, r, fx, t) {
+  const p = fx.p;
+  if (fx.t === 'time') {       // 시계 눈금이 돈다
+    const n = 16, rr = r * 1.75;
+    for (let k = 0; k < n; k++) { const a = -Math.PI / 2 + k / n * 6.283, on = k / n < (p * 2) % 1.0001 || p >= 0.999; dot(x, cx + Math.cos(a) * rr - 0.5, cy + Math.sin(a) * rr - 0.5, on ? '#ffd36e' : '#4a3fa0', on ? 2 : 1); }
+    const a = -Math.PI / 2 + p * 2 * 6.283; for (let k = 2; k < rr - 2; k += 2) dot(x, cx + Math.cos(a) * (r + k * (rr - r) / rr), cy + Math.sin(a) * (r + k * (rr - r) / rr), '#fff4c8');
+  } else if (fx.t === 'rock') {    // 암석 행성 → 조석력에 부서짐 → 조각 고리 → 나선으로 떨어짐
+    const bx = cx + r * 2.5, by = cy - r * 0.7, BR = 0.36;
+    if (p < BR) {
+      const q = p / BR, px = lerp(W + 6, bx, ease(q)), py = lerp(cy - r * 1.6, by, ease(q)), rr = Math.max(3, Math.round(r * 0.36));
+      for (let j = -rr; j <= rr; j++) for (let i = -rr; i <= rr; i++) if (i * i + j * j <= rr * rr) dot(x, px + i, py + j, i + j > rr * 0.6 ? '#7c5a44' : (bay(i + 8, j + 8) < 0.2 ? '#7c5a44' : '#b98a63'));
+      for (let k = 1; k < 5; k++) dot(x, px + k * 3 + 2, py - k, '#6a4f8a');
+    } else {
+      const q = (p - BR) / (1 - BR), a0 = Math.atan2(by - cy, bx - cx), d0 = Math.hypot(bx - cx, by - cy);
+      if (q < 0.22) { const s = Math.round(2 + q * 22); x.fillStyle = '#fffbea'; x.fillRect(Math.round(bx) - s, Math.round(by), s * 2 + 1, 1); x.fillRect(Math.round(bx), Math.round(by) - s, 1, s * 2 + 1); }
+      for (let k = 0; k < 18; k++) {
+        const lag = k * 0.028, qq = clamp((q - lag) / (1 - 0.49), 0, 1); if (qq >= 1) continue;
+        for (let tr = 0; tr < 3; tr++) {
+          const u = clamp(qq - tr * 0.03, 0, 1), ang = a0 - (k - 9) * 0.06 * (1 - u) - Math.pow(u, 1.5) * (5.2 + k * 0.1), d = lerp(d0 + (rnd(k + 20) - 0.5) * 4, r * 0.9, Math.pow(u, 1.25));
+          dot(x, cx + Math.cos(ang) * d, cy + Math.sin(ang) * d, tr ? (tr === 1 ? '#b98a63' : '#7c5a44') : (k % 4 === 0 ? '#ffd36e' : '#ffe9d0'), tr === 0 && (u < 0.75 || k % 2) ? 2 : 1);
+        }
+      }
+    }
+  } else if (fx.t === 'gas') {     // 기체가 흘러와 대기가 된다(안 되면 흩어진다)
+    const col = fx.m === 'he' ? '#fff0a8' : fx.m === 'h' ? '#cfe9ff' : '#4a4260', n = 9;
+    if (fx.m === 'c') {            // 탄소는 속에서 올라온다
+      for (let k = 0; k < 14; k++) { const a = rnd(k + 300) * 6.283, d = fx.ok ? r * 0.9 * Math.min(1, p * 1.5) * Math.sqrt(rnd(k + 320)) : r * 0.5 * Math.sin(p * Math.PI) * rnd(k + 320); dot(x, cx + Math.cos(a) * d, cy + Math.sin(a) * d, k % 2 ? '#2a2440' : '#4a4260', p < 0.6 ? 2 : 1); }
+      return;
+    }
+    for (let k = 0; k < n; k++) {
+      const a = k / n * 6.283 + 0.3, far = Math.max(W, H) * 0.62, near = r * 1.5;
+      let d, dens;
+      if (fx.ok) { const q = clamp(p / 0.55, 0, 1); d = lerp(far, near, ease(q)) - (p > 0.55 ? (p - 0.55) / 0.45 * (near - r - 3) : 0); dens = p > 0.8 ? (1 - p) / 0.2 * 0.6 : 0.6; }
+      else { const q = p < 0.5 ? ease(p / 0.5) : 1 - ease((p - 0.5) / 0.5) * 0.9; d = lerp(far, r * 1.9, q); dens = p < 0.5 ? 0.55 : 0.55 * (1 - (p - 0.5) / 0.5); }
+      const aa = a + p * 1.4; puff(x, cx + Math.cos(aa) * d, cy + Math.sin(aa) * d, Math.max(2, Math.round(r * 0.22)), col, dens);
+    }
+  }
 }
 
-/* ---------- 스펙트럼 그림 (nm: 흑체×흡수+무지개 / µm: 평평한 열복사+흡수) ---------- */
-const g = (l, m, s) => { const u = (l - m) / s; return Math.exp(-0.5 * u * u); };
-const planck = (l, T) => { const lm = l * 1e-9; return 1 / (Math.pow(lm, 5) * (Math.exp(1.4388e-2 / (lm * T)) - 1)); };
+/* 스펙트럼: 무지개 막대(남은 빛) + 삼켜진 부분(어두운 디더) + 아래 무지개 띠 */
 function wl2rgb(l) {
   let r = 0, gg = 0, b = 0;
-  if (l < 440) { r = (440 - l) / 60; b = 1; } else if (l < 490) { gg = (l - 440) / 50; b = 1; } else if (l < 510) { gg = 1; b = (510 - l) / 20; }
+  if (l < 440) { r = (440 - l) / 60 * 0.8; b = 1; } else if (l < 490) { gg = (l - 440) / 50; b = 1; } else if (l < 510) { gg = 1; b = (510 - l) / 20; }
   else if (l < 580) { r = (l - 510) / 70; gg = 1; } else if (l < 645) { r = 1; gg = (645 - l) / 65; } else r = 1;
-  return [r, gg, b].map(u => Math.round(255 * Math.pow(u, 0.8)));
+  return [r, gg, b].map(u => 255 * Math.pow(clamp(u, 0, 1), 0.8));
 }
-function drawSpec(cv, spec) {
-  const x = cv.getContext('2d'), N = cv.width, H = cv.height, SH = H - 4, lo = P.spec.lo, hi = P.spec.hi; x.clearRect(0, 0, N, H);
-  const vals = [];
-  for (let j = 0; j < N; j++) {
-    const l = lo + (hi - lo) * (j + 0.5) / N; let v = P.spec.unit === 'nm' ? planck(l, P.spec.temps[spec.T]) : 1, tau = 0;
-    for (const b of spec.bands) tau += b[2] * g(l, b[0], b[1]);
-    vals.push([l, v, tau]);
+function drawSpec(x, W, H, v, o) {
+  o = o || {}; const lo = P.spec.lo, hi = P.spec.hi, ST = o.strip == null ? 5 : o.strip, SH = H - ST - 1;
+  x.fillStyle = '#160f3a'; x.fillRect(0, 0, W, H);
+  let mx = 0; const base = []; for (let j = 0; j < W; j++) { const l = lo + (hi - lo) * (j + 0.5) / W, b = planck(l, v.T); base.push(b); if (b > mx) mx = b; }
+  const step = (hi - lo) / W;
+  for (let j = 0; j < W; j++) {
+    const l = lo + step * (j + 0.5); let tr = 0;
+    for (let s = -1; s <= 1; s++) tr += Math.exp(-tau(l + s * step / 3, v.bands)); tr /= 3;
+    const col = wl2rgb(l), hb = Math.max(1, Math.round(base[j] / mx * SH)), h = Math.round(base[j] / mx * tr * SH);
+    const dim = hex(mix3(col, [22, 15, 58], 0.8));
+    for (let y = SH - hb; y < SH - h; y++) if (bay(j, y) < 0.5) dot(x, j, y, dim);      // 삼켜진 빛
+    if (hb - h > 1) dot(x, j, SH - hb, '#8a7fd6');
+    x.fillStyle = hex(col); x.fillRect(j, SH - h, 1, h);
+    if (h > 1) dot(x, j, SH - h, hex(mix3(col, WHITE, 0.45)));
+    if (ST) { x.fillStyle = tr > 0.62 ? hex(col) : tr > 0.3 ? (bay(j, 0) < 0.5 ? hex(col) : dim) : dim; x.fillRect(j, H - ST, 1, ST); if (tr > 0.3 && tr <= 0.62) for (let y = 0; y < ST; y++) dot(x, j, H - ST + y, bay(j, y) < 0.5 ? hex(col) : dim); }
   }
-  const mx = Math.max(...vals.map(v => v[1]));
-  vals.forEach(([l, v, tau], j) => {
-    const left = v / mx * Math.exp(-tau), h = Math.max(0, Math.round(left * SH));
-    const col = P.spec.unit === 'nm' ? wl2rgb(l) : (spec.grey ? [141, 136, 168] : [255, 211, 110]);
-    x.fillStyle = `rgb(${col[0]},${col[1]},${col[2]})`; x.fillRect(j, SH - h, 1, h);
-    if (tau > 0.25) { x.fillStyle = '#ff5fa2'; x.fillRect(j, Math.max(0, SH - Math.round(v / mx * SH)), 1, 1); }
-    if (P.spec.unit === 'nm') { x.fillStyle = `rgb(${col[0]},${col[1]},${col[2]})`; x.fillRect(j, H - 3, 1, 3); }
-  });
-  if (P.spec.unit !== 'nm') { x.fillStyle = '#8d88a8'; x.fillRect(0, H - 2, N, 1); }
-}
-
-/* ---------- 규칙 (조합표는 planet.json 그대로) ---------- */
-function combine(a, b) {
-  const k = key(a, b), r = REC[k];
-  if (r) return { ok: true, out: r.out, why: r.why, src: r.src, isNew: !disc.has(r.out), r };
-  if (BLK[k]) return { ok: false, block: BLK[k] };
-  return { ok: false };
-}
-function solve(have) {      // have에서 각 카드까지 가장 적은 조합 수와 그 마지막 레시피
-  const cost = {}, via = {};
-  for (const id in E) cost[id] = have.has(id) ? 0 : Infinity;
-  for (let it = 0; it < TOTAL + 2; it++) {
-    let ch = false;
-    for (const r of P.recipes) { const c = 1 + cost[r.a] + (r.a === r.b ? 0 : cost[r.b]); if (c < cost[r.out]) { cost[r.out] = c; via[r.out] = r; ch = true; } }
-    if (!ch) break;
+  for (const b of v.bands) if (b.q < 1 && b.q > 0 && b.k > 0) for (const sg of [-1, 1]) {     // 지워지는 앞선
+    const l = b.c + sg * b.q * 3 * (sg < 0 ? b.l : b.r), j = Math.round((l - lo) / step); if (j >= 0 && j < W) { x.fillStyle = '#fffbea'; x.fillRect(j, 0, 1, H); }
   }
-  return { cost, via };
 }
-/* 목표까지의 길(처음 손패 기준 최단 조합) — 화면 위 사슬 */
-const CHAIN = (() => {
-  const { via } = solve(new Set(P.base)), out = [], seen = new Set();
-  (function walk(id) { const r = via[id]; if (!r || seen.has(id)) return; seen.add(id); walk(r.a); walk(r.b); out.push(r); })(P.target);
-  return out;
-})();
-function nextRecipe() {     // 지금 손패로 바로 할 수 있는, 목표(완성 뒤에는 가장 가까운 못 찾은 카드) 쪽 조합 하나
-  const { cost, via } = solve(disc); let goal = null;
-  if (!disc.has(P.target)) goal = P.target;
-  else { let best = Infinity; for (const id in E) if (!disc.has(id) && cost[id] < best) { best = cost[id]; goal = id; } }
-  if (!goal || !isFinite(cost[goal])) return null;
-  const first = (id, d) => { const r = via[id]; if (!r || d > 40) return null; if (disc.has(r.a) && disc.has(r.b)) return r; return first(disc.has(r.a) ? r.b : r.a, d + 1) || first(r.a, d + 1) || first(r.b, d + 1); };
-  return first(goal, 0);
+/* 재료 아이콘 */
+const IC = 24;
+function drawMat(cv, id) {
+  const x = cv.getContext('2d'); x.clearRect(0, 0, IC, IC); const C = 12;
+  const disc = (cx, cy, r, c, c2) => { for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (Math.hypot(i + 0.5, j + 0.5) <= r) dot(x, cx + i, cy + j, i + j > r * 0.5 ? c2 : c); };
+  if (id === 'time') { ['........', '.######.', '.#oooo#.', '..#oo#..', '...##...', '..#.o#..', '.#.ooo#.', '.######.'].forEach((row, j) => [...row].forEach((c, i) => { if (c !== '.') { x.fillStyle = c === '#' ? '#e4e0ff' : '#ffd36e'; x.fillRect(4 + i * 2, 4 + j * 2, 2, 2); } })); }
+  else if (id === 'rock') { disc(C, C, 7, '#b98a63', '#8f6a50'); for (const [dx, dy] of [[-3, -2], [2, 1], [0, 4], [3, -4]]) { dot(x, C + dx, C + dy, '#7c5a44', 2); } }
+  else { const c = E[id].icon.c, c2 = hex(mix3([1, 3, 5].map(i => parseInt(c.substr(i, 2), 16)), [22, 15, 58], 0.3)); for (const [dx, dy, r] of [[0, 0, 4], [-5, 2, 3], [5, 1, 3], [-2, -5, 3], [3, -4, 2.5], [1, 5, 2.5]]) disc(C + dx, C + dy, r, c, c2); }
 }
+/* 도감·카드 그림: 그 현상이 일어난 별을 그대로 그린다 */
+function picView(id) {
+  if (id === 'debris') return [tv('wd2'), { t: 'rock', p: 0.72 }];
+  if (id === 'sink') { const v = tv('nab'); v.fall = 0.7; v.metal = 0.6; v.bands.forEach(b => b.k *= 0.3); return [v, null]; }
+  if (MD.bands[id]) return [tv(id), null];
+  return [tv(STATES.find(s => endOf(s) === id)), null];
+}
+function drawPic(cv, id) { const [v, fx] = picView(id), W = cv.width, H = cv.height; drawStar(cv.getContext('2d'), W, H, v, 900, fx, { small: W < 40, r: Math.round(W * (id === 'debris' ? 0.18 : 0.27)) }); }
+const pic = (id, n) => `<canvas width="${n || IC}" height="${n || IC}" data-pic="${id}"></canvas>`;
+const paint = root => { for (const c of root.querySelectorAll('canvas[data-pic]')) drawPic(c, c.dataset.pic); };
 
-/* ---------- 화면 ---------- */
-const hand = $('#hand'), toastEl = $('#toast'), sheet = $('#sheet'), sheetIn = $('#sheetIn');
-const idleMs = () => window.__idleMs || 10000;   // 테스트에서만 줄인다
-let sel = null, hint = null, drag = null, last = performance.now();
-const handIds = () => Object.keys(E).filter(id => disc.has(id) && E[id].kind !== 'end');
-const seenEnds = () => ENDS.filter(k => disc.has(k));
-const cv = (id, cls) => `<canvas class="${cls || ''}" width="${IC}" height="${IC}" data-id="${id}"></canvas>`;
-const paint = root => { for (const c of root.querySelectorAll('canvas[data-id]')) drawIcon(c, c.dataset.id); };
-
-function toast(o) {      // 한 줄 알림(판을 끊지 않는다): {id, t, s, warn}
+/* ---------- 상태 ---------- */
+let cur = START, prev = null, V = tv(cur), fx = null, busy = false, gauge = 1, wonRun = false, hint = null, last = performance.now(), acted = false;
+const starCv = $('#star'), specCv = $('#spec'), stage = $('#stage'), tray = $('#tray'), toastEl = $('#toast'), found = $('#found'), sheet = $('#sheet'), sheetIn = $('#sheetIn');
+const sx = starCv.getContext('2d'), px = specCv.getContext('2d');
+const idleMs = () => window.__idleMs || 10000, sinkMs = () => window.__sinkMs || MD.sinkMs;
+const modal = () => found.classList.contains('show') || sheet.classList.contains('show');
+const fmtK = T => (Math.round(T / 10) * 10).toLocaleString('en-US') + ' K';
+function shown() {       // 화면에 그릴 모습: 금속 게이지가 줄면 띠도 옅어진다
+  if (busy || !metalOf(cur)) return V;
+  const f = clamp(gauge / 0.3, 0, 1); if (f >= 1) return V;
+  const v = Object.assign({}, V, { bands: V.bands.map(b => Object.assign({}, b, { k: b.k * f })), metal: V.metal * (0.3 + 0.7 * f), fall: (1 - f) * 0.5 });
+  return v;
+}
+function tween(ms, fn) {
+  if (FAST) { fn(1); return Promise.resolve(); }
+  return new Promise(res => { const t0 = performance.now(); (function step(now) { const p = clamp((now - t0) / ms, 0, 1); fn(p); if (p < 1) requestAnimationFrame(step); else res(); })(t0); });
+}
+function float(txt, cls) {
+  if (FAST && !window.__keepFloat) return; const box = $('#floats');
+  for (const o of box.querySelectorAll(cls ? '.fl.b' : '.fl:not(.b)')) o.remove();
+  const f = document.createElement('div'); f.className = 'fl' + (cls ? ' ' + cls : ''); f.textContent = txt; box.appendChild(f); setTimeout(() => f.remove(), 1500);
+}
+function toast(o) {
   toastEl.className = o.warn ? 'warn' : o.gold ? 'gold' : '';
-  toastEl.innerHTML = (o.id ? cv(o.id) : '') + `<p><b>${o.t}</b>${o.s ? ' ' + o.s : ''}</p>`; paint(toastEl);
+  toastEl.innerHTML = (o.id ? pic(o.id) : '') + `<p><b>${o.t}</b>${o.s ? ' ' + o.s : ''}</p>`; paint(toastEl);
   void toastEl.offsetWidth; toastEl.classList.add('flash');
 }
-function idleToast() { toast({ t: SAVE.clear ? '연두 별 완성.' : '카드를 고르면 합쳐지는 카드가 빛난다.', s: SAVE.clear ? (SAVE.more ? '남은 카드와 세계를 찾아보자.' : '') : '빛나는 카드를 누르거나, 끌어다 놓자.' }); }
 
-function renderHead() {
-  $('#dexN').textContent = disc.size + '/' + TOTAL;
-  const g = $('#goal'); g.classList.toggle('done', SAVE.clear);
-  $('#goalText').textContent = SAVE.clear ? E[P.target].n + ' 완성' : P.goalText;
-  $('#moreBtn').hidden = !(SAVE.clear && !SAVE.more);
-}
-function renderChain() {
-  const box = $('#chain'), q = '<i class="q">?</i>'; let cur = false, h = '';
-  CHAIN.forEach((r, i) => {
-    const done = disc.has(r.out), isCur = !done && !cur; if (isCur) cur = true;
-    const showIn = done || (isCur && hint && key(hint.a, hint.b) === key(r.a, r.b));
-    h += `<button type="button" class="st${done ? ' done' : ''}${isCur ? ' cur' : ''}" data-i="${i}" aria-label="${i + 1}단계 ${done ? E[r.a].n + ' + ' + E[r.b].n + ' → ' + E[r.out].n : '아직 모름'}"><em>${i + 1}</em>${showIn ? cv(r.a) : q}<b>+</b>${showIn ? cv(r.b) : q}<b>→</b>${done ? cv(r.out) : (r.out === P.target ? cv(r.out, 'ghost') : q)}</button>`;
-  });
-  box.innerHTML = h; paint(box);
-  $('#chainN').textContent = CHAIN.filter(r => disc.has(r.out)).length + '/' + CHAIN.length;
-}
-function renderHand(pop) {
-  hand.innerHTML = handIds().map(id => `<button type="button" class="card${id === pop ? ' pop' : ''}" data-id="${id}">${cv(id)}<span class="n">${E[id].n}</span></button>`).join('');
-  paint(hand); mark();
-  const p = pop && hand.querySelector('.card.pop'); if (p && p.scrollIntoView && !FAST) { const r = p.getBoundingClientRect(); if (r.bottom > innerHeight || r.top < 0) p.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
-}
-function renderWorld(pop) {
-  $('#worldN').textContent = seenEnds().length + '/' + ENDS.length;
-  $('#worldRow').innerHTML = ENDS.map(k => disc.has(k)
-    ? `<button type="button" class="sw${k === P.target ? ' tg' : ''}${k === pop ? ' pop' : ''}" data-id="${k}" aria-label="${E[k].n}">${cv(k)}</button>`
-    : `<button type="button" class="sw unk" data-id="" aria-label="아직 못 찾은 세계"><i></i></button>`).join('');
-  paint($('#worldRow'));
-}
-function renderAll(pop) { renderHead(); renderChain(); renderHand(pop); renderWorld(pop); }
-function mark() {       // 고른 카드와 합쳐지는 상대는 빛나고, 안 되는 카드는 흐려진다. 금빛 = 길의 다음 단계(완성 뒤에는 새 결과가 나오는 짝)
-  const nx = sel && !SAVE.clear ? nextRecipe() : null;
-  for (const c of hand.querySelectorAll('.card')) {
-    const id = c.dataset.id, r = sel && id !== sel ? REC[key(sel, id)] : null, L = c.classList;
-    L.toggle('sel', id === sel); L.toggle('can', !!r); L.toggle('fresh', !!r && (SAVE.clear ? !disc.has(r.out) : !!nx && key(nx.a, nx.b) === key(sel, id))); L.toggle('dim', !!sel && id !== sel && !r);
-    L.toggle('guide', !!hint && (id === hint.a || id === hint.b)); c.setAttribute('aria-pressed', String(id === sel));
+/* ---------- 화면 갱신 ---------- */
+let lastHex = '';
+function renderHud() {
+  const v = shown(), c = colorOf(v.T, v.bands);
+  $('#tempN').textContent = fmtK(v.T);
+  if (c.hex !== lastHex) {
+    lastHex = c.hex; $('#nowChip').style.background = c.hex;
+    const pct = Math.round(100 * clamp(1 - dE(c.rgb, TARGET_RGB) / DE_MAX, 0, 1));
+    $('#nearN').textContent = pct + '%'; $('#nearFill').style.width = pct + '%'; $('#goal').classList.toggle('done', pct >= 99);
   }
+  const g = $('#gauge'), on = !!metalOf(cur) && !busy;
+  g.classList.toggle('on', on);
+  if (on) { $('#gaugeFill').style.width = Math.round(gauge * 100) + '%'; g.classList.toggle('low', gauge < 0.3); $('#gaugeLb').textContent = gauge < 0.3 ? '금속 · 거의 가라앉았다' : '금속 · 가라앉는 중'; }
 }
-function wiggle(ids, cls) { for (const id of ids) { const c = hand.querySelector(`.card[data-id="${id}"]`); if (c) { c.classList.remove(cls); void c.offsetWidth; c.classList.add(cls); } } }
+function renderState() {
+  $('#stName').textContent = E[cur].n; $('#nowName').textContent = E[endOf(cur)].cn;
+  const L = look(cur), tg = [];
+  if (L.he) tg.push('<span class="he">헬륨 대기 · 물만큼 조밀</span>'); if (L.h) tg.push('<span class="h">수소 · 맨 위</span>'); if (L.soot) tg.push('<span class="c">탄소 분자 C₂</span>');
+  $('#tags').innerHTML = tg.join('');
+  const seen = new Set(), lb = [];
+  for (const b of MD.bands[cur]) { if (seen.has(b[4])) continue; seen.add(b[4]); lb.push(`<span style="left:${clamp((b[0] - P.spec.lo) / (P.spec.hi - P.spec.lo) * 100, 5, 94).toFixed(1)}%">${b[4]}</span>`); }
+  $('#specLb').innerHTML = lb.join('');
+  $('#dexN').textContent = dex.size + '/' + DEX_TOTAL;
+  $('#undoBtn').disabled = !prev;
+  $('#goalLb').textContent = SAVE.clear ? '자유 실험 · 목표' : P.goalText;
+  $('#dropTip').textContent = acted ? '' : '재료를 별에 넣어 보자 ↓';
+  lastHex = ''; renderHud();
+}
+function renderTray() {
+  tray.innerHTML = ALLM.map(id => avail().includes(id)
+    ? `<button type="button" class="mat" data-id="${id}" aria-label="${E[id].n} 넣기"><canvas width="${IC}" height="${IC}"></canvas><span class="n">${E[id].n}</span></button>`
+    : `<div class="mat lock" aria-label="완성하면 열리는 재료"><i>?</i><span class="n">완성 뒤</span></div>`).join('');
+  for (const b of tray.querySelectorAll('.mat[data-id]')) drawMat(b.querySelector('canvas'), b.dataset.id);
+  markHint();
+}
+function markHint() {
+  for (const b of tray.querySelectorAll('.mat')) b.classList.toggle('guide', !!hint && b.dataset.id === hint);
+  $('#undoBtn').classList.toggle('guide', hint === 'undo'); $('#restart').classList.toggle('guide', hint === 'restart');
+}
+function wiggle(el, cls) { if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+const matEl = id => id === 'undo' ? $('#undoBtn') : id === 'restart' ? $('#restart') : tray.querySelector(`.mat[data-id="${id}"]`);
 
-/* ---------- 합치기 ---------- */
-function pick(id) {      // 탭: 고르기 → (다른 카드) 합치기
-  if (sel === null) { sel = id; mark(); const n = hand.querySelectorAll('.card.can').length; const g = hand.querySelectorAll('.card.fresh').length; toast({ id, t: E[id].n + ' · ' + E[id].v, s: g ? (SAVE.clear ? '금빛 카드와 합치면 새 발견.' : '금빛 카드가 연두 별로 가는 길이다.') : n ? '빛나는 카드와 합쳐진다.' : '지금은 합쳐지는 카드가 없다. 다른 카드를 골라 보자.' }); }
-  else if (sel === id) { sel = null; mark(); }
-  else { const a = sel; sel = null; mix(a, id); }
-}
-function mix(a, b) {
-  const res = combine(a, b); last = performance.now(); hint = null;
-  if (!res.ok) {
-    SAVE.fails++; save(); mark(); renderChain(); wiggle([a, b], 'shake');
-    toast({ warn: true, t: res.block ? E[a].n + ' + ' + E[b].n + ' ·' : '아무 일도 없다.', s: res.block || '빛나는 카드끼리 합쳐 보자. 막히면 힌트.' });
-    $('#hintBtn').classList.add('on');
-    return res;
+/* ---------- 사건 연출 (0.6~1.2초) ---------- */
+const EAT = { Na: '나트륨이 노랑·주황을 삼켰다', Ca: '칼슘이 보라를 삼켰다', 'C₂': 'C₂가 파랑·초록·노랑을 삼켰다', 'H₂': '빨강 쪽이 지워졌다', H: '가는 수소선 · 색은 그대로' };
+async function play(S, m, R) {
+  const a = tv(S), b = tv(R.to), ok = R.to !== S;
+  if (m === 'time') {
+    if (!ok) { await tween(450, p => { fx = { t: 'time', p: p * 0.5 }; }); fx = null; return; }
+    float(a.T !== b.T ? '수십억 년 · 식는다' : '시간이 흐른다');
+    if (metalOf(S)) float('금속이 가라앉는다', 'b');
+    await tween(1100, p => { fx = { t: 'time', p }; V = mixView(a, b, ease(p)); V.fall = metalOf(S) ? p : 0; });
+  } else if (m === 'rock') {
+    if (R.none) return;
+    let said = false;
+    await tween(700, p => { fx = { t: 'rock', p }; if (p > 0.36 && !said) { said = true; float('조석력에 부서졌다!'); stage.classList.remove('shake'); void stage.offsetWidth; stage.classList.add('shake'); } V = mixView(a, a, 1); V.metal = Math.max(a.metal, clamp((p - 0.75) / 0.25, 0, 1) * 0.8); });
+    fx = null;
+    if (ok) {
+      const names = b.bands.map(o => o.n), thinLine = b.bands.every(o => o.l < 3 && o.r < 3); let said2 = -1;
+      await tween(500, p => { V = mixView(a, b, p, true); V.metal = Math.max(V.metal, 0.8); const i = p < 0.45 ? 0 : 1; if (i !== said2) { said2 = i; float(thinLine ? (i ? '색은 거의 그대로' : '금속선이 가늘다') : (EAT[names[i]] || ''), 'b'); } });
+    } else await tween(450, p => { V = mixView(a, a, 1); V.metal = 0.8 * (1 - p); V.fall = p; });
+  } else {
+    if (R.none) return;
+    let said = false;
+    await tween(ok ? 950 : 650, p => {
+      fx = { t: 'gas', m, p, ok };
+      if (ok) { const q = clamp((p - 0.5) / 0.5, 0, 1); V = mixView(a, b, q, true); if (m === 'he') V.he = clamp(p / 0.55, 0, 1) * 0.15 + ease(q) * 0.85; if (q > 0.05 && !said) { said = true; float(m === 'he' ? '대기가 눌려 조밀해진다' : m === 'h' && !look(S).he ? '수소가 맨 위에 뜬다' : (EAT[(b.bands[0] || {}).n] || ''), m === 'he' ? '' : 'b'); } }
+      else if (p > 0.5 && !said) { said = true; float('흩어졌다'); }
+    });
   }
-  const out = res.out, e = E[out], isNew = res.isNew, k = key(a, b);
-  if (isNew) { disc.add(out); SAVE.disc = [...disc]; SAVE.fails = 0; }
-  if (!SAVE.recipes.includes(k)) SAVE.recipes.push(k);
-  if (out === P.target) SAVE.clear = true;
-  save(); $('#hintBtn').classList.remove('on'); renderAll(out);
-  if (e.kind === 'end') {
-    if (out === P.target) { toast({ id: out, gold: true, t: '성공 · ' + e.n, s: res.why }); setTimeout(showWin, FAST ? 10 : 450); }
-    else toast({ id: out, t: (isNew ? '다른 세계 발견 · ' : '다른 세계 · ') + e.n, s: res.why + ' 실제: ' + (e.real || e.v) + '.' });
-  } else toast({ id: out, gold: isNew, t: (isNew ? '새 발견 · ' : '') + e.n, s: res.why });
-  return res;
+  fx = null; V = tv(R.to);
 }
 
-/* ---------- 끌기 + 탭 (카드에만 touch-action:none, 나머지는 페이지가 스크롤된다) ---------- */
-hand.addEventListener('pointerdown', ev => {
-  const c = ev.target.closest('.card'); if (!c || drag || (ev.pointerType === 'mouse' && ev.button !== 0)) return;
-  last = performance.now(); drag = { id: c.dataset.id, pid: ev.pointerId, sx: ev.clientX, sy: ev.clientY, moved: false, ghost: null, touch: ev.pointerType === 'touch' };
+/* ---------- 재료 넣기 ---------- */
+async function apply(m) {
+  if (busy || modal() || !avail().includes(m)) return null;
+  busy = true; last = performance.now(); hint = null; markHint(); acted = true;
+  const S = cur, R = trans(S, m);
+  renderHud();
+  await play(S, m, R);
+  busy = false;
+  if (R.none) { wiggle(matEl(m), 'shake'); toast({ warn: true, t: '아무 일도 없다.', s: `지금 이 별(${E[S].n})에는 ${E[m].n}${m === 'time' ? '이' : m === 'rock' ? '이' : '가'} 통하지 않는다. 되돌리기(↶)나 다른 재료를 써 보자.` }); renderState(); return R; }
+  if (R.to !== S) { prev = S; cur = R.to; if (metalOf(cur)) gauge = 1; }
+  V = tv(cur);
+  finish(S, m, R);
+  return R;
+}
+function finish(S, m, R) {      // 발견 기록 → 발견 카드(처음) 또는 토스트(이미 본 것) → 목표면 성공
+  const got = R.ev.slice(); if (R.to !== S || !dex.has(endOf(cur))) got.push(endOf(cur));
+  const fresh = [...new Set(got)].filter(id => !dex.has(id));
+  for (const id of fresh) dex.add(id);
+  const win = cur === TARGET_STATE && R.to !== S && !wonRun;
+  if (win) { wonRun = true; SAVE.clear = true; }
+  SAVE.dex = [...dex]; save(); renderState();
+  if (R.block != null && R.to === S) {
+    wiggle(matEl(m), 'shake');
+    if (!fresh.length) { toast({ warn: true, t: E[m].n + ' ·', s: R.block }); return; }
+  }
+  if (fresh.length) { showFound(fresh, R, win); return; }
+  const main = R.to !== S ? cur : R.ev[0];
+  if (main) toast({ id: main, t: info(main).n + ' ·', s: info(main).line || info(main).why });
+  if (win) showWin();
+}
+
+/* ---------- 발견 카드 ---------- */
+let foundThen = null, foundAt = 0;
+function showFound(ids, R, win) {
+  const order = id => id === cur && E[id].kind === 'mid' ? 0 : id === 'debris' ? 1 : id === 'sink' ? 2 : E[id] && E[id].kind === 'mid' ? 3 : 4;
+  ids = ids.slice().sort((a, b) => order(a) - order(b));
+  const main = ids[0], e = info(main), isEnd = E[main] && E[main].kind === 'end';
+  const rows = ids.slice(1).map(id => { const o = info(id); return E[id] && E[id].kind === 'end'
+    ? `<div>${pic(id)}<span><b>별 색 · ${o.cn}</b> — 실제 예: ${o.real}</span></div>`
+    : `<div>${pic(id)}<span><b>${o.n}</b> — ${o.line || o.why}</span></div>`; }).join('');
+  const blockRow = R && R.block != null && R.to === cur && !ids.includes(cur) ? `<div><i></i><span><b>색은 그대로.</b> ${R.block}</span></div>` : '';
+  found.innerHTML = `<div class="dc"><span class="tg">${isEnd ? '새 별 색' : '새 발견'}</span><canvas class="pic" width="48" height="48" data-pic="${main}"></canvas>
+    <h3>${e.n}<small>${isEnd ? '실제 예: ' + e.real : e.v}</small></h3><p class="ln">${isEnd ? e.why : (e.line || e.why)}</p>
+    ${rows || blockRow ? `<div class="ex">${rows}${blockRow}</div>` : ''}
+    <span class="dn">도감 <b>${dex.size}/${DEX_TOTAL}</b></span>
+    <button type="button" class="ok">${win ? '왜 초록이 됐을까? →' : '계속'}</button></div>`;
+  paint(found); found.classList.add('show'); foundAt = performance.now(); foundThen = win ? showWin : null;
+  if (R && R.block != null && R.to === cur) toast({ warn: true, t: '색은 그대로 ·', s: R.block }); else toast({ id: main, gold: true, t: '새 발견 · ' + e.n, s: e.line || e.why });
+}
+function closeFound() { if (!found.classList.contains('show') || performance.now() - foundAt < 220) return;   // 재료를 누른 그 손가락의 click 이 카드를 닫지 않게
+  found.classList.remove('show'); last = performance.now(); const f = foundThen; foundThen = null; if (f) f(); }
+found.addEventListener('click', closeFound);
+
+/* ---------- 금속이 가라앉는다 ---------- */
+async function autoSink() {
+  const S = cur, to = P.sink.map[S]; if (!to || busy) return;
+  busy = true; const a = shown(), b = tv(to); a.fall = 0;
+  float('금속이 다 가라앉았다', 'b');
+  await tween(700, p => { V = mixView(a, b, p); V.fall = 0.5 + p * 0.5; });
+  busy = false; prev = S; cur = to; V = tv(cur); gauge = 1;
+  const fresh = ['sink', endOf(cur)].filter(id => !dex.has(id)); for (const id of fresh) dex.add(id);
+  SAVE.dex = [...dex]; save(); renderState();
+  if (fresh.length) showFound(fresh, null, false);
+  else toast({ id: 'sink', t: '금속이 가라앉았다 ·', s: '색이 돌아왔다. 암석 행성을 다시 넣으면 다시 보인다.' });
+}
+
+/* ---------- 되돌리기 · 처음부터 ---------- */
+async function jump(to, msg) {
+  if (busy || modal()) return; busy = true; hint = null; markHint(); last = performance.now();
+  const a = V, b = tv(to); await tween(280, p => { V = mixView(a, b, p); });
+  busy = false; cur = to; V = b; gauge = 1; renderState(); toast({ id: cur, t: msg, s: E[cur].n + ' · ' + fmtK(V.T) });
+}
+$('#undoBtn').addEventListener('click', () => { if (!prev) return; const to = prev; prev = null; jump(to, '한 단계 되돌렸다 ·'); });
+$('#restart').addEventListener('click', () => { prev = null; wonRun = false; jump(START, '처음부터 ·'); });
+
+/* ---------- 끌기 + 탭 (재료에만 touch-action:none) ---------- */
+let drag = null;
+const overDrop = (x, y) => { const el = document.elementFromPoint(x, y); return !!(el && el.closest && el.closest('#stage,#specBox,#goal')); };
+tray.addEventListener('pointerdown', ev => {
+  const b = ev.target.closest('.mat[data-id]'); if (!b || drag || (ev.pointerType === 'mouse' && ev.button !== 0)) return;
+  last = performance.now(); drag = { id: b.dataset.id, el: b, pid: ev.pointerId, sx: ev.clientX, sy: ev.clientY, moved: false, ghost: null, touch: ev.pointerType === 'touch' };
 });
-hand.addEventListener('click', ev => { if (ev.detail === 0) { const c = ev.target.closest('.card'); if (c) pick(c.dataset.id); } });   // 키보드
-const cardAt = (x, y) => { const el = document.elementFromPoint(x, y); return el && el.closest ? el.closest('#hand .card') : null; };
-function moveGhost(ev) { drag.ghost.style.transform = `translate(${ev.clientX - drag.gw / 2}px,${ev.clientY - drag.gh / 2 - (drag.touch ? 26 : 0)}px)`; }
+tray.addEventListener('click', ev => { if (ev.detail === 0) { const b = ev.target.closest('.mat[data-id]'); if (b) apply(b.dataset.id); } });   // 키보드
 window.addEventListener('pointermove', ev => {
   if (!drag || ev.pointerId !== drag.pid) return;
   if (!drag.moved) {
     if (Math.hypot(ev.clientX - drag.sx, ev.clientY - drag.sy) < 8) return;
-    drag.moved = true; sel = drag.id; mark();
-    const src = hand.querySelector(`.card[data-id="${drag.id}"]`), r = src.getBoundingClientRect(), g = src.cloneNode(true);
-    g.className = 'card ghost'; g.style.width = r.width + 'px'; g.style.height = r.height + 'px'; g.removeAttribute('data-id');
-    const gc = g.querySelector('canvas'); gc.removeAttribute('data-id'); drawIcon(gc, drag.id);
-    document.body.appendChild(g); drag.ghost = g; drag.gw = r.width; drag.gh = r.height;
+    drag.moved = true; const g = document.createElement('div'); g.className = 'matGhost'; g.innerHTML = `<canvas width="${IC}" height="${IC}"></canvas>`; drawMat(g.firstChild, drag.id);
+    document.body.appendChild(g); drag.ghost = g; drag.el.classList.add('held');
   }
-  moveGhost(ev);
-  const t = cardAt(ev.clientX, ev.clientY);
-  for (const c of hand.querySelectorAll('.card.over')) if (c !== t) c.classList.remove('over');
-  if (t && t.dataset.id !== drag.id) t.classList.add('over');
+  drag.ghost.style.transform = `translate(${ev.clientX - 28}px,${ev.clientY - 28 - (drag.touch ? 30 : 0)}px)`;
+  stage.classList.toggle('over', overDrop(ev.clientX, ev.clientY - (drag.touch ? 30 : 0)));
 });
 function endDrag(ev, cancel) {
   if (!drag || ev.pointerId !== drag.pid) return; const d = drag; drag = null; last = performance.now();
-  if (d.ghost) d.ghost.remove();
-  for (const c of hand.querySelectorAll('.card.over')) c.classList.remove('over');
-  if (cancel) { if (d.moved) { sel = null; mark(); } return; }
-  if (!d.moved) { pick(d.id); return; }
-  const t = cardAt(ev.clientX, ev.clientY); sel = null;
-  if (t && t.dataset.id !== d.id) mix(d.id, t.dataset.id); else mark();
+  if (d.ghost) d.ghost.remove(); d.el.classList.remove('held'); stage.classList.remove('over');
+  if (cancel) return;
+  if (!d.moved || overDrop(ev.clientX, ev.clientY - (d.touch ? 30 : 0))) apply(d.id);
 }
 window.addEventListener('pointerup', ev => endDrag(ev, false));
 window.addEventListener('pointercancel', ev => endDrag(ev, true));
 document.addEventListener('pointerdown', () => { last = performance.now(); }, true);
 
 /* ---------- 힌트 ---------- */
+const HINT_TXT = { time: '시간을 넣어 별을 식혀 보자.', rock: '암석 행성을 별에 떨어뜨려 보자.', he: '헬륨을 넣어 대기를 눌러 보자.', h: '수소를 넣어 보자.', c: '탄소를 넣어 보자.', undo: '이 별에서는 더 갈 곳이 없다. 되돌리기(↶)를 누르자.', restart: '처음부터(↺) 다시 해 보자.' };
 function showHint() {
-  const r = nextRecipe(); last = performance.now();
-  if (!r) { toast({ t: '전부 찾았다.', s: '도감이 가득 찼다.' }); return; }
-  hint = r; sel = null; $('#hintBtn').classList.remove('on'); renderChain(); mark();
-  toast({ id: r.a, t: '힌트 · ' + E[r.a].n + ' + ' + E[r.b].n, s: '빛나는 두 장을 합쳐 보자.' });
-  const c = hand.querySelector('.card.guide'); if (c && !FAST) { const b = c.getBoundingClientRect(); if (b.bottom > innerHeight || b.top < 0) c.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+  if (busy || modal()) return; const h = nextHint(); last = performance.now();
+  if (!h) { toast({ gold: true, t: '전부 찾았다.', s: '도감이 가득 찼다.' }); return; }
+  hint = h; markHint(); wiggle(matEl(h), 'nudge');
+  toast({ gold: true, t: '힌트 ·', s: HINT_TXT[h] + (wonRun || SAVE.clear && h !== 'undo' && h !== 'restart' ? ' 아직 못 본 현상이 나온다.' : '') });
 }
 $('#hintBtn').addEventListener('click', showHint);
-setInterval(() => {      // 10초 동안 손이 없으면 다음에 합칠 두 장이 살짝 흔들린다
-  if (drag || sheet.classList.contains('show') || performance.now() - last < idleMs()) return;
-  const r = nextRecipe(); last = performance.now(); if (r) wiggle([r.a, r.b], 'nudge');
+setInterval(() => {      // 10초 멈추면 다음 재료가 살짝 흔들린다
+  if (drag || busy || modal() || performance.now() - last < idleMs()) return;
+  const h = nextHint(); last = performance.now(); if (h) wiggle(matEl(h), 'nudge');
 }, 500);
 
-/* ---------- 사슬·세계 도감 눌러 보기 ---------- */
-$('#chain').addEventListener('click', ev => {
-  const b = ev.target.closest('.st'); if (!b) return; const r = CHAIN[+b.dataset.i];
-  if (disc.has(r.out)) toast({ id: r.out, t: `${E[r.a].n} + ${E[r.b].n} → ${E[r.out].n}`, s: r.why });
-  else toast({ t: (+b.dataset.i + 1) + '단계는 아직 모른다.', s: '막히면 힌트를 누르자.' });
-});
-$('#worldRow').addEventListener('click', ev => {
-  const b = ev.target.closest('.sw'); if (!b) return; const id = b.dataset.id;
-  if (!id) { toast({ t: '아직 못 찾은 세계.', s: '별을 만들어 눈과 합치면 색이 나온다.' }); return; }
-  if (id === P.target) { showWin(); return; }
-  toast({ id, t: E[id].n, s: E[id].why + ' 실제: ' + (E[id].real || E[id].v) + '.' });
-});
-
-/* ---------- 성공 시트 ---------- */
-function specHtml(id) {
-  const e = E[id]; if (!e.spec) return '';
-  const labels = [...new Set(e.spec.bands.map(b => b[3]).filter(Boolean))];
-  return `<div class="specRow"><canvas class="spec" width="90" height="26"></canvas><span class="lb">${labels.length ? labels.join(' · ') + ' 흡수' : '흡수 없음'}</span></div>`;
-}
-function closeSheet() { sheet.classList.remove('show'); last = performance.now(); }
-function unlockMore() {
-  if (SAVE.more) return; SAVE.more = true;
-  const add = LATER.filter(id => !disc.has(id)); for (const id of add) disc.add(id); SAVE.disc = [...disc]; save(); renderAll(add[0]);
-  toast({ id: add[0], gold: true, t: add.length ? '새 재료 · ' + add.map(id => E[id].n).join(' · ') : '더 발견하기', s: `다른 색의 별도 만들어 보자. 세계 ${seenEnds().length}/${ENDS.length}.` });
-}
+/* ---------- 성공: 왜 초록이 됐을까 (3장면 다시보기) ---------- */
+let scenes = null;
+function closeSheet() { sheet.classList.remove('show'); scenes = null; last = performance.now(); }
+function unlockMore() { if (SAVE.more) return; SAVE.more = true; save(); renderTray(); renderState(); toast({ gold: true, t: '자유 실험 · 새 재료 ' + LATER.map(id => E[id].n).join(' · '), s: `다른 색 별도 만들어 보자. 금속은 곧 가라앉는다. 도감 ${dex.size}/${DEX_TOTAL}.` }); }
 function showWin() {
-  const id = P.target, e = E[id];
+  const e = E[P.target];
   sheetIn.innerHTML = `
-    <div class="shTop"><span class="pill gold">성공 · 다음 행성</span><span class="shName">${e.n}</span></div>
-    <div class="endRow"><canvas class="bigIcon" width="${IC}" height="${IC}"></canvas><div><p class="why">${e.why}</p><p class="real">실제: <b>${e.real || e.v}</b></p></div></div>
-    ${specHtml(id)}
-    <div class="facts">${(e.facts || []).map(f => `<span>${f}</span>`).join('')}${e.src ? `<span class="src">${e.src}</span>` : ''}</div>
-    <div class="btns"><button type="button" class="big next" id="next">게임 목록 →</button><button type="button" class="big sub" id="again">더 발견하기</button></div>`;
-  drawIcon(sheetIn.querySelector('.bigIcon'), id, true);
-  const sc = sheetIn.querySelector('canvas.spec'); if (sc) drawSpec(sc, e.spec);
-  sheet.classList.add('show');
+    <div class="shTop"><span class="pill">성공 · 다음 행성</span><span class="shName">${e.n} · ${e.real}</span></div>
+    <p class="q">왜 초록이 됐을까?</p>
+    <div class="scenes">
+      <div class="sc"><canvas class="s1" width="60" height="40"></canvas><canvas class="s2" width="60" height="16"></canvas><b>1 식었다</b><p>수십억 년 식어 약 4,000 °C. 이 별빛은 원래 주황이다.</p></div>
+      <div class="sc"><canvas class="s1" width="60" height="40"></canvas><canvas class="s2" width="60" height="16"></canvas><b>2 금속이 떨어졌다</b><p>부서진 행성의 나트륨·칼슘이 조밀한 헬륨 대기에 섞였다.</p></div>
+      <div class="sc"><canvas class="s1" width="60" height="40"></canvas><canvas class="s2" width="60" height="16"></canvas><b>3 빨강·보라가 지워졌다</b><p>나트륨이 주황·빨강을, 칼슘이 보라를 삼켜 연두가 남았다.</p></div>
+    </div>
+    <p class="real">${e.facts.join(' · ')}. 별이 초록빛을 내는 것이 아니라, 다른 색이 지워진 것이다. 사진이 아니라 스펙트럼으로 <b>계산한 색</b>이다. <span style="color:#8d88a8">${e.src}</span></p>
+    <div class="btns"><button type="button" class="big next" id="next">게임 목록 →</button><button type="button" class="big sub" id="again">자유 실험</button></div>`;
+  scenes = { t0: performance.now(), els: [...sheetIn.querySelectorAll('.sc')] };
+  drawScenes(performance.now()); sheet.classList.add('show'); sheet.scrollTop = 0;
   $('#again').addEventListener('click', () => { closeSheet(); unlockMore(); });
   $('#next').addEventListener('click', () => { closeSheet(); unlockMore(); });   // 사이트에서는 다음 행성으로 넘어간다
 }
-$('#moreBtn').addEventListener('click', unlockMore);
+function drawScenes(now) {
+  if (!scenes) return; const DUR = 2600, ph = FAST ? 2 * DUR + DUR - 1 : (now - scenes.t0) % (3 * DUR), act = Math.floor(ph / DUR), pa = clamp((ph % DUR) / 1500, 0, 1);
+  scenes.els.forEach((el, i) => {
+    const p = i === act ? pa : 1; let v, f = null;
+    if (i === 0) { v = mixView(tv('wd'), tv('wd2'), ease(p)); if (p < 1) f = { t: 'time', p }; }
+    else if (i === 1) { v = tv('dense'); v.metal = clamp((p - 0.7) / 0.3, 0, 1); if (p < 1) f = { t: 'rock', p }; }
+    else v = mixView(tv('dense'), tv(TARGET_STATE), p, true), v.metal = 1;
+    el.classList.toggle('on', i === act);
+    const c1 = el.querySelector('.s1'), c2 = el.querySelector('.s2');
+    drawStar(c1.getContext('2d'), 60, 40, v, now, f, { small: true, r: 9 }); drawSpec(c2.getContext('2d'), 60, 16, v, { strip: 3 });
+  });
+}
 
 /* ---------- 도감 ---------- */
 function showBook() {
-  const ids = Object.keys(E), found = ids.filter(id => disc.has(id)), left = ids.length - found.length;
-  const rows = found.map(id => {
-    const e = E[id], recs = P.recipes.filter(r => r.out === id && SAVE.recipes.includes(key(r.a, r.b)));
-    const how = e.kind === 'base' ? '처음부터' : recs.length ? recs.map(r => `${E[r.a].n} + ${E[r.b].n}`).join(' · ') : '';
-    return `<div class="bk${e.kind === 'end' ? ' end' : ''}">${cv(id)}<div><span class="bn">${e.n}${e.kind === 'end' ? ' <small>세계</small>' : ''}</span>${how ? `<span class="bh">${how}</span>` : ''}<span class="bw">${e.why}${e.src ? ` <em>(${e.src})</em>` : ''}</span></div></div>`;
-  }).join('');
-  const unk = left ? `<p class="bkLeft">아직 못 찾은 것 ${left}</p><div class="unkRow">${'<span class="unk"><i></i>???</span>'.repeat(left)}</div>` : '<p class="bkLeft">전부 찾았다.</p>';
-  sheetIn.innerHTML = `<div class="shTop"><span class="shName">도감</span><span class="pill gold">발견 ${disc.size}/${TOTAL}</span><span class="pill pink">세계 ${seenEnds().length}/${ENDS.length}</span></div><div class="book">${rows}</div>${unk}<div class="btns"><button type="button" class="big" id="again">닫기</button></div>`;
-  paint(sheetIn); sheet.scrollTop = 0; sheet.classList.add('show'); $('#again').addEventListener('click', closeSheet);
+  if (busy) return;
+  const row = id => { const o = info(id), end = E[id] && E[id].kind === 'end';
+    return dex.has(id) ? `<div class="bk">${pic(id)}<div><span class="bn">${o.n}<small>${end ? o.real : o.v}</small></span><span class="bh">${end ? o.why : (o.line || '')}</span>${end ? '' : `<span class="bw">${o.why}</span>`}<span class="bw"><em>${o.src || ''}</em></span></div></div>`
+      : `<div class="bk unk"><i>?</i>${end ? '아직 못 본 별 색' : '아직 못 본 현상'}</div>`; };
+  const nP = PHEN.filter(id => dex.has(id)).length, nE = ENDS.filter(id => dex.has(id)).length;
+  sheetIn.innerHTML = `<div class="shTop"><span class="shName">도감 ${dex.size}/${DEX_TOTAL}</span><button type="button" class="x" id="bookX" aria-label="닫기">✕</button></div>
+    <h4>별 색 <b>${nE}/${ENDS.length}</b> — 실제 백색왜성의 색</h4><div class="book">${ENDS.map(row).join('')}</div>
+    <h4>현상 <b>${nP}/${PHEN.length}</b></h4><div class="book">${PHEN.map(row).join('')}</div><div class="pad"></div>`;
+  paint(sheetIn); scenes = null; sheet.classList.add('show'); sheet.scrollTop = 0;
+  $('#bookX').addEventListener('click', closeSheet);
 }
-$('#bookBtn').addEventListener('click', showBook);
+$('#bookBtn').addEventListener('click', () => sheet.classList.contains('show') ? closeSheet() : showBook());
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape') { closeFound(); closeSheet(); } });
 
-/* ---------- 처음부터 (두 번 눌러야 지워진다) ---------- */
-let armT = 0;
-function reset() { SAVE = fresh(); disc.clear(); for (const b of P.base) disc.add(b); save(); sel = null; hint = null; closeSheet(); $('#hintBtn').classList.remove('on'); renderAll(); idleToast(); }
-$('#restart').addEventListener('click', () => {
-  const b = $('#restart');
-  if (b.classList.contains('arm')) { clearTimeout(armT); b.classList.remove('arm'); b.textContent = '↺'; reset(); return; }
-  b.classList.add('arm'); b.textContent = '지우기?'; toast({ warn: true, t: '기록을 지울까?', s: '한 번 더 누르면 처음부터 시작한다.' });
-  armT = setTimeout(() => { b.classList.remove('arm'); b.textContent = '↺'; }, 3500);
-});
+/* ---------- 그리기 루프 ---------- */
+function fit() {
+  const r = stage.getBoundingClientRect(), sc = r.width < 600 ? 3 : 4;
+  const W = Math.max(40, Math.round(r.width / sc)), H = Math.max(30, Math.round(r.height / sc));
+  if (starCv.width !== W || starCv.height !== H) { starCv.width = W; starCv.height = H; }
+  const s = specCv.getBoundingClientRect(), w2 = Math.max(60, Math.round(s.width / 2)), h2 = Math.max(16, Math.round(s.height / 2));
+  if (specCv.width !== w2 || specCv.height !== h2) { specCv.width = w2; specCv.height = h2; }
+}
+let lastT = performance.now(), lastDraw = 0;
+function frame(now) {
+  const dt = Math.min(200, now - lastT); lastT = now;
+  if (metalOf(cur) && !busy && !modal() && !drag) { gauge -= dt / sinkMs(); if (gauge <= 0) { gauge = 0; autoSink(); } }
+  if (now - lastDraw > 30 || FAST) {
+    lastDraw = now; const v = shown();
+    drawStar(sx, starCv.width, starCv.height, v, now, fx); drawSpec(px, specCv.width, specCv.height, v); renderHud(); drawScenes(now);
+  }
+  requestAnimationFrame(frame);
+}
+window.addEventListener('resize', fit);
 
 /* ---------- 시작 ---------- */
-if (SAVE.more) for (const id of LATER) disc.add(id);
-drawIcon($('#goalIcon'), P.target, true);
 $('#lvlNum').textContent = P.num; $('#lvlName').textContent = P.title;
-renderAll(); idleToast();
-if (disc.size > P.base.length && !SAVE.clear) toast({ t: '이어서 하기.', s: `발견 ${disc.size}/${TOTAL}. 길은 ${CHAIN.filter(r => disc.has(r.out)).length}/${CHAIN.length}단계까지 왔다.` });
-
-window.__ALCH = {
-  P, CHAIN, state: () => ({ disc: [...disc], hand: handIds(), clear: SAVE.clear, more: SAVE.more, fails: SAVE.fails, ends: seenEnds(), sel, hint: hint && [hint.a, hint.b] }),
-  combine, nextRecipe, mix, pick, reset
-};
+$('#goalChip').style.background = hex(TARGET_RGB); $('#goalName').textContent = E[P.target].cn;
+if (!dex.has(endOf(START))) { dex.add(endOf(START)); SAVE.dex = [...dex]; save(); }
+if (SAVE.clear && !SAVE.more) { SAVE.more = true; save(); }
+renderTray(); renderState(); fit();
+toast({ id: START, t: SAVE.clear ? '자유 실험 ·' : '뜨거운 백색왜성 ·', s: SAVE.clear ? '재료를 넣어 못 본 별 색을 찾아보자. 막히면 힌트.' : '재료를 별에 끌어 넣거나 눌러 보자. 별빛이 어떻게 변할까?' });
+requestAnimationFrame(frame);
+window.__GS = { state: () => ({ cur, prev, gauge, busy, wonRun, dex: [...dex], total: DEX_TOTAL, clear: SAVE.clear, more: SAVE.more, hex: lastHex, T: V.T, hint, mats: avail() }), trans, nextHint, apply, target: TARGET_STATE, color: s => stateRgb(s).hex };
 })();
 
 </script>

@@ -9,7 +9,7 @@ window.COSMIC_STAGES = [
     how: { ko: '카드를 놓을 때마다 하늘 전체가 한 차례 자란다', en: 'Every card you place grows the whole sky one step' },
     tease: { ko: '모래가 비처럼 내리는 하늘은 어떻게 생길까?', en: 'How does a sky come to rain sand?' },
     fact: { ko: 'WASP-107 b의 구름은 규산염입니다. 지구의 모래와 암석에도 들어 있는 바로 그 물질.', en: 'The clouds of WASP-107 b are silicate: the very material in Earth\'s sand and rock.' } },
-  { no: 2, id: 'green-star', dir: 'green-star', open: true, ko: '녹색 별 · 우주 연금술', en: 'Green Star · Cosmic Alchemy', planet: 'WD J1330+6435',
+  { no: 2, id: 'green-star', dir: 'green-star', open: true, ko: '녹색 별', en: 'Green Star', planet: 'WD J1330+6435',
     verb: { ko: '합쳐서 발견하기', en: 'Combine to discover' },
     line: { ko: '아무 두 카드나 끌어 합쳐 새 카드를 발견한다. 빛에서 색이 빠져 연두가 남으면 완성.', en: 'Drag any two cards together to discover new ones. When the light loses colour and turns green, you are done.' },
     how: { ko: '조합 66가지는 모두 실제 물리·화학에서 왔다', en: 'All 66 combinations come from real physics and chemistry' },

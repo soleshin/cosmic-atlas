@@ -7,8 +7,6 @@
   <title>COSMIC ATLAS — 여덟 천체의 노트와 게임</title>
   <meta name="description" content="실제 우주 관측에서 출발한 짧은 과학 노트 여덟 편과, 그 규칙으로 만든 픽셀 게임.">
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="pixel.css">
   <link rel="stylesheet" href="home.css">
   <script src="pixel.js"></script>
@@ -20,7 +18,6 @@
 </head>
 <body class="home">
   <a class="skip-link" href="#archive"><span lang="ko">행성 노트로 건너뛰기</span><span lang="en">Skip to the planet notes</span></a>
-  <canvas id="sky" class="px" aria-hidden="true"></canvas>
   <header class="site-header"><div class="px-wrap">
     <a class="site-brand" href="index.html" aria-label="COSMIC ATLAS"><canvas data-logo aria-hidden="true"></canvas><span class="brand-text">COSMIC ATLAS</span></a>
     <nav class="site-nav" data-i18n-attr="aria-label" data-ko-aria-label="주요 메뉴" data-en-aria-label="Main menu" aria-label="주요 메뉴">
@@ -39,12 +36,11 @@
         <div class="space-world" id="spaceWorld"></div>
         <div class="stop" id="stop">
           <p class="stop-label" id="stopLabel"></p>
-          <h2 class="stop-name" id="stopName"></h2>
+          <h2 class="stop-name px-title" id="stopName"></h2>
           <p class="stop-line" id="stopLine"></p>
           <div class="stop-actions">
             <a class="px-btn stop-play" id="stopPlay" href="play/index.html"><span lang="ko">지금 플레이</span><span lang="en">Play now</span></a>
-            <a class="px-btn is-small is-lav" id="stopNote" href="#archive"><span lang="ko">노트 읽기</span><span lang="en">Read the note</span></a>
-            <span class="stop-soon" id="stopSoon" hidden><span lang="ko">게임 준비 중</span><span lang="en">Game coming soon</span></span>
+            <a class="px-btn is-ghost" id="stopNote" href="#archive"><span lang="ko">노트 읽기</span><span lang="en">Read the note</span></a>
           </div>
         </div>
         <div class="journey-rail" id="journeyRail" role="group" data-i18n-attr="aria-label" data-ko-aria-label="천체 고르기" data-en-aria-label="Choose a world" aria-label="천체 고르기"></div>
