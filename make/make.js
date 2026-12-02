@@ -226,7 +226,7 @@
     var d = info, tC = Math.round(d.tC);
     $('mkTemp').innerHTML = '<b>' + (tC > 0 ? '' : '') + tC + '<small>°C</small></b><span class="mk-state s-' + d.state + '">' + d.stateName + '</span>';
     $('mkName').textContent = cur.nm || '';
-    var c = d.calc, hzT = { in: L('안', 'inside'), hot: L('안쪽(뜨거움)', 'too close'), cold: L('바깥(차가움)', 'too far') }[d.hz];
+    var c = d.calc, hzT = { in: L('안', 'inside'), hot: L('안쪽(뜨거움)', 'too close'), cold: L('바깥(차가움)', 'too far') }[d.hz]; if (d.hz === 'in' && (d.state === 'ice' || d.state === 'frost')) hzT = L('안 · 얼음', 'inside · frozen');
     var lockT = d.lock === 'no' ? L('낮과 밤', 'day & night') : L('한쪽만 낮', 'one side lit');
     $('mkStats').innerHTML =
       tile('yr', L('1년', '1 year'), d.yearText) +
@@ -258,6 +258,7 @@
       [tagF, esc(d.twin.name), twinFact(tw)]
     ];
     if (c.runaway && (c.ts >= 273 && c.ts < 600) && cur.at > 0) rows.splice(2, 0, [tagA, L('바다', 'Oceans'), L('폭주 온실선보다 안쪽 → 물이 수증기가 되어 날아간다', 'Inside the runaway-greenhouse line → water boils off to space')]);
+    if (d.hz === 'in' && (d.state === 'ice' || d.state === 'frost')) rows.splice(2, 0, [tagA, L('얼음 되먹임', 'Ice feedback'), L('생명가능지대 안이지만 얼었다 → 얼음이 별빛을 반사해 더 식는다 (눈덩이 지구)', 'Inside the habitable zone yet frozen → ice reflects starlight and cools the planet further (snowball Earth)')]);
     if (c.vapor) rows.splice(2, 0, [tagA, L('암석 증기', 'Rock vapour'), L('2,500 K 넘음 → 암석이 증발해 대기가 된다', 'Above 2,500 K → rock evaporates into the air')]);
     $('mkWhy').innerHTML = '<dl>' + rows.map(function (r) { return '<div><dt>' + r[0] + r[1] + '</dt><dd>' + r[2] + '</dd></div>'; }).join('') + '</dl>';
   }
