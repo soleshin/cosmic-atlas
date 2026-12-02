@@ -102,6 +102,7 @@ button:focus-visible{outline:var(--u) solid var(--gold);outline-offset:var(--u)}
 .slot .why{font-size:12px;line-height:1.4;color:var(--lav-2)}
 .slot .why.warn{color:var(--rose-l)}
 .slot .rule{font-size:11px;line-height:1.4;color:#7d74c4;border-top:1px dashed #2f2475;padding-top:4px;margin-top:2px}
+.tracknote{display:none}
 .slot.flash{animation:flash .5s steps(3)}
 @keyframes flash{0%{box-shadow:inset 0 0 0 var(--u) var(--gold),inset 0 0 0 calc(var(--u)*2) var(--ink),inset 0 0 0 calc(var(--u)*3) var(--lav)}100%{}}
 
@@ -190,6 +191,8 @@ footer .ghost{font-family:var(--f-body);letter-spacing:0}
 .ttext.g-title{--g1:#fff4c8;--g2:#ffc76a;--g3:#f7843a}
 .ttext.g-name{--g1:#ffffff;--g2:#e4e0ff;--g3:#b9b0f0}
 [hidden]{display:none!important}
+/* 두 언어: 사이트의 <html data-lang> 을 따른다. 단독으로 열면(data-lang 없음) 한국어 */
+html:not([data-lang="en"]) body [lang="en"],html[data-lang="en"] body [lang="ko"]{display:none!important}
 /* ---------- 모바일 배치 (≤760px): 규칙·그림은 그대로, 순서와 여백만 ----------
    장면+관측 일지를 화면 위에 붙여 두고 바로 아래에 카드가 온다(카드를 고르는 동안 하늘이 보이게).
    그 아래로 목표 → 넣은 순서 → 결말 도감. 시작 단추는 설명을 읽는 내내 화면 아래에 붙어 있다. */
@@ -202,9 +205,9 @@ footer .ghost{font-family:var(--f-body);letter-spacing:0}
   .titlebar{order:1}
   .main > section:first-child{order:2;position:sticky;top:0;z-index:6}
   #result{order:3}
-  #play{order:4}
-  .side > section:first-child{order:5}
-  .wrap > section[aria-label="넣은 순서"]{order:6}
+  .wrap > #trackSec{order:4}
+  #play{order:5}
+  .side > section:first-child{order:6}
   .side > .book{order:7}
   #logPanel{order:8}
   /* 머리띠: 한 줄로 낮게 */
@@ -231,8 +234,20 @@ footer .ghost{font-family:var(--f-body);letter-spacing:0}
   .goalhint{margin-bottom:8px}
   .goals{gap:8px}
   /* 넣은 순서 */
-  .track{gap:6px}
-  .slot{min-height:120px}
+  .track{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+  .slot{min-height:58px;padding:4px 3px 5px;gap:3px;justify-items:center;align-content:start;cursor:pointer}
+  .slot .num{font-size:10px;letter-spacing:.04em;justify-self:start;line-height:1}
+  .slot.empty .num{font-size:15px;margin-top:14px;justify-self:center}
+  .slot .head{min-height:0;justify-content:center}
+  .slot .head .ptx,.slot .lvname,.slot .badge,.slot .why,.slot .rule{display:none}
+  .slot .head canvas{max-height:24px;width:auto}
+  .slot .segs{margin-top:0;width:100%;gap:2px;padding:0 2px}
+  .slot .segs .seg{flex:1;width:auto;height:5px;box-shadow:none}
+  .slot .delta{top:2px;right:3px;font-size:11px}
+  .slot.sel{box-shadow:inset 0 0 0 var(--u) var(--gold)}
+  .tracknote{display:block;margin:6px 2px 0;font-size:12.5px;line-height:1.45;color:var(--lav-2);min-height:18px}
+  .tracknote b{color:var(--paper);font-weight:600}
+  .tracknote .warn{color:var(--rose-l)}
   /* 설명: 시작 단추를 늘 닿는 곳에 */
   .brief{display:contents}
   .intro .pad{gap:14px}
@@ -248,6 +263,8 @@ footer .ghost{font-family:var(--f-body);letter-spacing:0}
   .obs td:nth-child(2),.obs td:nth-child(3),.obs td:nth-child(4){white-space:nowrap}
   .obs td:nth-child(2)::before{content:"목표 ";font-size:11.5px;color:var(--muted)}
   .obs td:nth-child(3)::before{content:"이번 ";font-size:11.5px;color:var(--muted)}
+  html[data-lang="en"] .obs td:nth-child(2)::before{content:"Target "}
+  html[data-lang="en"] .obs td:nth-child(3)::before{content:"Now "}
   .obs td.why{grid-column:1 / -1;font-size:12.5px;line-height:1.45}
   .obs td.why:empty{display:none}
   .science{padding:calc(var(--u)*4)}
@@ -297,15 +314,14 @@ body > footer{display:none}
 </style>
 </head>
 <body>
-<header class="site-header"><div class="px-wrap"><a class="site-brand" href="../../index.html" aria-label="COSMIC ATLAS"><canvas data-logo aria-hidden="true"></canvas><span class="bt">COSMIC ATLAS</span></a><nav class="site-nav" aria-label="주요 메뉴"><a href="../../index.html#archive"><span lang="ko">행성 노트</span><span lang="en">Notes</span></a><a href="../index.html" aria-current="page"><span lang="ko">게임</span><span lang="en">Play</span></a><a href="../../practice/index.html"><span lang="ko">소개</span><span lang="en">About</span></a></nav><div class="lang-toggle" role="group" aria-label="Language / 언어"><button type="button" data-set-lang="ko" aria-pressed="true">KO</button><button type="button" data-set-lang="en" aria-pressed="false">EN</button></div></div></header>
-<nav class="stage-bar" aria-label="행성 이동"><div class="px-wrap"><a href="../index.html"><span lang="ko"><span class="l">← 행성 목록</span><span class="s">← 목록</span></span><span lang="en"><span class="l">← All planets</span><span class="s">← List</span></span></a><span class="sb-mid"><b>STAGE 01</b><span class="sb-title">· 모래 하늘</span><span class="dots"><i data-d="sand-sky" class=cur></i><i data-d="green-star"></i></span></span><a href="../../notes/sand-cycle/index.html"><span lang="ko"><span class="l">이 행성의 노트</span><span class="s">노트</span></span><span lang="en"><span class="l">Planet note</span><span class="s">Note</span></span></a><a href="../green-star/index.html" data-next><span lang="ko"><span class="l">다음 행성 →</span><span class="s">다음 →</span></span><span lang="en"><span class="l">Next planet →</span><span class="s">Next →</span></span></a></div></nav>
-<p class="en-note" lang="en">Game text is in Korean for now.</p>
+<header class="site-header"><div class="px-wrap"><a class="site-brand" href="../../index.html" aria-label="COSMIC ATLAS"><canvas data-logo aria-hidden="true"></canvas><span class="bt">COSMIC ATLAS</span></a><nav class="site-nav" aria-label="Menu / 주요 메뉴"><a href="../../index.html#archive"><span lang="ko">행성 노트</span><span lang="en">Notes</span></a><a href="../index.html" aria-current="page"><span lang="ko">게임</span><span lang="en">Play</span></a><a href="../../practice/index.html"><span lang="ko">소개</span><span lang="en">About</span></a></nav><div class="lang-toggle" role="group" aria-label="Language / 언어"><button type="button" data-set-lang="ko" aria-pressed="true">KO</button><button type="button" data-set-lang="en" aria-pressed="false">EN</button></div></div></header>
+<nav class="stage-bar" aria-label="Stage / 행성 이동"><div class="px-wrap"><a href="../index.html"><span lang="ko"><span class="l">← 행성 목록</span><span class="s">← 목록</span></span><span lang="en"><span class="l">← All planets</span><span class="s">← List</span></span></a><span class="sb-mid"><b>STAGE 01</b><span class="sb-title">· <span lang="ko">모래 하늘</span><span lang="en">Sand Sky</span></span><span class="dots"><i data-d="sand-sky" class=cur></i><i data-d="green-star"></i></span></span><a href="../../notes/sand-cycle/index.html"><span lang="ko"><span class="l">이 행성의 노트</span><span class="s">노트</span></span><span lang="en"><span class="l">Planet note</span><span class="s">Note</span></span></a><a href="../green-star/index.html" data-next><span lang="ko"><span class="l">다음 행성 →</span><span class="s">다음 →</span></span><span lang="en"><span class="l">Next planet →</span><span class="s">Next →</span></span></a></div></nav>
 <script>
 (function(){
   var K='cosmic-atlas-lang', r=document.documentElement, l=null;
   try { l=localStorage.getItem(K); } catch(e){}
   if (l!=='ko' && l!=='en') l=(navigator.language||'ko').toLowerCase().indexOf('ko')===0?'ko':'en';
-  function ap(){ r.setAttribute('data-lang', l); document.querySelectorAll('.lang-toggle [data-set-lang]').forEach(function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-set-lang')===l)); }); }
+  function ap(){ r.setAttribute('data-lang', l); r.setAttribute('lang', l); try{ window.dispatchEvent(new CustomEvent('cosmic:lang',{detail:l})); }catch(e){} document.querySelectorAll('.lang-toggle [data-set-lang]').forEach(function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-set-lang')===l)); }); }
   /* 머리띠 높이를 게임에 알려 준다: 게임은 100dvh - var(--ca-top) 로 높이를 잡는다 */
   function top(){ var h=0; document.querySelectorAll('header.site-header,nav.stage-bar,p.en-note').forEach(function(e){ h+=e.getBoundingClientRect().height; }); r.style.setProperty('--ca-top', Math.round(h)+'px'); }
   ap(); top(); window.addEventListener('resize', top); window.addEventListener('orientationchange', top); window.addEventListener('load', top);
@@ -345,30 +361,30 @@ body > footer{display:none}
           <div class="press">PRESS START</div>
         </div>
         <div>
-          <h2>여섯 장의 카드</h2>
+          <h2><span lang="ko">여섯 장의 카드</span><span lang="en">The six cards</span></h2>
           <div class="roles" id="roles"></div>
         </div>
       </div>
       <div class="brief">
-        <p class="lead" id="briefLead">제임스웹 우주망원경이 <em>모래 구름이 떠 있는 행성</em> WASP-107 b를 찾았습니다. 여섯 가지 재료를 순서대로 넣어, 망원경이 본 그 하늘을 똑같이 만들어 내세요.</p>
+        <p class="lead" id="briefLead"><span lang="ko">제임스웹 우주망원경이 <em>모래 구름이 떠 있는 행성</em> WASP-107 b를 찾았습니다. 여섯 가지 재료를 순서대로 넣어, 망원경이 본 그 하늘을 똑같이 만들어 내세요.</span><span lang="en">The James Webb Space Telescope found <em>clouds of sand</em> in the sky of the planet WASP-107 b. Add six ingredients in the right order and rebuild the sky the telescope saw.</span></p>
         <div>
-          <h2>이기는 법 · 네 가지를 모두 맞추기</h2>
+          <h2><span lang="ko">이기는 법 · 네 가지를 모두 맞추기</span><span lang="en">How to win · match all four</span></h2>
           <ul>
-            <li>대기가 크게 부풀어 있다</li>
-            <li>이산화황이 가득하다</li>
-            <li>모래가 떠올라 구름이 되고 다시 내리는 순환이 돈다</li>
-            <li>메테인은 하나도 없다</li>
+            <li><span lang="ko">대기가 크게 부풀어 있다</span><span lang="en">The atmosphere is hugely puffed up</span></li>
+            <li><span lang="ko">이산화황이 가득하다</span><span lang="en">It is full of sulfur dioxide</span></li>
+            <li><span lang="ko">모래가 떠올라 구름이 되고 다시 내리는 순환이 돈다</span><span lang="en">Sand rises, forms clouds and rains back down in a cycle</span></li>
+            <li><span lang="ko">메테인은 하나도 없다</span><span lang="en">There is no methane at all</span></li>
           </ul>
         </div>
         <div>
-          <h2>하는 법</h2>
+          <h2><span lang="ko">하는 법</span><span lang="en">How to play</span></h2>
           <ol>
-            <li>카드를 한 장 누르면 행성에 들어갑니다.</li>
-            <li>한 장 넣을 때마다 시간이 흐르고, 이미 들어간 것들이 함께 자라거나 줄어듭니다.</li>
-            <li>여섯 장을 다 넣으면 관측합니다. 넷 다 맞으면 성공, 아니면 무엇이 어긋났는지 보고 순서를 바꿔 다시 합니다.</li>
+            <li><span lang="ko">카드를 한 장 누르면 행성에 들어갑니다.</span><span lang="en">Tap a card to add it to the planet.</span></li>
+            <li><span lang="ko">한 장 넣을 때마다 시간이 흐르고, 이미 들어간 것들이 함께 자라거나 줄어듭니다.</span><span lang="en">Each card you add moves time forward, and everything already in the planet grows or shrinks with it.</span></li>
+            <li><span lang="ko">여섯 장을 다 넣으면 관측합니다. 넷 다 맞으면 성공, 아니면 무엇이 어긋났는지 보고 순서를 바꿔 다시 합니다.</span><span lang="en">Once all six are in, you observe. Match all four and you win; if not, see what went off and try a different order.</span></li>
           </ol>
         </div>
-        <div class="btns"><button class="pbtn rose" id="startBtn" type="button">관측 시작</button><span class="small">같은 카드라도 넣는 순서에 따라 하늘이 달라집니다.</span></div>
+        <div class="btns"><button class="pbtn rose" id="startBtn" type="button"><span lang="ko">관측 시작</span><span lang="en">Start observing</span></button><span class="small"><span lang="ko">같은 카드라도 넣는 순서에 따라 하늘이 달라집니다.</span><span lang="en">The same cards make a different sky in a different order.</span></span></div>
       </div>
     </div>
   </section>
@@ -389,11 +405,11 @@ body > footer{display:none}
   </header>
 
   <div class="main">
-    <section class="frame" aria-label="관측 장면">
+    <section class="frame" id="sceneSec" aria-label="관측 장면">
       <div class="pad scenebox">
         <div class="scenewin"><canvas id="scene" class="px" role="img" aria-label="지금 행성의 모습"></canvas></div>
         <div class="tbox pbox step" id="tbox" role="status" aria-live="polite">
-          <div class="who">관측 일지</div>
+          <div class="who"><span lang="ko">관측 일지</span><span lang="en">OBSERVATION LOG</span></div>
           <p id="say"></p>
           <span class="cursor" id="cursor" aria-hidden="true"></span>
         </div>
@@ -402,27 +418,27 @@ body > footer{display:none}
     <div class="side">
       <section class="frame" aria-labelledby="goalTitle">
         <div class="pad">
-          <p class="ptitle" id="goalTitle">GOAL · 제임스웹이 본 하늘</p>
-          <p class="goalhint">네 줄이 모두 금색이 되면 성공입니다. 칸은 지금 얼마나 자랐는지(Lv 0~3), 위의 금색 선은 목표입니다.</p>
+          <p class="ptitle" id="goalTitle"><span lang="ko">GOAL · 제임스웹이 본 하늘</span><span lang="en">GOAL · THE SKY JWST SAW</span></p>
+          <p class="goalhint"><span lang="ko">네 줄이 모두 금색이 되면 성공입니다. 칸은 지금 얼마나 자랐는지(Lv 0~3), 위의 금색 선은 목표입니다.</span><span lang="en">You win when all four rows turn gold. The boxes show how far each has grown (Lv 0–3); the gold line above them marks the target.</span></p>
           <div class="goals" id="goals"></div>
         </div>
       </section>
       <section class="frame book" aria-labelledby="bookTitle">
         <div class="pad">
-          <p class="ptitle" id="bookTitle">ENDINGS · 결말 도감</p>
+          <p class="ptitle" id="bookTitle"><span lang="ko">ENDINGS · 결말 도감</span><span lang="en">ENDINGS · SKY COLLECTION</span></p>
           <div class="list" id="book"></div>
         </div>
       </section>
     </div>
   </div>
 
-  <section aria-label="넣은 순서"><div class="track" id="track"></div></section>
+  <section id="trackSec" aria-label="넣은 순서"><div class="track" id="track"></div><p class="tracknote" id="trackNote" aria-live="polite"></p></section>
 
   <section class="frame" id="play" aria-label="카드">
     <div class="pad">
-      <div class="handhead"><p class="ptitle" style="margin:0">CARDS · 카드를 눌러 행성에 넣기</p><p>순서가 결과를 바꿉니다.</p></div>
+      <div class="handhead"><p class="ptitle" style="margin:0"><span lang="ko">CARDS · 카드를 눌러 행성에 넣기</span><span lang="en">CARDS · TAP TO ADD TO THE PLANET</span></p><p><span lang="ko">순서가 결과를 바꿉니다.</span><span lang="en">Order changes the outcome.</span></p></div>
       <div class="hand" id="hand"></div>
-      <div class="bar"><span class="small" id="turnInfo">넣은 카드 0 / 6</span><button class="ghost" id="restart" type="button">이번 판 처음부터</button></div>
+      <div class="bar"><span class="small" id="turnInfo">넣은 카드 0 / 6</span><button class="ghost" id="restart" type="button"><span lang="ko">이번 판 처음부터</span><span lang="en">Restart this run</span></button></div>
     </div>
   </section>
 
@@ -431,20 +447,76 @@ body > footer{display:none}
 
   <section class="frame log" id="logPanel" hidden>
     <div class="pad">
-      <div class="bar" style="margin-top:0"><p class="ptitle" style="margin:0">LOG · 작가용 기록</p><button class="ghost" id="closeLog" type="button">닫기</button></div>
-      <p class="small" style="margin:0">이 기기에서 한 판들만 기록됩니다. 테스트가 끝나면 복사해 두세요.</p>
+      <div class="bar" style="margin-top:0"><p class="ptitle" style="margin:0"><span lang="ko">LOG · 작가용 기록</span><span lang="en">LOG · AUTHOR'S RECORD</span></p><button class="ghost" id="closeLog" type="button"><span lang="ko">닫기</span><span lang="en">Close</span></button></div>
+      <p class="small" style="margin:0"><span lang="ko">이 기기에서 한 판들만 기록됩니다. 테스트가 끝나면 복사해 두세요.</span><span lang="en">Only runs played on this device are recorded. Copy the log when a test session ends.</span></p>
       <textarea id="logText" readonly aria-label="기록"></textarea>
       <div class="btns">
-        <button class="pbtn" id="copyLog" type="button">기록 복사</button>
-        <button class="pbtn sec" id="resetLog" type="button">새 테스터로 초기화</button>
+        <button class="pbtn" id="copyLog" type="button"><span lang="ko">기록 복사</span><span lang="en">Copy log</span></button>
+        <button class="pbtn sec" id="resetLog" type="button"><span lang="ko">새 테스터로 초기화</span><span lang="en">Reset for a new tester</span></button>
         <span class="small" id="logMsg" role="status"></span>
       </div>
     </div>
   </section>
 </div>
-<footer><span>COSMIC ATLAS · RULE PROTOTYPE 0.7</span><button class="ghost" id="openLog" type="button">작가용 기록</button></footer>
+<footer><span>COSMIC ATLAS · RULE PROTOTYPE 0.7</span><button class="ghost" id="openLog" type="button"><span lang="ko">작가용 기록</span><span lang="en">Author's log</span></button></footer>
 
 <script>
+/* =========================================================
+   0. 두 언어 (KO / EN)
+   사이트의 <html data-lang="ko|en"> 을 따른다. 단독으로 열면 한국어.
+   데이터와 규칙은 한국어 그대로 두고, 화면에 낼 때만 T() 로 영어를 찾는다.
+   ========================================================= */
+let LANG_FORCE = null;
+const isEN = () => LANG_FORCE !== null ? LANG_FORCE : document.documentElement.getAttribute('data-lang') === 'en';
+const L = (ko, en) => isEN() ? en : ko;
+const both = fn => { const p = []; try { LANG_FORCE = false; p[0] = fn(); LANG_FORCE = true; p[1] = fn(); } finally { LANG_FORCE = null; } return p; };
+const EN_TXT = {
+  '모래 하늘':'Sand Sky',
+  // 카드
+  '별빛':'Starlight', '성긴 대기':'Puffy Air', '뜨거운 속':'Hot Core', '모래':'Sand', '이산화황':'Sulfur Dioxide', '메테인':'Methane',
+  '가까운 별에서 쏟아지는 빛. 대기 속 기체를 바꿔 이산화황을 만든다.':'Light pouring from the nearby star. It changes gases in the air and makes sulfur dioxide.',
+  '솜처럼 가볍게 부푼 공기층. 아래에서 열이 받쳐 줘야 부푼다.':'A light, fluffy layer of gas. It only puffs up when heat holds it up from below.',
+  '행성 안쪽의 열. 대기를 부풀리고 모래를 끌어올린다.':'Heat deep inside the planet. It puffs up the atmosphere and lifts the sand.',
+  '모래와 암석의 재료. 열에 증발해 떠올라 구름이 되고, 다시 비처럼 내린다.':'The stuff of sand and rock. Heat turns it to vapour; it rises into clouds, then falls again like rain.',
+  '별빛이 대기에 닿아 생기는 기체. 지구에서는 화산에서 나온다.':'A gas made when starlight reaches the air. On Earth it comes from volcanoes.',
+  '차가운 행성에 흔한 기체. 속이 뜨거우면 사라진다.':'A gas common on cold planets. It disappears when the core is hot.',
+  '매 차례 +1':'+1 every turn',
+  '뜨거운 속의 Lv가 더 높으면 +1':'+1 if Hot Core’s Lv is higher',
+  '뜨거운 속의 Lv가 더 높으면 +1 (증기 → 구름 → 순환)':'+1 if Hot Core’s Lv is higher (vapour → cloud → cycle)',
+  '별빛과 대기의 Lv가 둘 다 더 높으면 +1':'+1 if Starlight and Puffy Air both have a higher Lv',
+  '뜨거운 속이 Lv2 미만이면 +1, Lv2 이상이면 −1':'+1 while Hot Core is below Lv2, −1 from Lv2 up',
+  '없음':'none', '증기':'vapour', '구름':'cloud', '순환':'cycle',
+  // 상태와 까닭
+  '가라앉음':'Sank', '흩어짐':'Scattered', '가려짐':'Veiled', '잠김':'Locked', '최대':'Full', '자람':'Grew', '줄어듦':'Shrank', '멈춤':'Stalled', '넣음':'Placed',
+  '받쳐 줄 열이 없을 때 놓였다':'Placed with no heat to hold it up',
+  '별빛이나 대기가 없을 때 놓였다':'Placed before there was starlight or an atmosphere',
+  'Lv3까지 쌓여 더는 줄지 않는다':'Built up to Lv3 and can no longer shrink',
+  '모래 구름이 별빛을 막았다':'Sand clouds blocked the starlight',
+  '속이 뜨거워 남지 않는다':'The core is too hot for it to remain',
+  '모래의 순환이 닫혔다':'The sand cycle has closed',
+  '속의 열로 부풀었다':'Puffed up with heat from the core',
+  '속의 열로 떠올랐다':'Rose on heat from the core',
+  '빛과 대기로 생겼다':'Formed from starlight and air',
+  '속이 아직 차갑다':'The core is still cool',
+  '속이 뜨겁다':'The core is hot',
+  '뜨거운 속의 Lv가 더 높아야 한다':'Hot Core needs a higher Lv',
+  '별빛과 대기의 Lv가 더 높아야 한다':'Starlight and Puffy Air both need a higher Lv',
+  'Lv1에서 시작':'Starts at Lv1',
+  // 목표
+  '대기 크게 부풀리기':'Puff up the atmosphere', '이산화황 가득 채우기':'Fill it with sulfur dioxide', '모래 순환 완성하기':'Close the sand cycle', '메테인 없애기':'Clear out the methane',
+  // 결말
+  '완전한 모래 하늘':'Perfect Sand Sky', '제임스웹이 본 하늘과 같습니다.':'The same sky JWST saw.',
+  '납작한 행성':'Flattened Planet', '대기가 부풀기도 전에 가라앉았습니다.':'The atmosphere sank before it could puff up.',
+  '메테인 하늘':'Methane Sky', '메테인이 먼저 자리를 잡고 떠나지 않았습니다.':'Methane settled in first and never left.',
+  '빛이 닿지 않는 깊은 곳':'The Unlit Deep', '이산화황이 생길 만큼 빛이 깊이 들어오지 못했습니다.':'Light never reached deep enough to make sulfur dioxide.',
+  '모래에 가린 하늘':'Sky Veiled in Sand', '모래 구름이 너무 일찍 하늘을 덮었습니다.':'Sand clouds covered the sky too early.',
+  '식은 행성':'Cold Planet', '하늘의 무엇도 관측과 맞지 않습니다.':'Nothing in this sky matches the observations.',
+  '메테인을 품은 쌍둥이':'Methane-Holding Twin', '어딘가 있을 법한 이웃 세계입니다.':'A neighbour world that could exist somewhere.',
+  '알 수 없는 하늘':'Unknown Sky',
+  '01 녹색 별':'01 Green Star', '다음 행성은 아직 만들고 있습니다.':'The next planet is still being built.'
+};
+const T = s => (isEN() && Object.prototype.hasOwnProperty.call(EN_TXT, s)) ? EN_TXT[s] : s;
+
 /* =========================================================
    1. 스테이지 데이터: 새 행성은 이 묶음만 새로 쓴다
    ========================================================= */
@@ -456,7 +528,7 @@ const STAGE = {
     { id:'H', name:'뜨거운 속', role:'행성 안쪽의 열. 대기를 부풀리고 모래를 끌어올린다.', rule:'매 차례 +1' },
     { id:'D', name:'모래',      role:'모래와 암석의 재료. 열에 증발해 떠올라 구름이 되고, 다시 비처럼 내린다.', rule:'뜨거운 속의 Lv가 더 높으면 +1 (증기 → 구름 → 순환)', levelNames:['없음','증기','구름','순환'] },
     { id:'S', name:'이산화황',  role:'별빛이 대기에 닿아 생기는 기체. 지구에서는 화산에서 나온다.', rule:'별빛과 대기의 Lv가 둘 다 더 높으면 +1' },
-    { id:'M', name:'메테인',    role:'차가운 행성에 흔한 기체. 속이 뜨거우면 사라진다. 이 행성에서는 보이지 않았다.', rule:'뜨거운 속이 Lv2 미만이면 +1, Lv2 이상이면 −1' }
+    { id:'M', name:'메테인',    role:'차가운 행성에 흔한 기체. 속이 뜨거우면 사라진다.', rule:'뜨거운 속이 Lv2 미만이면 +1, Lv2 이상이면 −1' }
   ],
   explain(st, c, prev, change){
     const v = st.lv[c];
@@ -502,7 +574,7 @@ const STAGE = {
     { id:'dark',    name:'빛이 닿지 않는 깊은 곳', line:'이산화황이 생길 만큼 빛이 깊이 들어오지 못했습니다.', order:'LHDSAM' },
     { id:'veiled',  name:'모래에 가린 하늘', line:'모래 구름이 너무 일찍 하늘을 덮었습니다.', order:'HALDSM' },
     { id:'cold',    name:'식은 행성',       line:'하늘의 무엇도 관측과 맞지 않습니다.', order:'LADSMH' },
-    { id:'twin',    name:'메테인을 품은 쌍둥이', line:'관측과는 다르지만, 어딘가 있을 법한 이웃 세계입니다.', hidden:true, order:'MHALSD' }
+    { id:'twin',    name:'메테인을 품은 쌍둥이', line:'어딘가 있을 법한 이웃 세계입니다.', hidden:true, order:'MHALSD' }
   ],
   classify(st, ok){
     const v = Object.values(ok);
@@ -891,9 +963,9 @@ function renderGoals(){
     row.append(icon(g.card, 2));
     const mid = document.createElement('div');
     let segs = ''; for (let i=1;i<=3;i++) segs += `<span class="seg${g.target>=i && g.target>0 ? ' t':''}" style="${i<=now?`background:${COLOR[g.card]}`:''}"></span>`;
-    mid.innerHTML = `<div class="gname">${g.label}</div><div class="segs" role="img" aria-label="지금 Lv${now}, 목표 ${g.target}">${segs}</div>`;
+    mid.innerHTML = `<div class="gname">${T(g.label)}</div><div class="segs" role="img" aria-label="${L(`지금 Lv${now}, 목표 ${g.target}`, `Now Lv${now}, target ${g.target}`)}">${segs}</div>`;
     const lvEl = document.createElement('div'); lvEl.className = 'glv' + (good ? ' ok' : '');
-    lvEl.innerHTML = `${placed ? 'LV '+now : 'LV -'}<small>${g.target===0 ? '목표 없음' : '목표 LV 3'}</small>`;
+    lvEl.innerHTML = `${placed ? 'LV '+now : 'LV -'}<small>${g.target===0 ? L('목표 없음','target: none') : L('목표 LV 3','target LV 3')}</small>`;
     row.append(mid, lvEl); box.append(row);
   });
 }
@@ -910,30 +982,46 @@ function renderTrack(){
     const card = cardById(c), v = lv(st,c), r = lastReasons[c] || { label:'', why:'', tone:'' }, d = lastDelta[c];
     el.className = 'slot pbox step' + (flashId===c ? ' flash' : '');
     const head = document.createElement('div'); head.className = 'head';
-    const nm = document.createElement('span'); nm.className='ptx'; setPX(nm, card.name, { size:14, scale:2, ramp:TXT.name });
+    const nm = document.createElement('span'); nm.className='ptx'; setPX(nm, T(card.name), { size:14, scale:2, ramp:TXT.name });
     head.append(icon(c, 2), nm);
     let segs = ''; for (let k=1;k<=3;k++) segs += `<span class="seg" style="${k<=v?`background:${COLOR[c]}`:''}"></span>`;
     const dTxt = d===undefined ? '' : (d>0 ? `<span class="delta up">+${d}</span>` : d<0 ? `<span class="delta down">${d}</span>` : '<span class="delta">±0</span>');
     el.innerHTML = `<span class="num">${num}</span>${dTxt}`;
     el.append(head);
-    el.insertAdjacentHTML('beforeend', `<div class="segs">${segs}</div><span class="lvname">LV ${v}${card.levelNames ? ' · '+card.levelNames[v] : ''}</span>
-      ${r.label?`<span class="badge ${r.tone}">${r.label}</span>`:''}${r.why?`<span class="why ${r.tone}">${r.why}</span>`:''}<span class="rule">${card.rule}</span>`);
+    el.insertAdjacentHTML('beforeend', `<div class="segs">${segs}</div><span class="lvname">LV ${v}${card.levelNames ? ' · '+T(card.levelNames[v]) : ''}</span>
+      ${r.label?`<span class="badge ${r.tone}">${T(r.label)}</span>`:''}${r.why?`<span class="why ${r.tone}">${T(r.why)}</span>`:''}<span class="rule">${T(card.rule)}</span>`);
+    el.dataset.c = c;
+    el.addEventListener('click', ()=>{ trackSel = c; paintTrackNote(); });
     box.append(el);
   }
+  if (!st.order.includes(trackSel)) trackSel = null;
+  if (flashId && st.order.includes(flashId)) trackSel = flashId;
+  paintTrackNote();
+}
+let trackSel = null;
+function paintTrackNote(){
+  const n = $('trackNote'); if (!n) return;
+  const en = isEN();
+  const c = trackSel || st.order[st.order.length-1];
+  document.querySelectorAll('#track .slot').forEach(e=>e.classList.toggle('sel', !!c && e.dataset.c===c));
+  if (!c){ n.textContent = en ? 'Cards you place line up here, in order.' : '넣은 카드가 여기에 순서대로 놓입니다.'; return; }
+  const card = cardById(c), v = lv(st,c), r = lastReasons[c] || { label:'', why:'', tone:'' };
+  const i = st.order.indexOf(c)+1;
+  n.innerHTML = `<b>${i}. ${T(card.name)}</b> · LV ${v}${card.levelNames ? ' '+T(card.levelNames[v]) : ''}${r.label?` · <span class="${r.tone}">${T(r.label)}</span>`:''}${r.why?` — <span class="${r.tone}">${T(r.why)}</span>`:''}`;
 }
 function renderHand(){
   const box = $('hand'); box.innerHTML = '';
   STAGE.cards.forEach(c => {
     const used = st.order.includes(c.id);
     const b = document.createElement('button'); b.type='button'; b.className = 'hcard pbox step'; b.dataset.c = c.id; b.disabled = used || busy;
-    b.setAttribute('aria-label', `${c.name} 넣기. ${c.role} 자라는 조건: ${c.rule}`);
+    b.setAttribute('aria-label', L(`${c.name} 넣기. ${c.role} 자라는 조건: ${c.rule}`, `Add ${T(c.name)}. ${T(c.role)} Grows when: ${T(c.rule)}`));
     const art = archArt(c.id, UNIT()); art.classList.add('art');
-    const nm = document.createElement('span'); nm.className='ptx'; setPX(nm, c.name, { size:16, scale:2, ramp:TXT.title });
+    const nm = document.createElement('span'); nm.className='ptx'; setPX(nm, T(c.name), { size:16, scale:2, ramp:TXT.title });
     b.append(art, nm);
-    b.insertAdjacentHTML('beforeend', `<span class="role-line">${c.role}</span><span class="rule">자라는 조건 · ${c.rule}</span>`);
+    b.insertAdjacentHTML('beforeend', `<span class="role-line">${T(c.role)}</span><span class="rule">${L('자라는 조건','Grows when')} · ${T(c.rule)}</span>`);
     box.append(b);
   });
-  $('turnInfo').textContent = `넣은 카드 ${st.order.length} / 6`;
+  $('turnInfo').textContent = L(`넣은 카드 ${st.order.length} / 6`, `Cards placed ${st.order.length} / 6`);
 }
 const THUMBS = {};
 function thumbFor(e){
@@ -953,7 +1041,7 @@ function renderBook(){
     if (got){ const c2 = mkCanvas(128,72); c2.getContext('2d').drawImage(thumbFor(e),0,0); c2.setAttribute('aria-hidden','true'); th.append(c2); }
     else { const ph = mkCanvas(32,18); const g = ph.getContext('2d'); for (let y=0;y<18;y++) for (let x=0;x<32;x++){ g.fillStyle = bay(x,y) < 0.3 ? '#17113f' : '#0c0824'; g.fillRect(x,y,1,1); } ph.setAttribute('aria-hidden','true'); th.append(ph); th.insertAdjacentHTML('beforeend','<span class="q">?</span>'); }
     el.append(th);
-    el.insertAdjacentHTML('beforeend', `<span>${got ? e.name : (e.hidden ? '숨은 결말' : '아직 못 본 하늘')}</span>`);
+    el.insertAdjacentHTML('beforeend', `<span>${got ? T(e.name) : (e.hidden ? L('숨은 결말','Hidden ending') : L('아직 못 본 하늘','Not seen yet'))}</span>`);
     box.append(el);
   });
   $('found').textContent = Object.keys(mem.endings).length;
@@ -962,8 +1050,10 @@ function renderBook(){
 function renderAll(){ renderGoals(); renderTrack(); renderHand(); renderBook(); renderGems(); scene.setState(st); }
 
 /* 대사창: 한 글자씩 */
-let typeTimer = null, fullText = '';
-function say(text){
+let typeTimer = null, fullText = '', sayPair = ['', ''];
+/* say(ko, en): 두 말을 함께 받아 두었다가, 도중에 언어가 바뀌면 그 자리에서 바꿔 보여 준다 */
+function say(ko, en){
+  sayPair = [ko, en === undefined ? ko : en]; const text = sayPair[isEN() ? 1 : 0];
   fullText = text; clearInterval(typeTimer); const p = $('say'), cur = $('cursor'); cur.classList.remove('on');
   if (matchMedia('(prefers-reduced-motion: reduce)').matches){ p.textContent = text; cur.classList.add('on'); return; }
   let i = 0; p.textContent = '';
@@ -972,6 +1062,21 @@ function say(text){
 $('tbox').addEventListener('click', () => { clearInterval(typeTimer); $('say').textContent = fullText; $('cursor').classList.add('on'); });
 function sentence(k, r){
   const N = cardById(k).name;
+  if (isEN()){
+    const E = T(N), W = T(r.why);
+    switch (r.label){
+      case '가라앉음': return `${E} sank. ${W}.`;
+      case '흩어짐':   return `${E} scattered. ${W}.`;
+      case '가려짐':   return `${E} could not grow. ${W}.`;
+      case '잠김':     return `${E} is locked. ${W}.`;
+      case '최대':     return k==='D' ? `Sand is full. The sand cycle has closed!` : `${E} is full!`;
+      case '줄어듦':   return `${E} shrank. ${W}.`;
+      case '멈춤':     return `${E} stalled. ${W}.`;
+      case '없음':     return `No ${E.toLowerCase()} is left.`;
+      case '자람':     return r.why && k!=='M' ? `${E} ${W.charAt(0).toLowerCase()+W.slice(1)}.` : `${E} grew.${k==='M' ? ' The core is still cool.' : ''}`;
+    }
+    return '';
+  }
   switch (r.label){
     case '가라앉음': return `${josa(N,'이','가')} 가라앉았다. ${r.why}.`;
     case '흩어짐':   return `${josa(N,'이','가')} 흩어졌다. ${r.why}.`;
@@ -997,6 +1102,7 @@ function narrate(c, t, prev){
   }
   ev.sort((a,b)=>a[0]-b[0]);
   const lines = ev.slice(0,3).map(([,k,r]) => sentence(k,r)).filter(Boolean);
+  if (isEN()) return `You placed ${T(cardById(c).name)}. Time moves on one step…\n${lines.join(' ') || 'Nothing big has changed yet.'}`;
   return `${josa(cardById(c).name,'을','를')} 넣었다. 시간이 한 칸 흐른다…\n${lines.join(' ') || '아직 큰 변화는 없다.'}`;
 }
 
@@ -1010,12 +1116,12 @@ async function onCard(c){
   flashId = c; renderAll(); await wait(380);
   const prev = { ...st.lv };
   const t = tick(st); lastReasons = t.reasons; lastDelta = t.d; flashId = null;
-  say(narrate(c, t, prev));
+  say(...both(() => narrate(c, t, prev)));
   renderAll();
   if (st.order.length === 6){
     await wait(1400);
     for (let i=0;i<STAGE.extraTicks;i++){ const t2 = tick(st, '마지막'); lastReasons = t2.reasons; lastDelta = t2.d; }
-    say('여섯 장을 모두 넣었다. 시간이 한 칸 더 흐르고, 망원경이 하늘을 관측한다…');
+    say('여섯 장을 모두 넣었다. 시간이 한 칸 더 흐르고, 망원경이 하늘을 관측한다…', 'All six cards are in. Time moves one more step, and the telescope observes the sky…');
     renderAll(); await wait(900);
     finish();
   } else { busy = false; renderHand(); }
@@ -1027,44 +1133,56 @@ function finish(){
   mem.runs.push({ n: mem.runs.length+1, order: st.order.map(c=>cardById(c).name), ids:[...st.order], ending: e.name, endingId:id, hits, sec: Math.round((performance.now()-runStart)/1000), at: new Date().toISOString() });
   if (isNew){ mem.endings[id] = mem.runs.length; delete THUMBS[id]; }
   save();
+  lastResult = { ok, id, hits, e, isNew, nextShown:false };
+  renderResult(true);
+}
+let lastResult = null;
+function renderResult(first){
+  const { ok, id, hits, e, isNew } = lastResult;
   const box = $('resultIn'); box.innerHTML = '';
   const head = document.createElement('div'); head.className = 'rhead';
-  head.innerHTML = `<span class="kick">RESULT · 관측 결과 · ${hits} / 4</span>`;
+  head.innerHTML = `<span class="kick">${L('RESULT · 관측 결과','RESULT · OBSERVATION')} · ${hits} / 4</span>`;
   const tt = document.createElement('div'); tt.className = 'rtitle';
   const u = UNIT();
-  const tx = document.createElement('span'); tx.className='ptx'; setPX(tx, e.name, { size:18, scale:3, ramp: id==='perfect' ? TXT.title : TXT.name });
-  if (isNew){ const fs = parseFloat(tx.style.fontSize), ex = 22, ey = 12; const bw = Math.ceil(e.name.length*fs*0.78/u) + ex, bh = Math.ceil(fs*1.3/u) + ey; tt.style.padding = `${ey/2*u}px ${ex/2*u}px`; tt.append(burst(bw, bh, u)); }
+  const tx = document.createElement('span'); tx.className='ptx'; const ename = T(e.name); setPX(tx, ename, { size:18, scale:3, ramp: id==='perfect' ? TXT.title : TXT.name });
+  if (isNew){ const fs = parseFloat(tx.style.fontSize), ex = 22, ey = 12; const bw = Math.ceil(ename.length*fs*L(0.78,0.5)/u) + ex, bh = Math.ceil(fs*1.3/u) + ey; tt.style.padding = `${ey/2*u}px ${ex/2*u}px`; tt.append(burst(bw, bh, u)); }
   tt.append(tx);
   head.append(tt);
-  head.insertAdjacentHTML('beforeend', `<p class="rline">${e.line}${isNew ? '<span class="newtag">NEW</span>' : ''}</p>`);
+  head.insertAdjacentHTML('beforeend', `<p class="rline">${T(e.line)}${isNew ? '<span class="newtag">NEW</span>' : ''}</p>`);
   box.append(head);
   const rows = STAGE.goal.map(g => {
     const v = lv(st,g.card), good = ok[g.key];
-    const want = g.target===0 ? '없음' : `LV ${g.target}`, got = g.target===0 ? (v===0?'없음':`LV ${v}`) : `LV ${v}`;
+    const none = L('없음','None'), want = g.target===0 ? none : `LV ${g.target}`, got = g.target===0 ? (v===0?none:`LV ${v}`) : `LV ${v}`;
     const n = st.notes[g.card]; let why = '';
-    if (!good){ if (n) why = `${typeof n.turn==='number' ? n.turn+'번째 차례' : '마지막 차례'}: ${n.label}. ${n.why}`; else why = g.target===0 ? '다 줄어들기 전에 끝났다' : '다 자라기 전에 끝났다'; }
-    return `<tr><td><span class="oi" data-icon="${g.card}">${g.label}</span></td><td>${want}</td><td>${got}</td><td class="${good?'ok':'no'}">${good?'맞음':'다름'}</td><td class="why">${why}</td></tr>`;
+    if (!good){ if (n) why = `${typeof n.turn==='number' ? L(n.turn+'번째 차례','Turn '+n.turn) : L('마지막 차례','Last turn')}: ${T(n.label)}. ${T(n.why)}`; else why = g.target===0 ? L('다 줄어들기 전에 끝났다','Time ran out before it fully shrank away') : L('다 자라기 전에 끝났다','Time ran out before it fully grew'); }
+    return `<tr><td><span class="oi" data-icon="${g.card}">${T(g.label)}</span></td><td>${want}</td><td>${got}</td><td class="${good?'ok':'no'}">${good?L('맞음','Match'):L('다름','Off')}</td><td class="why">${why}</td></tr>`;
   }).join('');
-  box.insertAdjacentHTML('beforeend', `<div style="overflow-x:auto"><table class="obs"><thead><tr><th>관측</th><th>목표</th><th>이번 하늘</th><th>판정</th><th>까닭</th></tr></thead><tbody>${rows}</tbody></table></div>`);
+  box.insertAdjacentHTML('beforeend', `<div style="overflow-x:auto"><table class="obs"><thead><tr>${L(['관측','목표','이번 하늘','판정','까닭'],['Observation','Target','This sky','Verdict','Reason']).map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`);
   box.querySelectorAll('.oi').forEach(s => s.prepend(icon(s.dataset.icon, 2)));
-  box.insertAdjacentHTML('beforeend', `<div class="btns"><button class="pbtn rose" id="again" type="button">다시 넣기</button>${id==='perfect' ? `<button class="pbtn sec" id="next" type="button">다음 행성 → ${STAGE.next.label}</button>` : ''}<span class="small" id="nextMsg" role="status"></span></div>`);
-  if (id==='perfect') box.insertAdjacentHTML('beforeend', `<div class="science pbox step">
-      <div><b>OBSERVED</b>제임스웹이 이 행성 대기에서 수증기, 이산화황, 규산염(모래) 구름을 찾았고 메테인은 찾지 못했습니다. 크기는 목성만 하지만 질량은 해왕성 정도라 대기가 매우 성깁니다.</div>
+  box.insertAdjacentHTML('beforeend', `<div class="btns"><button class="pbtn rose" id="again" type="button">${L('다시 넣기','Try again')}</button>${id==='perfect' ? `<button class="pbtn sec" id="next" type="button">${L('다음 행성','Next planet')} → ${T(STAGE.next.label)}</button>` : ''}<span class="small" id="nextMsg" role="status">${lastResult.nextShown ? T(STAGE.next.note) : ''}</span></div>`);
+  if (id==='perfect') box.insertAdjacentHTML('beforeend', L(`<div class="science pbox step">
+      <div><b>OBSERVED</b>제임스웹이 이 행성 대기에서 수증기, 이산화황, 규산염(모래) 구름을 찾았습니다. 메테인은 거의 보이지 않았습니다. 크기는 목성만 하지만 질량은 해왕성 정도라 대기가 매우 성깁니다.</div>
       <div><b>READING</b>모래 알갱이가 떨어져 뜨거운 아래층에서 증발하고 다시 올라와 구름이 된다는 순환, 성긴 대기 깊이 들어온 별빛이 이산화황을 만든다는 설명은 연구진의 해석입니다.</div>
       <div><b>GAME RULE</b>'속의 열이 대기를 부풀린다', '모래 구름이 이산화황을 멈춘다'는 게임을 위해 단순화한 규칙입니다.</div>
-      <div><a href="https://fys.kuleuven.be/ster/news/2023/james-webb-space-telescope-detects-water-vapour-sulfur-dioxide-and-sand-clouds-in-the-atmosphere-of-a-nearby-exoplanet-1">KU Leuven 연구 발표</a> · <a href="https://doi.org/10.1038/s41586-023-06849-0">연구 논문</a></div></div>`);
+      <div><a href="https://fys.kuleuven.be/ster/news/2023/james-webb-space-telescope-detects-water-vapour-sulfur-dioxide-and-sand-clouds-in-the-atmosphere-of-a-nearby-exoplanet-1">KU Leuven 연구 발표</a> · <a href="https://doi.org/10.1038/s41586-023-06849-0">연구 논문</a></div></div>`, `<div class="science pbox step">
+      <div><b>OBSERVED</b>JWST found water vapour, sulfur dioxide and silicate (sand) clouds in this planet’s atmosphere. Almost no methane showed up. It is about the size of Jupiter but only about as massive as Neptune, so its atmosphere is very puffy.</div>
+      <div><b>READING</b>The cycle in which sand grains fall, evaporate in the hot lower layers and rise again to form clouds, and the idea that starlight reaching deep into the puffy atmosphere makes sulfur dioxide, are the researchers’ interpretations.</div>
+      <div><b>GAME RULE</b>“Heat from the core puffs up the atmosphere” and “sand clouds stop sulfur dioxide” are simplified rules made for this game.</div>
+      <div><a href="https://fys.kuleuven.be/ster/news/2023/james-webb-space-telescope-detects-water-vapour-sulfur-dioxide-and-sand-clouds-in-the-atmosphere-of-a-nearby-exoplanet-1">KU Leuven release</a> · <a href="https://doi.org/10.1038/s41586-023-06849-0">Research paper</a></div></div>`));
   $('result').hidden = false; $('play').hidden = true;
-  say(id==='perfect' ? `관측 결과: ${e.name}. 망원경이 본 하늘과 똑같다!` : `관측 결과: ${e.name}. ${e.line} 어디서 어긋났는지 아래 까닭을 보고 순서를 바꿔 보자.`);
-  renderBook(); renderGems(); renderLog();
   $('again').addEventListener('click', newRun);
-  const nx = $('next'); if (nx) nx.addEventListener('click', () => { mem.nextClicks++; mem.runs[mem.runs.length-1].nextClicked = true; save(); $('nextMsg').textContent = STAGE.next.note; renderLog(); });
+  const nx = $('next'); if (nx) nx.addEventListener('click', () => { mem.nextClicks++; mem.runs[mem.runs.length-1].nextClicked = true; save(); lastResult.nextShown = true; $('nextMsg').textContent = T(STAGE.next.note); renderLog(); });
+  if (!first) return;
+  say(...both(() => id==='perfect' ? L(`관측 결과: ${e.name}. 망원경이 본 하늘과 똑같다!`, `Result: ${T(e.name)}. Exactly the sky the telescope saw!`)
+                                   : L(`관측 결과: ${e.name}. ${e.line} 어디서 어긋났는지 아래 까닭을 보고 순서를 바꿔 보자.`, `Result: ${T(e.name)}. ${T(e.line)} Check the reasons below to see where it went off, then try a different order.`)));
+  renderBook(); renderGems(); renderLog();
   $('again').focus({ preventScroll:true });
   $('result').scrollIntoView({ behavior:'smooth', block:'nearest' });
 }
 function newRun(){
-  st = newState(); lastReasons = {}; lastDelta = {}; busy = false; flashId = null;
+  st = newState(); lastReasons = {}; lastDelta = {}; busy = false; flashId = null; lastResult = null;
   $('result').hidden = true; $('play').hidden = false;
-  say('빈 행성이다. 속은 차갑고, 하늘엔 아무것도 없다. 아래 카드 중 하나를 골라 넣어 보자.');
+  say('빈 행성이다. 속은 차갑고, 하늘엔 아무것도 없다. 아래 카드 중 하나를 골라 넣어 보자.', 'An empty planet. The core is cold and the sky is bare. Pick one of the cards below and add it.');
   renderAll();
 }
 $('hand').addEventListener('click', ev => { const b = ev.target.closest('button[data-c]'); if (b) onCard(b.dataset.c); });
@@ -1079,8 +1197,16 @@ function renderLog(){
   const done = mem.runs.filter(r=>r.ending!=='abandoned');
   const firstPerfect = done.find(r=>r.ending==='완전한 모래 하늘');
   const totalSec = done.reduce((a,r)=>a+r.sec,0);
-  const started = (() => { try { return new Date(mem.startedAt).toLocaleString('ko-KR', { dateStyle:'short', timeStyle:'short' }); } catch(e){ return mem.startedAt; } })();
-  const lines = [
+  const started = (() => { try { return new Date(mem.startedAt).toLocaleString(L('ko-KR','en-GB'), { dateStyle:'short', timeStyle:'short' }); } catch(e){ return mem.startedAt; } })();
+  const lines = (isEN() ? [
+    `COSMIC ATLAS prototype 0.7 · Stage 1 ${STAGE.planet}`,
+    `Started ${started}`,
+    `Runs finished ${done.length} · restarted midway ${mem.runs.length-done.length} · play time about ${Math.round(totalSec/60*10)/10} min`,
+    `First perfect sky ${firstPerfect ? `run ${done.indexOf(firstPerfect)+1}` : 'not yet'}`,
+    `Endings found ${Object.keys(mem.endings).length} / ${STAGE.endings.length}`,
+    `Next-planet button pressed ${mem.nextClicks} times`, '',
+    'Run | Order placed | Ending | Goals matched | Sec'
+  ] : [
     `COSMIC ATLAS 시제품 0.7 · 스테이지 1 ${STAGE.planet}`,
     `시작 ${started}`,
     `끝낸 판 ${done.length} · 중간에 다시 ${mem.runs.length-done.length} · 플레이 시간 약 ${Math.round(totalSec/60*10)/10}분`,
@@ -1088,32 +1214,34 @@ function renderLog(){
     `찾은 결말 ${Object.keys(mem.endings).length} / ${STAGE.endings.length}`,
     `다음 행성 버튼 ${mem.nextClicks}번 누름`, '',
     '판 | 넣은 순서 | 결말 | 맞춘 목표 | 초'
-  ].concat(mem.runs.map(r => `${r.n} | ${r.order.join(' → ')} | ${r.ending==='abandoned'?'(중간에 다시)':r.ending}${r.nextClicked?' · 다음 행성 누름':''} | ${r.hits ?? '-'} | ${r.sec}`));
+  ]).concat(mem.runs.map(r => `${r.n} | ${r.order.map(T).join(' → ')} | ${r.ending==='abandoned'?L('(중간에 다시)','(restarted midway)'):T(r.ending)}${r.nextClicked?L(' · 다음 행성 누름',' · pressed next planet'):''} | ${r.hits ?? '-'} | ${r.sec}`));
   $('logText').value = lines.join('\n');
 }
 $('openLog').addEventListener('click', () => { renderLog(); $('logPanel').hidden = false; $('logPanel').scrollIntoView({behavior:'smooth', block:'start'}); });
 $('closeLog').addEventListener('click', () => { $('logPanel').hidden = true; });
 $('copyLog').addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText($('logText').value); $('logMsg').textContent = '복사했습니다.'; }
-  catch(e){ $('logText').select(); $('logMsg').textContent = '복사가 막혔습니다. 글상자가 선택됐으니 직접 복사하세요.'; }
+  try { await navigator.clipboard.writeText($('logText').value); logMsg('복사했습니다.', 'Copied.'); }
+  catch(e){ $('logText').select(); logMsg('복사가 막혔습니다. 글상자가 선택됐으니 직접 복사하세요.', 'Copying was blocked. The text box is selected, so copy it by hand.'); }
 });
-let resetArmed = false;
+let resetArmed = false, logMsgPair = ['', ''];
+function logMsg(ko, en){ if (ko !== undefined) logMsgPair = [ko, en]; $('logMsg').textContent = logMsgPair[isEN() ? 1 : 0]; }
+function paintReset(){ $('resetLog').textContent = resetArmed ? L('한 번 더 누르면 지웁니다','Press again to erase') : L('새 테스터로 초기화','Reset for a new tester'); }
 $('resetLog').addEventListener('click', () => {
-  if (!resetArmed){ resetArmed = true; $('resetLog').textContent = '한 번 더 누르면 지웁니다'; $('logMsg').textContent = '도감과 기록이 모두 지워집니다.'; return; }
+  if (!resetArmed){ resetArmed = true; paintReset(); logMsg('도감과 기록이 모두 지워집니다.', 'This erases the sky collection and the whole log.'); return; }
   mem = { runs:[], endings:{}, nextClicks:0, startedAt:new Date().toISOString() }; save();
   for (const k in THUMBS) delete THUMBS[k];
-  resetArmed = false; $('resetLog').textContent = '새 테스터로 초기화'; $('logMsg').textContent = '초기화했습니다.';
+  resetArmed = false; paintReset(); logMsg('초기화했습니다.', 'Reset done.');
   newRun(); renderLog(); showIntro(true);
 });
 
 /* 시작 설명 */
 function renderRoles(){
   const box = $('roles'); box.innerHTML = '';
-  STAGE.cards.forEach(c => { const el = document.createElement('div'); el.className = 'role'; el.append(icon(c.id, 2)); el.insertAdjacentHTML('beforeend', `<div><b>${c.name}</b>${c.role}</div>`); box.append(el); });
+  STAGE.cards.forEach(c => { const el = document.createElement('div'); el.className = 'role'; el.append(icon(c.id, 2)); el.insertAdjacentHTML('beforeend', `<div><b>${T(c.name)}</b>${T(c.role)}</div>`); box.append(el); });
 }
 function showIntro(on){
   $('intro').hidden = !on;
-  $('showIntro').textContent = on ? '설명 접기' : '게임 설명';
+  $('showIntro').textContent = on ? L('설명 접기','Hide guide') : L('게임 설명','How to play');
   if (!on){ mem.seenIntro = true; save(); }
 }
 $('startBtn').addEventListener('click', () => { showIntro(false); window.scrollTo({ top:0, behavior:'smooth' }); });
@@ -1122,8 +1250,28 @@ $('showIntro').addEventListener('click', () => { const on = $('intro').hidden; s
 /* =========================================================
    7. 시작과 움직임
    ========================================================= */
-function chromeAll(){ applyChrome(); paintSky(); setPX($('ttlBar'), '모래 하늘', { size:18, scale:3, ramp:TXT.title }); setPX($('ttlBig'), '모래 하늘', { size:24, scale:3, ramp:TXT.title }); }
-chromeAll(); renderRoles(); showIntro(!mem.seenIntro); newRun();
+function paintTitles(){ setPX($('ttlBar'), T('모래 하늘'), { size:18, scale:3, ramp:TXT.title }); setPX($('ttlBig'), T('모래 하늘'), { size:24, scale:3, ramp:TXT.title }); }
+/* 글이 아닌 자리(aria-label, title)와 JS 가 바꾸는 단추 글 */
+function paintStatic(){
+  const A = (el, ko, en) => { if (el) el.setAttribute('aria-label', L(ko, en)); };
+  A($('sceneSec'), '관측 장면', 'Observation scene'); A($('scene'), '지금 행성의 모습', 'The planet as it is now');
+  A($('trackSec'), '넣은 순서', 'Placement order'); A($('play'), '카드', 'Cards'); A($('logText'), '기록', 'Log');
+  $('gems').title = L('지난 판마다 맞춘 목표 수', 'Goals matched in each past run');
+  $('showIntro').textContent = $('intro').hidden ? L('게임 설명','How to play') : L('설명 접기','Hide guide');
+  paintReset(); logMsg();
+}
+function chromeAll(){ applyChrome(); paintSky(); paintTitles(); }
+/* 언어가 바뀌면 진행 중인 판은 그대로 두고 글만 다시 그린다 */
+let langNow = isEN();
+function relang(){
+  if (isEN() === langNow) return; langNow = isEN();
+  paintTitles(); paintStatic(); renderRoles(); renderAll(); renderLog();
+  if (lastResult && !$('result').hidden) renderResult(false);
+  clearInterval(typeTimer); fullText = sayPair[langNow ? 1 : 0]; $('say').textContent = fullText; $('cursor').classList.add('on');
+}
+addEventListener('cosmic:lang', relang);
+new MutationObserver(relang).observe(document.documentElement, { attributes:true, attributeFilter:['data-lang'] });
+chromeAll(); renderRoles(); showIntro(!mem.seenIntro); paintStatic(); newRun();
 let lastUnit = UNIT(), rsT = null;
 addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => { paintSky(); if (UNIT() !== lastUnit){ lastUnit = UNIT(); applyChrome(); redrawPX(); renderAll(); renderRoles(); } }, 200); });
 if (document.fonts){ document.fonts.ready.then(redrawPX); document.fonts.addEventListener && document.fonts.addEventListener('loadingdone', redrawPX); }

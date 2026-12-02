@@ -58,15 +58,14 @@ html[data-lang="en"] body [lang="ko"]{display:none!important}
 </style>
 </head>
 <body>
-<header class="site-header"><div class="px-wrap"><a class="site-brand" href="../../index.html" aria-label="COSMIC ATLAS"><canvas data-logo aria-hidden="true"></canvas><span class="bt">COSMIC ATLAS</span></a><nav class="site-nav" aria-label="주요 메뉴"><a href="../../index.html#archive"><span lang="ko">행성 노트</span><span lang="en">Notes</span></a><a href="../index.html" aria-current="page"><span lang="ko">게임</span><span lang="en">Play</span></a><a href="../../practice/index.html"><span lang="ko">소개</span><span lang="en">About</span></a></nav><div class="lang-toggle" role="group" aria-label="Language / 언어"><button type="button" data-set-lang="ko" aria-pressed="true">KO</button><button type="button" data-set-lang="en" aria-pressed="false">EN</button></div></div></header>
-<nav class="stage-bar" aria-label="행성 이동"><div class="px-wrap"><a href="../index.html"><span lang="ko"><span class="l">← 행성 목록</span><span class="s">← 목록</span></span><span lang="en"><span class="l">← All planets</span><span class="s">← List</span></span></a><span class="sb-mid"><b>STAGE 07</b><span class="sb-title">· 보이지 않는 지도</span><span class="dots"></span></span><a href="../../notes/janus/index.html"><span lang="ko"><span class="l">이 행성의 노트</span><span class="s">노트</span></span><span lang="en"><span class="l">Planet note</span><span class="s">Note</span></span></a></div></nav>
-<p class="en-note" lang="en">Game text is in Korean for now.</p>
+<header class="site-header"><div class="px-wrap"><a class="site-brand" href="../../index.html" aria-label="COSMIC ATLAS"><canvas data-logo aria-hidden="true"></canvas><span class="bt">COSMIC ATLAS</span></a><nav class="site-nav" aria-label="Menu / 주요 메뉴"><a href="../../index.html#archive"><span lang="ko">행성 노트</span><span lang="en">Notes</span></a><a href="../index.html" aria-current="page"><span lang="ko">게임</span><span lang="en">Play</span></a><a href="../../practice/index.html"><span lang="ko">소개</span><span lang="en">About</span></a></nav><div class="lang-toggle" role="group" aria-label="Language / 언어"><button type="button" data-set-lang="ko" aria-pressed="true">KO</button><button type="button" data-set-lang="en" aria-pressed="false">EN</button></div></div></header>
+<nav class="stage-bar" aria-label="Stage / 행성 이동"><div class="px-wrap"><a href="../index.html"><span lang="ko"><span class="l">← 행성 목록</span><span class="s">← 목록</span></span><span lang="en"><span class="l">← All planets</span><span class="s">← List</span></span></a><span class="sb-mid"><b>STAGE 07</b><span class="sb-title">· <span lang="ko">보이지 않는 지도</span><span lang="en">The Unseen Map</span></span><span class="dots"></span></span><a href="../../notes/janus/index.html"><span lang="ko"><span class="l">이 행성의 노트</span><span class="s">노트</span></span><span lang="en"><span class="l">Planet note</span><span class="s">Note</span></span></a></div></nav>
 <script>
 (function(){
   var K='cosmic-atlas-lang', r=document.documentElement, l=null;
   try { l=localStorage.getItem(K); } catch(e){}
   if (l!=='ko' && l!=='en') l=(navigator.language||'ko').toLowerCase().indexOf('ko')===0?'ko':'en';
-  function ap(){ r.setAttribute('data-lang', l); document.querySelectorAll('.lang-toggle [data-set-lang]').forEach(function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-set-lang')===l)); }); }
+  function ap(){ r.setAttribute('data-lang', l); r.setAttribute('lang', l); try{ window.dispatchEvent(new CustomEvent('cosmic:lang',{detail:l})); }catch(e){} document.querySelectorAll('.lang-toggle [data-set-lang]').forEach(function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-set-lang')===l)); }); }
   /* 머리띠 높이를 게임에 알려 준다: 게임은 100dvh - var(--ca-top) 로 높이를 잡는다 */
   function top(){ var h=0; document.querySelectorAll('header.site-header,nav.stage-bar,p.en-note').forEach(function(e){ h+=e.getBoundingClientRect().height; }); r.style.setProperty('--ca-top', Math.round(h)+'px'); }
   ap(); top(); window.addEventListener('resize', top); window.addEventListener('orientationchange', top); window.addEventListener('load', top);
@@ -97,7 +96,7 @@ html[data-lang="en"] body [lang="ko"]{display:none!important}
 <p class="k">STAGE 07</p>
 <h1><span lang="ko">보이지 않는 지도</span><span lang="en">The Unseen Map</span></h1>
 <p><span lang="ko">이 행성의 게임은 준비 중입니다.<br>그동안 이 행성의 이야기를 노트로 읽어 보세요.</span><span lang="en">This planet’s game is not open yet.<br>Meanwhile, you can read its planet note.</span></p>
-<div class="btns"><a href="../../notes/janus/index.html"><span lang="ko">노트 읽기</span><span lang="en">Read the note</span></a><a class="sec" href="../index.html"><span lang="ko">게임 목록</span><span lang="en">All games</span></a></div>
+<div class="btns"><a href="../../notes/janus/index.html"><span lang="ko">노트 읽기</span><span lang="en">Read the note</span></a><a class="sec" href="../sand-sky/index.html"><span lang="ko">열린 게임 하기</span><span lang="en">Play an open game</span></a></div>
 </main>
 <script>
 (function(){ /* 잠든 행성: 저해상도 픽셀 원반 + 디더 그늘 */

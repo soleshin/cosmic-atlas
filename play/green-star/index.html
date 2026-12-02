@@ -82,6 +82,9 @@ body{background:#1b1446;color:var(--lav3);font-family:"Pretendard Variable",Pret
 @media (hover:hover){#ga .mat:not(.lock):hover{background:var(--card2)}}
 #ga .mat.guide{box-shadow:inset 0 0 0 3px var(--gold);animation:gaGuide .8s steps(2) infinite}
 #ga .mat.nudge{animation:gaNudge .6s ease-in-out 2}
+/* 처음 온 사람: 첫 재료 위에서 화살표가 까딱인다(첫 재료를 넣으면 사라진다) */
+#ga .mat.first{box-shadow:inset 0 0 0 3px var(--gold)}
+#ga .mat.first::before{content:"";position:absolute;left:50%;top:-13px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top:10px solid var(--gold);animation:gaCue .7s steps(2) infinite;pointer-events:none;z-index:2}
 #ga .mat.shake{animation:gaShake .3s}
 #ga .mat.held{opacity:.4}
 #ga .mat.lock{background:#221a5e;box-shadow:none;cursor:default;color:var(--lav);touch-action:auto}
@@ -145,6 +148,7 @@ body{background:#1b1446;color:var(--lav3);font-family:"Pretendard Variable",Pret
 @keyframes gaFlash{0%{background:#4a3fa0}100%{background:#251b5e}}
 @keyframes gaFloat{0%{opacity:0;margin-top:10px}15%{opacity:1;margin-top:0}75%{opacity:1}100%{opacity:0;margin-top:-14px}}
 @keyframes gaFloatB{0%{opacity:0}15%{opacity:1}75%{opacity:1}100%{opacity:0}}
+@keyframes gaCue{0%{transform:translateY(-5px)}50%{transform:translateY(0)}}
 @keyframes gaCard{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
 @media (min-width:600px){
   #ga{padding-top:14px;gap:8px}
@@ -154,7 +158,15 @@ body{background:#1b1446;color:var(--lav3);font-family:"Pretendard Variable",Pret
   #tempLb b{font-size:24px}
 }
 @media (max-width:379px){#ga .lvl small{display:none}#goal{gap:7px;padding:6px 8px}#goal .sw b{font-size:13px}}
-@media (prefers-reduced-motion:reduce){#ga .mat,#toast,#found .dc{animation-duration:.01s!important}}
+html[data-lang="en"] #ga .mat .n{font-size:11px;letter-spacing:-.01em}
+html[data-lang="en"] #goal .sw small,html[data-lang="en"] #near small{letter-spacing:-.01em}
+html[data-lang="en"] #near{min-width:84px}
+html[data-lang="en"] #tempLb{max-width:52%}html[data-lang="en"] #tags{max-width:46%}html[data-lang="en"] #tags span{text-align:right}
+@media (max-width:599px){html[data-lang="en"] #toast p{font-size:12px;line-height:1.25;-webkit-line-clamp:3}}
+@media (max-width:379px){html[data-lang="en"] #goal .arrow{display:none}html[data-lang="en"] #goal .sw b{font-size:12.5px}}
+/* 게임 글이 영어로도 나오므로 사이트 빌드가 붙이는 '게임 글은 아직 한국어' 안내는 감춘다 */
+p.en-note{display:none!important}
+@media (prefers-reduced-motion:reduce){#ga .mat.first::before{animation:none}#ga .mat,#toast,#found .dc{animation-duration:.01s!important}}
 
 /* ---------- 사이트 공통 머리띠 + 행성 줄 ---------- */
 header.site-header{display:block;position:relative;z-index:60;background:rgba(7,5,26,.96);border-bottom:3px solid #2f2475;height:auto;min-height:0;padding:0;margin:0;gap:0;box-shadow:none;border-radius:0;width:auto;max-width:none}
@@ -219,15 +231,14 @@ html.ca-guide-open,html.ca-guide-open body{overflow:hidden!important}
 </style>
 </head>
 <body>
-<header class="site-header"><div class="px-wrap"><a class="site-brand" href="../../index.html" aria-label="COSMIC ATLAS"><canvas data-logo aria-hidden="true"></canvas><span class="bt">COSMIC ATLAS</span></a><nav class="site-nav" aria-label="주요 메뉴"><a href="../../index.html#archive"><span lang="ko">행성 노트</span><span lang="en">Notes</span></a><a href="../index.html" aria-current="page"><span lang="ko">게임</span><span lang="en">Play</span></a><a href="../../practice/index.html"><span lang="ko">소개</span><span lang="en">About</span></a></nav><div class="lang-toggle" role="group" aria-label="Language / 언어"><button type="button" data-set-lang="ko" aria-pressed="true">KO</button><button type="button" data-set-lang="en" aria-pressed="false">EN</button></div></div></header>
-<nav class="stage-bar" aria-label="행성 이동"><div class="px-wrap"><a href="../index.html"><span lang="ko"><span class="l">← 행성 목록</span><span class="s">← 목록</span></span><span lang="en"><span class="l">← All planets</span><span class="s">← List</span></span></a><span class="sb-mid"><b>STAGE 02</b><span class="sb-title">· 녹색 별</span><span class="dots"><i data-d="sand-sky"></i><i data-d="green-star" class=cur></i></span></span><a href="#" class="sb-guide" data-guide-open><span lang="ko"><span class="l">게임 설명</span><span class="s">설명</span></span><span lang="en"><span class="l">How to play</span><span class="s">Help</span></span></a><a href="../../notes/green-star/index.html"><span lang="ko"><span class="l">이 행성의 노트</span><span class="s">노트</span></span><span lang="en"><span class="l">Planet note</span><span class="s">Note</span></span></a><a href="../index.html" data-next><span lang="ko"><span class="l">목록으로 →</span><span class="s">목록 →</span></span><span lang="en"><span class="l">Back to list →</span><span class="s">List →</span></span></a></div></nav>
-<p class="en-note" lang="en">Game text is in Korean for now.</p>
+<header class="site-header"><div class="px-wrap"><a class="site-brand" href="../../index.html" aria-label="COSMIC ATLAS"><canvas data-logo aria-hidden="true"></canvas><span class="bt">COSMIC ATLAS</span></a><nav class="site-nav" aria-label="Menu / 주요 메뉴"><a href="../../index.html#archive"><span lang="ko">행성 노트</span><span lang="en">Notes</span></a><a href="../index.html" aria-current="page"><span lang="ko">게임</span><span lang="en">Play</span></a><a href="../../practice/index.html"><span lang="ko">소개</span><span lang="en">About</span></a></nav><div class="lang-toggle" role="group" aria-label="Language / 언어"><button type="button" data-set-lang="ko" aria-pressed="true">KO</button><button type="button" data-set-lang="en" aria-pressed="false">EN</button></div></div></header>
+<nav class="stage-bar" aria-label="Stage / 행성 이동"><div class="px-wrap"><a href="../index.html"><span lang="ko"><span class="l">← 행성 목록</span><span class="s">← 목록</span></span><span lang="en"><span class="l">← All planets</span><span class="s">← List</span></span></a><span class="sb-mid"><b>STAGE 02</b><span class="sb-title">· <span lang="ko">녹색 별</span><span lang="en">Green Star</span></span><span class="dots"><i data-d="sand-sky"></i><i data-d="green-star" class=cur></i></span></span><a href="#" class="sb-guide" data-guide-open><span lang="ko"><span class="l">게임 설명</span><span class="s">설명</span></span><span lang="en"><span class="l">How to play</span><span class="s">Help</span></span></a><a href="../../notes/green-star/index.html"><span lang="ko"><span class="l">이 행성의 노트</span><span class="s">노트</span></span><span lang="en"><span class="l">Planet note</span><span class="s">Note</span></span></a><a href="../index.html" data-next><span lang="ko"><span class="l">목록으로 →</span><span class="s">목록 →</span></span><span lang="en"><span class="l">Back to list →</span><span class="s">List →</span></span></a></div></nav>
 <script>
 (function(){
   var K='cosmic-atlas-lang', r=document.documentElement, l=null;
   try { l=localStorage.getItem(K); } catch(e){}
   if (l!=='ko' && l!=='en') l=(navigator.language||'ko').toLowerCase().indexOf('ko')===0?'ko':'en';
-  function ap(){ r.setAttribute('data-lang', l); document.querySelectorAll('.lang-toggle [data-set-lang]').forEach(function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-set-lang')===l)); }); }
+  function ap(){ r.setAttribute('data-lang', l); r.setAttribute('lang', l); try{ window.dispatchEvent(new CustomEvent('cosmic:lang',{detail:l})); }catch(e){} document.querySelectorAll('.lang-toggle [data-set-lang]').forEach(function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-set-lang')===l)); }); }
   /* 머리띠 높이를 게임에 알려 준다: 게임은 100dvh - var(--ca-top) 로 높이를 잡는다 */
   function top(){ var h=0; document.querySelectorAll('header.site-header,nav.stage-bar,p.en-note').forEach(function(e){ h+=e.getBoundingClientRect().height; }); r.style.setProperty('--ca-top', Math.round(h)+'px'); }
   ap(); top(); window.addEventListener('resize', top); window.addEventListener('orientationchange', top); window.addEventListener('load', top);
@@ -253,24 +264,24 @@ html.ca-guide-open,html.ca-guide-open body{overflow:hidden!important}
   document.addEventListener('click', function(e){ var b=e.target.closest&&e.target.closest('button,a'); if(!b||b.closest('.stage-bar')||b.closest('.site-header'))return; var t=(b.textContent||'').trim(); if(b.id==='next' || (t.length<30 && /다음 행성/.test(t))){ e.preventDefault(); e.stopPropagation(); cleared(); location.href=NEXT; } }, true);
 })();
 </script>
-<div class="ca-guide" id="caGuide" role="dialog" aria-modal="true" aria-labelledby="caGuideTitle"><div class="box"><div class="hd"><p class="k">WD J1330+6435 · 게임 설명</p><h2 id="caGuideTitle">녹색 별</h2><button class="x" type="button" data-guide-close aria-label="닫기">✕</button></div><div class="bd" tabindex="0"><p class="pm">2026년, 약 280광년 떨어진 백색왜성 WD J1330+6435가 사람 눈에는 연두색으로 보인다는 계산이 나왔습니다. 별이 초록빛을 내는 게 아닙니다. 부서진 행성에서 떨어진 금속이 조밀한 헬륨 대기 속에서 붉은 쪽과 보라 쪽 빛을 지워, 초록 근처만 남은 것입니다.</p><h3>이기는 법</h3><ul class="win"><li>가운데 별을 연두색으로 만든다 — 위쪽 목표 색과 지금 색, 가까움 막대를 보세요</li><li>다른 색 별이 나와도 괜찮습니다. 그것도 실제 백색왜성이고, 도감에 남습니다</li></ul><h3>하는 법</h3><ul class="how"><li>아래 재료를 별에 끌어 넣거나 누르세요. 별과 무지개 띠가 바로 변합니다.</li><li>처음 보는 현상은 발견 카드로 나옵니다. 누르면 닫히고 이어집니다.</li><li>실패는 없습니다. 되돌리기와 힌트를 마음껏 쓰세요.</li></ul><h3>알아 두면 풀립니다</h3><ul class="facts"><li>백색왜성은 식을수록 흰색 → 노랑 → 주황으로 변합니다. 흡수가 없으면 약 4,000°C의 별은 주황입니다.</li><li>헬륨 대기는 물만큼 조밀해서, 나트륨 하나가 노랑·주황·빨강을 넓게 지웁니다. 칼슘은 보라 쪽을 지웁니다.</li><li>금속은 저절로 가라앉습니다. 보인다는 것은 지금 행성 잔해가 떨어지고 있다는 뜻입니다.</li></ul><p class="src">출처 · Hollands &amp; Gänsicke 2026, RAS Techniques and Instruments · 워릭대 보도자료</p></div><div class="ft"><button class="go" type="button" data-guide-close>시작 ◆</button></div></div></div><script>(function(){var K="cosmic-atlas-guide-seen",ME="green-star";function seen(){try{return JSON.parse(localStorage.getItem(K)||"{}")||{};}catch(e){return {};}}function open(){var g=document.getElementById("caGuide");g.classList.add("on");document.documentElement.classList.add("ca-guide-open");var b=g.querySelector(".bd");if(b)b.scrollTop=0;}function close(){document.getElementById("caGuide").classList.remove("on");document.documentElement.classList.remove("ca-guide-open");var s=seen();s[ME]=1;try{localStorage.setItem(K,JSON.stringify(s));}catch(e){}}document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("[data-guide-close]"))return close();if(e.target.closest&&e.target.closest("[data-guide-open]")){e.preventDefault();open();}if(e.target.id==="caGuide")close();});document.addEventListener("keydown",function(e){if(e.key==="Escape")close();});document.addEventListener("DOMContentLoaded",function(){if(!seen()[ME])open();});})();</script>
+<div class="ca-guide" id="caGuide" role="dialog" aria-modal="true" aria-labelledby="caGuideTitle"><div class="box"><div class="hd"><p class="k">WD J1330+6435 · <span lang="ko">게임 설명</span><span lang="en">How to play</span></p><h2 id="caGuideTitle"><span lang="ko">녹색 별</span><span lang="en">Green Star</span></h2><button class="x" type="button" data-guide-close aria-label="닫기 / Close">✕</button></div><div class="bd" tabindex="0"><p class="pm"><span lang="ko">2026년, 약 280광년 떨어진 백색왜성 WD J1330+6435가 사람 눈에는 연두색으로 보인다는 계산이 나왔습니다. 부서진 행성에서 떨어진 금속이 조밀한 헬륨 대기 속에서 붉은 쪽과 보라 쪽 빛을 지워, 초록 근처만 남은 것입니다.</span><span lang="en">In 2026, a calculation showed that the white dwarf WD J1330+6435, about 280 light-years away, would look yellow-green to the human eye. Metals falling from a shredded planet, inside a dense helium atmosphere, erase the red and violet ends of its light, leaving only the part near green.</span></p><h3><span lang="ko">이기는 법</span><span lang="en">Goal</span></h3><ul class="win"><li lang="ko">가운데 별을 연두색으로 만든다 — 위쪽 목표 색과 지금 색, 가까움 막대를 보세요</li><li lang="ko">다른 색 별이 나와도 괜찮습니다. 그것도 실제 백색왜성이고, 도감에 남습니다</li><li lang="en">Turn the star in the middle yellow-green. Watch the target colour, the current colour and the closeness bar at the top.</li><li lang="en">Other colours are fine too. Each is a real kind of white dwarf and goes into your collection.</li></ul><h3><span lang="ko">하는 법</span><span lang="en">How</span></h3><ul class="how"><li lang="ko">아래 재료를 별에 끌어 넣거나 누르세요. 별과 무지개 띠가 바로 변합니다.</li><li lang="ko">처음 보는 현상은 발견 카드로 나옵니다. 누르면 닫히고 이어집니다.</li><li lang="ko">실패는 없습니다. 되돌리기와 힌트를 마음껏 쓰세요.</li><li lang="en">Drag an ingredient onto the star, or tap it. The star and the rainbow band change at once.</li><li lang="en">Anything you see for the first time pops up as a discovery card. Tap to close and carry on.</li><li lang="en">You cannot fail. Use undo and hints freely.</li></ul><h3><span lang="ko">알아 두면 풀립니다</span><span lang="en">Good to know</span></h3><ul class="facts"><li lang="ko">백색왜성은 식을수록 흰색 → 노랑 → 주황으로 변합니다. 흡수가 없으면 약 4,000°C의 별은 주황입니다.</li><li lang="ko">헬륨 대기는 물만큼 조밀해서, 나트륨 하나가 노랑·주황·빨강을 넓게 지웁니다. 칼슘은 보라 쪽을 지웁니다.</li><li lang="ko">금속은 저절로 가라앉습니다. 보인다는 것은 지금 행성 잔해가 떨어지고 있다는 뜻입니다.</li><li lang="en">A white dwarf cools from white to yellow to orange. With no absorption, a star near 4,000 °C is orange.</li><li lang="en">The helium atmosphere is about as dense as water, so sodium alone wipes out yellow, orange and red broadly. Calcium takes the violet end.</li><li lang="en">Metals sink on their own. If you can see them, planetary debris is falling in right now.</li></ul><p class="src"><span lang="ko">출처</span><span lang="en">Source</span> · <span lang="ko">Hollands &amp; Gänsicke 2026, RAS Techniques and Instruments · 워릭대 보도자료</span><span lang="en">Hollands &amp; Gänsicke 2026, RAS Techniques and Instruments · University of Warwick press release</span></p></div><div class="ft"><button class="go" type="button" data-guide-close><span lang="ko">시작 ◆</span><span lang="en">Start ◆</span></button></div></div></div><script>(function(){var K="cosmic-atlas-guide-seen",ME="green-star";function seen(){try{return JSON.parse(localStorage.getItem(K)||"{}")||{};}catch(e){return {};}}function open(){var g=document.getElementById("caGuide");g.classList.add("on");document.documentElement.classList.add("ca-guide-open");var b=g.querySelector(".bd");if(b)b.scrollTop=0;}function close(){document.getElementById("caGuide").classList.remove("on");document.documentElement.classList.remove("ca-guide-open");var s=seen();s[ME]=1;try{localStorage.setItem(K,JSON.stringify(s));}catch(e){}}document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("[data-guide-close]"))return close();if(e.target.closest&&e.target.closest("[data-guide-open]")){e.preventDefault();open();}if(e.target.id==="caGuide")close();});document.addEventListener("keydown",function(e){if(e.key==="Escape")close();});document.addEventListener("DOMContentLoaded",function(){if(!seen()[ME])open();});})();</script>
 
 <div id="ga">
   <div id="gaTop">
     <div class="lvl"><small id="lvlNum"></small><span id="lvlName"></span></div>
     <div class="sp"></div>
-    <button type="button" class="tbtn" id="hintBtn">힌트</button>
-    <button type="button" class="tbtn" id="bookBtn">도감 <b id="dexN"></b></button>
-    <button type="button" class="tbtn" id="undoBtn" aria-label="되돌리기" title="되돌리기">↶</button>
-    <button type="button" class="tbtn" id="restart" aria-label="처음부터" title="처음부터">↺</button>
+    <button type="button" class="tbtn" id="hintBtn" data-t="hint">힌트</button>
+    <button type="button" class="tbtn" id="bookBtn"><span data-t="book">도감</span> <b id="dexN"></b></button>
+    <button type="button" class="tbtn" id="undoBtn" data-ta="undo" aria-label="되돌리기" title="되돌리기">↶</button>
+    <button type="button" class="tbtn" id="restart" data-ta="restart" aria-label="처음부터" title="처음부터">↺</button>
   </div>
   <div id="goal">
     <div class="sw"><i class="chip" id="goalChip"></i><span><small id="goalLb"></small><b id="goalName"></b></span></div>
     <span class="arrow">←</span>
-    <div class="sw"><i class="chip" id="nowChip"></i><span><small>눈에 보이는 색</small><b id="nowName"></b></span></div>
-    <div id="near"><small>가까움 <b id="nearN"></b></small><div id="nearBar"><div id="nearFill"></div></div></div>
+    <div class="sw"><i class="chip" id="nowChip"></i><span><small data-t="nowLb">눈에 보이는 색</small><b id="nowName"></b></span></div>
+    <div id="near"><small><span data-t="near">가까움</span> <b id="nearN"></b></small><div id="nearBar"><div id="nearFill"></div></div></div>
   </div>
-  <div id="stage" aria-label="별. 재료를 여기에 넣는다">
+  <div id="stage" role="group" data-ta="stageAria" aria-label="별. 재료를 여기에 넣는다">
     <canvas id="star" width="120" height="60"></canvas>
     <div id="tempLb"><b id="tempN"></b><span id="stName"></span></div>
     <div id="tags"></div>
@@ -281,15 +292,15 @@ html.ca-guide-open,html.ca-guide-open body{overflow:hidden!important}
   <div id="specBox">
     <canvas id="spec" width="170" height="27"></canvas>
     <div id="specLb"></div>
-    <div id="specAx"><span>보라 <b>400</b></span><span>파랑</span><span>초록</span><span>노랑</span><span>주황</span><span><b>700 nm</b> 빨강</span></div>
+    <div id="specAx"><span><span data-t="violet">보라</span> <b>400</b></span><span data-t="blue">파랑</span><span data-t="green">초록</span><span data-t="yellow">노랑</span><span data-t="orange">주황</span><span><b>700 nm</b> <span data-t="red">빨강</span></span></div>
   </div>
   <div id="toast" role="status" aria-live="polite"></div>
-  <div id="tray" aria-label="재료"></div>
+  <div id="tray" role="group" data-ta="trayAria" aria-label="재료"></div>
 </div>
 <div id="found" role="dialog" aria-modal="true"></div>
 <div id="sheet" role="dialog" aria-modal="false"><div id="sheetIn"></div></div>
 <script type="application/json" id="planet">
-{"id": "green-star", "num": "02", "title": "녹색 별", "goalText": "이 색을 만들어라", "target": "lime", "eye": "eye", "nextPlanet": "02 소금 구름", "spec": {"unit": "nm", "lo": 400, "hi": 700, "temps": [10000, 6800, 4300]}, "palette": {"hot": "#9fd8ff", "cool": "#f1eefc", "cold": "#ffb15c"}, "base": ["wd", "time", "he", "rock", "eye"], "later": ["h", "c"], "hintAt": 1, "elements": {"wd": {"n": "백색왜성", "v": "뜨겁다 · 10,000 K", "kind": "base", "icon": {"t": "star", "c": "#dff2ff", "glow": "#9fd8ff"}, "spec": {"T": 0, "bands": []}, "why": "별이 죽고 남은 속. 새 열원 없이 식어 간다. 처음엔 1만 K가 넘는다."}, "time": {"n": "시간", "v": "수십억 년", "kind": "base", "icon": {"t": "time"}, "why": "백색왜성은 아주 느리게 식는다. 가장 차가운 것도 110억 년 동안 약 3,000 K까지만."}, "he": {"n": "헬륨", "v": "가볍고 투명", "kind": "base", "icon": {"t": "gas", "c": "#fff0a8"}, "why": "헬륨은 가시광선을 흡수하지 않아 그 자체로는 색을 바꾸지 않는다."}, "h": {"n": "수소", "v": "가장 가볍다", "kind": "base", "icon": {"t": "gas", "c": "#cfe9ff"}, "why": "가장 가벼운 원소. 대기 맨 위에 뜬다."}, "rock": {"n": "암석 행성", "v": "돌고 있다", "kind": "base", "icon": {"t": "rock"}, "why": "별이 죽은 뒤에도 남은 행성·소행성. 나트륨이 많은 암석이다."}, "c": {"n": "탄소", "v": "속에 있다", "kind": "base", "icon": {"t": "gas", "c": "#4a4260"}, "why": "백색왜성 속은 탄소·산소다. 깊은 대류가 끌어올릴 수 있다."}, "eye": {"n": "눈", "v": "본다", "kind": "base", "icon": {"t": "eye"}, "why": "연구진이 한 일: 스펙트럼을 사람 색각 모델(CIE)에 넣어 색을 계산했다. 맨눈에 보이는 백색왜성은 없다."}, "wd1": {"n": "식은 백색왜성", "v": "6,800 K", "kind": "mid", "icon": {"t": "star", "c": "#f1eefc", "glow": "#d8d2ff"}, "spec": {"T": 1, "bands": []}, "why": "수십억 년이 지나면 태양 정도 온도로 식는다. 20 pc 안 백색왜성 색온도 중앙값이 약 6,800 K.", "src": "Warwick 2026 보도자료", "line": "새 열원이 없는 백색왜성은 식기만 한다."}, "wd2": {"n": "차가운 백색왜성", "v": "4,300 K", "kind": "mid", "icon": {"t": "star", "c": "#ffb15c", "glow": "#ff8a4c"}, "spec": {"T": 2, "bands": []}, "why": "더 식어 약 4,000 °C. 흡수가 없으면 이 별빛은 주황이다.", "src": "Warwick 2026, Kaiser 2021", "line": "더 식은 별빛은 붉은 쪽이 많다. 지우는 것이 없으면 주황."}, "wdh": {"n": "수소 백색왜성", "v": "DA형", "kind": "mid", "icon": {"t": "star", "c": "#dff2ff", "glow": "#9fd8ff", "ring": "#cfe9ff"}, "spec": {"T": 0, "bands": [[656, 2, 0.6, "H"], [486, 2, 0.5, ""], [434, 2, 0.4, ""]]}, "why": "뜨거운 수소 대기. 가는 수소선만 있어 색은 그대로 하늘빛. 시리우스 B가 이런 별이다.", "src": "Warwick 2026 그림 설명", "line": "수소는 가장 가벼워 대기 맨 위에 뜬다. 선이 가늘어 색은 그대로."}, "debris": {"n": "부서진 행성", "v": "잔해 · Na Ca Li", "kind": "mid", "icon": {"t": "debris"}, "why": "백색왜성 가까이 온 암석 천체는 조석력에 부서져 잔해가 되어 별로 떨어진다. 잔해에는 나트륨·칼슘·리튬이 들어 있다.", "src": "Kaiser 2021, Warwick 2026", "line": "가까이 온 암석은 별의 조석력에 부서져 잔해로 떨어진다."}, "dense": {"n": "조밀한 헬륨 대기", "v": "물만큼 조밀", "kind": "mid", "icon": {"t": "star", "c": "#ffb15c", "glow": "#ff8a4c", "ring": "#fff0a8"}, "spec": {"T": 2, "bands": []}, "why": "차가운 헬륨 대기는 약 1 g/cm³, 물과 비슷하고 태양 광구보다 수백만 배 조밀하다. '열쇠는 밀도다.'", "src": "Warwick 2026, Hollands 2021", "line": "차가운 헬륨 대기는 물만큼 조밀하다. 헬륨은 투명해 색은 그대로."}, "thin": {"n": "가는 금속선 별", "v": "뜨거움 + 잔해", "kind": "mid", "icon": {"t": "star", "c": "#dff2ff", "glow": "#9fd8ff", "dots": "#b98a63"}, "spec": {"T": 0, "bands": [[589, 1.5, 0.9, "Na"], [394, 1.5, 0.9, "Ca"], [671, 1, 0.4, "Li"]]}, "why": "뜨겁고 묽은 대기에서는 금속선이 가늘다. 색은 거의 그대로다. 같은 나트륨이라도 뜨거운 별이면 색이 안 변한다.", "src": "CRAQ 2019", "line": "뜨겁고 묽은 대기에서는 금속선이 가늘다. 색은 거의 그대로."}, "ywd": {"n": "잔해 섞인 식은 별", "v": "6,800 K + 잔해", "kind": "mid", "icon": {"t": "star", "c": "#fff3b0", "glow": "#ffd36e", "dots": "#b98a63"}, "spec": {"T": 1, "bands": [[589, 7, 1.2, "Na"], [405, 30, 2.5, "Ca"], [671, 2, 0.5, "Li"]]}, "why": "식은 별에 잔해가 섞이면 칼슘이 보라를 조금 지워 노란빛이 돈다. 20 pc 안에 2개 있다.", "src": "Warwick 2026, Daily Galaxy", "line": "칼슘이 보라를 조금 삼켜 흰 별이 노랗게 기운다."}, "nab": {"n": "넓은 나트륨 띠", "v": "주황·빨강 지움", "kind": "mid", "icon": {"t": "star", "c": "#ffb15c", "glow": "#86fe1f", "ring": "#fff0a8", "dots": "#b98a63"}, "spec": {"T": 2, "bands": [[589, 60, 2.5, "Na"], [420, 40, 4.0, "Ca"], [671, 4, 1.0, "Li"]]}, "why": "조밀한 헬륨 속에서 나트륨이 헬륨 원자와 부딪혀 노랑·주황·빨강에 걸친 넓은 띠를 흡수한다. 칼슘은 보라를 지운다.", "src": "Warwick 2026, Hollands 2021", "line": "조밀한 헬륨 속 나트륨은 노랑·주황·빨강을 넓게 삼킨다. 칼슘은 보라를 삼킨다."}, "na2": {"n": "나트륨 과다", "v": "잔해 두 번", "kind": "mid", "icon": {"t": "star", "c": "#ffb15c", "glow": "#4a6cff", "ring": "#fff0a8", "dots": "#b98a63", "dots2": true}, "spec": {"T": 2, "bands": [[589, 85, 4.0, "Na"], [405, 24, 3.5, "Ca"], [671, 5, 1.2, "Li"]]}, "why": "나트륨이 칼슘의 10배쯤 많으면 가운데 가시광을 거의 다 지운다. 너무 지우면 지나친다.", "src": "CRAQ 2019, Daily Galaxy", "line": "나트륨이 너무 많으면 가운데 빛을 다 삼켜 파랑만 남는다."}, "c2": {"n": "C₂ 분자", "v": "스완 띠", "kind": "mid", "icon": {"t": "star", "c": "#ffb15c", "glow": "#ff5fa2", "ring": "#fff0a8", "soot": true}, "spec": {"T": 2, "bands": [[515, 42, 2.4, "C₂"]]}, "why": "차가운 대기에서 깊은 대류가 탄소를 끌어올리면 C₂ 분자가 생겨 파랑·초록·노랑을 흡수한다.", "src": "Warwick 2026, Daily Galaxy", "line": "차가운 대기에서 탄소는 C₂ 분자가 되어 파랑·초록·노랑을 삼킨다."}, "h2he": {"n": "수소·헬륨 충돌 흡수", "v": "빨강 지움", "kind": "mid", "icon": {"t": "star", "c": "#ffb15c", "glow": "#6ef0e0", "ring": "#cfe9ff"}, "spec": {"T": 2, "bands": [[790, 130, 3.2, "H₂", 688]]}, "why": "차가운 대기에서 수소 분자가 헬륨 원자와 부딪히며 빨강 바깥쪽부터 빛을 흡수한다.", "src": "Warwick 2026", "line": "수소 분자가 헬륨과 부딪히며 빨강 쪽부터 빛을 삼킨다."}, "sky": {"n": "하늘빛 별", "v": "시리우스 B", "kind": "end", "icon": {"t": "star", "c": "#9fd8ff", "glow": "#9fd8ff", "big": true}, "real": "시리우스 B", "facts": ["약 25,000 K", "8.6광년"], "why": "뜨거운 별빛은 파란 쪽이 많다. 흡수선이 가늘어 색을 못 바꾼다. 하늘빛.", "src": "Warwick 2026 그림 설명", "spec": {"T": 0, "bands": []}, "cn": "하늘빛"}, "white": {"n": "흰 별", "v": "보통 백색왜성", "kind": "end", "icon": {"t": "star", "c": "#f4f2ff", "glow": "#e4e0ff", "big": true}, "real": "20 pc 안 백색왜성 대부분", "facts": ["색온도 중앙값 6,800 K"], "why": "태양 정도 온도의 별빛은 거의 희다. 가까운 백색왜성 대부분이 이렇다.", "src": "Warwick 2026", "spec": {"T": 1, "bands": []}, "cn": "흰색"}, "orange": {"n": "주황 별", "v": "WD J1147-7449", "kind": "end", "icon": {"t": "star", "c": "#ffb15c", "glow": "#ff8a4c", "big": true}, "real": "WD J1147-7449", "facts": ["가장 차가운 축", "흡수선 없음"], "why": "4,300 K 별빛은 붉은 쪽이 많다. 지우는 것이 없으면 주황이다. 헬륨은 투명해 색을 못 바꾼다.", "src": "Warwick 2026 그림 설명", "spec": {"T": 2, "bands": []}, "cn": "주황"}, "yellow": {"n": "노랑 별", "v": "잔해 섞인 별", "kind": "end", "icon": {"t": "star", "c": "#ffe36e", "glow": "#ffd36e", "big": true}, "real": "20 pc 안 151개 중 2개", "facts": ["소행성·혜성 잔해"], "why": "덜 조밀한 대기에서는 띠가 좁아 보라만 조금 지워진다. 흰빛이 노랗게 기운다.", "src": "Warwick 2026, Daily Galaxy", "spec": {"T": 1, "bands": [[589, 7, 1.2, "Na"], [405, 30, 2.5, "Ca"], [671, 2, 0.5, "Li"]]}, "cn": "노랑"}, "pink": {"n": "분홍 별", "v": "WD J0902+2010", "kind": "end", "icon": {"t": "star", "c": "#ff8fc0", "glow": "#ff5fa2", "big": true}, "real": "WD J0902+2010 · WD J1011+2845", "facts": ["48광년", "400–600 nm 억제"], "why": "C₂가 파랑·초록·노랑을 지우면 빨강과 보라만 남아 분홍이 된다.", "src": "Warwick 2026, Daily Galaxy", "spec": {"T": 2, "bands": [[515, 42, 2.4, "C₂"]]}, "cn": "분홍"}, "cyan": {"n": "청록 별", "v": "수소 + 헬륨", "kind": "end", "icon": {"t": "star", "c": "#8ef0e4", "glow": "#6ef0e0", "big": true}, "real": "수소·헬륨 섞인 차가운 백색왜성", "facts": ["H₂–He 충돌 흡수"], "why": "빨강 바깥쪽이 지워지면 파랑·초록이 남아 청록이 된다.", "src": "Warwick 2026", "spec": {"T": 2, "bands": [[790, 130, 3.2, "H₂", 688]]}, "cn": "청록"}, "blue": {"n": "파랑 별", "v": "WD J2356-2054", "kind": "end", "icon": {"t": "star", "c": "#6a8cff", "glow": "#4a6cff", "big": true}, "real": "WD J2356-2054", "facts": ["약 4,000 K", "212광년", "Na가 Ca의 10배"], "why": "약 4,000 K인데 나트륨이 너무 많아 가운데 가시광을 다 지웠다. 어떤 온도의 흑체도 못 내는 파랑.", "src": "CRAQ 2019, 위키백과 WD J2356−209", "spec": {"T": 2, "bands": [[589, 85, 4.0, "Na"], [405, 24, 3.5, "Ca"], [671, 5, 1.2, "Li"]]}, "cn": "파랑"}, "lime": {"n": "연두 별", "v": "WD J1330+6435", "kind": "end", "icon": {"t": "star", "c": "#86fe1f", "glow": "#77ff00", "big": true}, "real": "WD J1330+6435", "facts": ["약 4,000 °C", "약 280광년", "2026.10 워릭대"], "why": "나트륨이 주황·빨강을, 칼슘이 보라를 지워 연두가 남았다. 처음 믿을 만하게 보고된 녹색 별. 사진이 아니라 계산한 색이다.", "src": "Hollands & Gänsicke 2026, Warwick 보도자료", "spec": {"T": 2, "bands": [[589, 60, 2.5, "Na"], [420, 40, 4.0, "Ca"], [671, 4, 1.0, "Li"]]}, "cn": "연두"}}, "recipes": [{"a": "wd", "b": "time", "out": "wd1", "why": "새 열원이 없어 식기만 한다. 수십억 년 → 6,800 K.", "src": "Space.com 백색왜성 냉각"}, {"a": "wd1", "b": "time", "out": "wd2", "why": "더 식어 4,300 K. 가장 차가운 백색왜성이 약 3,000 K.", "src": "Space.com, Kaiser 2021"}, {"a": "wd", "b": "h", "out": "wdh", "why": "수소는 가장 가벼워 대기 맨 위에 뜬다. 뜨거운 수소 대기 = 시리우스 B형.", "src": "CRAQ 2019, Warwick 2026"}, {"a": "wd", "b": "rock", "out": "debris", "why": "백색왜성 가까이 온 암석 천체는 조석력에 부서진다.", "src": "Kaiser 2021"}, {"a": "wd1", "b": "rock", "out": "debris", "why": "식은 별도 조석력은 같다. 암석이 부서져 잔해가 된다.", "src": "Kaiser 2021"}, {"a": "wd2", "b": "rock", "out": "debris", "why": "차가운 별도 조석력은 같다. 암석이 부서져 잔해가 된다.", "src": "Kaiser 2021"}, {"a": "wd2", "b": "he", "out": "dense", "why": "차가운 헬륨 대기는 물만큼 조밀하다(약 1 g/cm³).", "src": "Warwick 2026"}, {"a": "wd", "b": "debris", "out": "thin", "why": "뜨겁고 묽은 대기에서는 금속선이 가늘다.", "src": "CRAQ 2019"}, {"a": "wd1", "b": "debris", "out": "ywd", "why": "식은 별에 잔해가 섞이면 띠가 조금 넓어져 노란빛이 돈다.", "src": "Warwick 2026"}, {"a": "dense", "b": "debris", "out": "nab", "why": "조밀한 헬륨 속에서 나트륨 띠가 노랑·주황·빨강까지 넓어진다.", "src": "Warwick 2026, Hollands 2021"}, {"a": "dense", "b": "rock", "out": "nab", "why": "암석이 부서져 잔해로 떨어지고, 조밀한 헬륨 속에서 나트륨 띠가 넓어진다.", "src": "Kaiser 2021, Warwick 2026"}, {"a": "nab", "b": "debris", "out": "na2", "why": "잔해를 더 넣으면 나트륨이 칼슘의 10배쯤. 가운데 가시광을 다 지운다.", "src": "CRAQ 2019"}, {"a": "nab", "b": "rock", "out": "na2", "why": "암석이 또 부서져 들어가면 나트륨이 너무 많아진다.", "src": "CRAQ 2019"}, {"a": "dense", "b": "c", "out": "c2", "why": "차가운 대기에서 탄소가 분자 C₂가 된다. 분자는 차가워야 생긴다.", "src": "Warwick 2026"}, {"a": "dense", "b": "h", "out": "h2he", "why": "차가운 대기에서 수소 분자가 헬륨 원자와 부딪혀 흡수한다.", "src": "Warwick 2026"}, {"a": "thin", "b": "time", "out": "wd1", "why": "무거운 원소는 10만~100만 년 안에 가라앉는다. 수십억 년이면 잔해는 사라지고 별만 식는다.", "src": "Bauer & Bildsten 2019"}, {"a": "ywd", "b": "time", "out": "wd2", "why": "금속이 가라앉고 별만 더 식는다. 보이는 금속은 '지금' 떨어지는 잔해다.", "src": "Bauer & Bildsten 2019"}, {"a": "wd", "b": "eye", "out": "sky", "why": "10,000 K 흑체는 파란 쪽이 많다.", "src": "Warwick 2026"}, {"a": "wdh", "b": "eye", "out": "sky", "why": "가는 수소선은 색을 못 바꾼다. 시리우스 B.", "src": "Warwick 2026"}, {"a": "thin", "b": "eye", "out": "sky", "why": "가는 금속선은 색을 못 바꾼다. 뜨거우면 그대로 하늘빛.", "src": "CRAQ 2019"}, {"a": "wd1", "b": "eye", "out": "white", "why": "6,800 K 별빛은 거의 희다.", "src": "Warwick 2026"}, {"a": "wd2", "b": "eye", "out": "orange", "why": "4,300 K, 흡수 없음 → 주황.", "src": "Warwick 2026"}, {"a": "dense", "b": "eye", "out": "orange", "why": "헬륨은 투명하다. 조밀해도 흡수할 원소가 없으면 그대로 주황.", "src": "Warwick 2026"}, {"a": "ywd", "b": "eye", "out": "yellow", "why": "보라가 조금 지워진 흰빛 → 노랑.", "src": "Warwick 2026"}, {"a": "nab", "b": "eye", "out": "lime", "why": "주황·빨강·보라가 지워진 4,300 K 별빛 → 연두(샤르트뢰즈).", "src": "Hollands & Gänsicke 2026"}, {"a": "na2", "b": "eye", "out": "blue", "why": "가운데 가시광이 다 지워져 파랑만 남는다.", "src": "CRAQ 2019"}, {"a": "c2", "b": "eye", "out": "pink", "why": "파랑·초록·노랑이 지워져 분홍.", "src": "Warwick 2026"}, {"a": "h2he", "b": "eye", "out": "cyan", "why": "빨강이 지워져 청록.", "src": "Warwick 2026"}, {"a": "nab", "b": "time", "out": "dense", "why": "헬륨 대기에서 금속은 10만~100만 년이면 가라앉는다. 수십억 년이면 띠는 사라진다.", "src": "Bauer & Bildsten 2019"}, {"a": "na2", "b": "time", "out": "dense", "why": "나트륨도 가라앉는다. 보이는 금속은 지금 떨어지는 것뿐이다.", "src": "Bauer & Bildsten 2019"}], "blocks": [{"a": "wd2", "b": "time", "msg": "우주가 더 늙어야 한다. 아직 검은 왜성은 없다."}, {"a": "wd", "b": "he", "msg": "뜨거운 대기는 묽다. 식어야 물만큼 조밀해진다."}, {"a": "wd1", "b": "he", "msg": "아직 묽다. 더 식어야 조밀해진다."}, {"a": "wd2", "b": "debris", "msg": "띠를 넓힐 조밀한 대기가 없다."}, {"a": "wd2", "b": "c", "msg": "탄소를 녹일 조밀한 대기가 없다."}, {"a": "wd2", "b": "h", "msg": "부딪힐 헬륨이 없다."}, {"a": "wd", "b": "c", "msg": "뜨거우면 분자가 못 생긴다."}, {"a": "wd1", "b": "c", "msg": "아직 뜨겁다. 분자는 차가워야 생긴다."}, {"a": "rock", "b": "eye", "msg": "별빛을 봐야 색이 나온다."}, {"a": "debris", "b": "eye", "msg": "별빛을 봐야 색이 나온다."}, {"a": "eye", "b": "eye", "msg": "볼 별이 없다."}, {"a": "dense", "b": "time", "msg": "더 식을 수 없다. 우주가 더 늙어야 한다."}], "mats": ["time", "rock", "he"], "model": {"note": "색 계산용 띠: [중심 nm, 왼쪽 폭, 오른쪽 폭, 세기, 이름]. 1차판(research.md 5절)과 같은 값 — 논문이 보고한 색을 다시 내도록 맞춘 게임 모델.", "sinkMs": 45000, "bands": {"wd": [], "wd1": [], "wd2": [], "dense": [], "wdh": [[656, 1.5, 1.5, 0.8, "H"], [486, 1.5, 1.5, 0.6, "H"], [434, 1.2, 1.2, 0.4, "H"]], "thin": [[589, 1.0, 1.0, 1.5, "Na"], [394, 1.2, 1.2, 1.5, "Ca"], [671, 0.8, 0.8, 0.5, "Li"]], "ywd": [[589, 3, 4, 0.8, "Na"], [402, 26, 36, 3.0, "Ca"], [671, 1.5, 1.5, 0.4, "Li"]], "nab": [[589, 10, 90, 2.5, "Na"], [420, 30, 50, 5.0, "Ca"], [671, 4, 4, 1.0, "Li"]], "na2": [[589, 80, 90, 4.0, "Na"], [405, 22, 25, 3.5, "Ca"], [671, 5, 5, 1.2, "Li"]], "c2": [[515, 40, 45, 2.4, "C₂"]], "h2he": [[790, 130, 1, 3.2, "H₂"]]}, "look": {"dense": {"he": 1}, "nab": {"he": 1, "metal": 1}, "na2": {"he": 1, "metal": 2}, "c2": {"he": 1, "soot": 1}, "h2he": {"he": 1, "h": 1}, "wdh": {"h": 1}, "thin": {"metal": 1}, "ywd": {"metal": 1}}}, "sink": {"map": {"thin": "wd", "ywd": "wd1", "nab": "dense", "na2": "dense"}, "n": "가라앉은 금속", "v": "10만~100만 년", "line": "금속은 가라앉는다. 보인다면 지금 떨어지고 있다는 뜻.", "why": "무거운 원소는 헬륨 대기에서 10만~100만 년이면 가라앉는다. 그래서 보이는 금속은 지금 떨어지는 잔해다.", "src": "Bauer & Bildsten 2019"}}
+{"id": "green-star", "num": "02", "title": "녹색 별", "goalText": "이 색을 만들어라", "target": "lime", "eye": "eye", "nextPlanet": "02 소금 구름", "spec": {"unit": "nm", "lo": 400, "hi": 700, "temps": [10000, 6800, 4300]}, "palette": {"hot": "#9fd8ff", "cool": "#f1eefc", "cold": "#ffb15c"}, "base": ["wd", "time", "he", "rock", "eye"], "later": ["h", "c"], "hintAt": 1, "elements": {"wd": {"n": "백색왜성", "v": "뜨겁다 · 10,000 K", "kind": "base", "icon": {"t": "star", "c": "#dff2ff", "glow": "#9fd8ff"}, "spec": {"T": 0, "bands": []}, "why": "별이 죽고 남은 속. 새 열원 없이 식어 간다. 처음엔 1만 K가 넘는다.", "en": {"n": "White dwarf", "v": "Hot · 10,000 K", "why": "The core left behind when a star dies. With no new heat source it only cools. It starts above 10,000 K."}}, "time": {"n": "시간", "v": "수십억 년", "kind": "base", "icon": {"t": "time"}, "why": "백색왜성은 아주 느리게 식는다. 가장 차가운 것도 110억 년 동안 약 3,000 K까지만.", "en": {"n": "Time", "v": "Billions of years", "why": "White dwarfs cool very slowly. Even the coldest have only reached about 3,000 K in 11 billion years."}}, "he": {"n": "헬륨", "v": "가볍고 투명", "kind": "base", "icon": {"t": "gas", "c": "#fff0a8"}, "why": "헬륨은 가시광선을 흡수하지 않아 그 자체로는 색을 바꾸지 않는다.", "en": {"n": "Helium", "v": "Light and transparent", "why": "Helium does not absorb visible light, so by itself it does not change the colour."}}, "h": {"n": "수소", "v": "가장 가볍다", "kind": "base", "icon": {"t": "gas", "c": "#cfe9ff"}, "why": "가장 가벼운 원소. 대기 맨 위에 뜬다.", "en": {"n": "Hydrogen", "v": "The lightest", "why": "The lightest element. It floats to the top of the atmosphere."}}, "rock": {"n": "암석 행성", "v": "돌고 있다", "kind": "base", "icon": {"t": "rock"}, "why": "별이 죽은 뒤에도 남은 행성·소행성. 나트륨이 많은 암석이다.", "en": {"n": "Rocky planet", "v": "In orbit", "why": "Planets and asteroids that outlived the star. This rock is rich in sodium."}}, "c": {"n": "탄소", "v": "속에 있다", "kind": "base", "icon": {"t": "gas", "c": "#4a4260"}, "why": "백색왜성 속은 탄소·산소다. 깊은 대류가 끌어올릴 수 있다.", "en": {"n": "Carbon", "v": "Inside the star", "why": "The inside of a white dwarf is carbon and oxygen. Deep convection can dredge it up."}}, "eye": {"n": "눈", "v": "본다", "kind": "base", "icon": {"t": "eye"}, "why": "연구진이 한 일: 스펙트럼을 사람 색각 모델(CIE)에 넣어 색을 계산했다. 맨눈에 보이는 백색왜성은 없다.", "en": {"n": "Eye", "v": "Looks", "why": "What the researchers did: they fed the spectrum into a model of human colour vision (CIE) to compute the colour. No white dwarf is visible to the naked eye."}}, "wd1": {"n": "식은 백색왜성", "v": "6,800 K", "kind": "mid", "icon": {"t": "star", "c": "#f1eefc", "glow": "#d8d2ff"}, "spec": {"T": 1, "bands": []}, "why": "수십억 년이 지나면 태양 정도 온도로 식는다. 20 pc 안 백색왜성 색온도 중앙값이 약 6,800 K.", "src": "Warwick 2026 보도자료", "line": "새 열원이 없는 백색왜성은 식기만 한다.", "en": {"n": "Cooled white dwarf", "v": "6,800 K", "why": "After billions of years it cools to about the temperature of the Sun. The median colour temperature of white dwarfs within 20 pc is about 6,800 K.", "src": "Warwick 2026 press release", "line": "With no new heat source, a white dwarf can only cool."}}, "wd2": {"n": "차가운 백색왜성", "v": "4,300 K", "kind": "mid", "icon": {"t": "star", "c": "#ffb15c", "glow": "#ff8a4c"}, "spec": {"T": 2, "bands": []}, "why": "더 식어 약 4,000 °C. 흡수가 없으면 이 별빛은 주황이다.", "src": "Warwick 2026, Kaiser 2021", "line": "더 식은 별빛은 붉은 쪽이 많다. 지우는 것이 없으면 주황.", "en": {"n": "Cold white dwarf", "v": "4,300 K", "why": "Cooler still, about 4,000 °C. Without absorption, this starlight is orange.", "src": "Warwick 2026, Kaiser 2021", "line": "Cooler starlight is redder. With nothing removed, it is orange."}}, "wdh": {"n": "수소 백색왜성", "v": "DA형", "kind": "mid", "icon": {"t": "star", "c": "#dff2ff", "glow": "#9fd8ff", "ring": "#cfe9ff"}, "spec": {"T": 0, "bands": [[656, 2, 0.6, "H"], [486, 2, 0.5, ""], [434, 2, 0.4, ""]]}, "why": "뜨거운 수소 대기. 가는 수소선만 있어 색은 그대로 하늘빛. 시리우스 B가 이런 별이다.", "src": "Warwick 2026 그림 설명", "line": "수소는 가장 가벼워 대기 맨 위에 뜬다. 선이 가늘어 색은 그대로.", "en": {"n": "Hydrogen white dwarf", "v": "Type DA", "why": "A hot hydrogen atmosphere. It has only thin hydrogen lines, so the colour stays sky blue. Sirius B is a star like this.", "src": "Warwick 2026 figure caption", "line": "Hydrogen is the lightest, so it floats on top. Its lines are thin, so the colour stays."}}, "debris": {"n": "부서진 행성", "v": "잔해 · Na Ca Li", "kind": "mid", "icon": {"t": "debris"}, "why": "백색왜성 가까이 온 암석 천체는 조석력에 부서져 잔해가 되어 별로 떨어진다. 잔해에는 나트륨·칼슘·리튬이 들어 있다.", "src": "Kaiser 2021, Warwick 2026", "line": "가까이 온 암석은 별의 조석력에 부서져 잔해로 떨어진다.", "en": {"n": "Shattered planet", "v": "Debris · Na Ca Li", "why": "A rocky body that comes close to a white dwarf is torn apart by tides and falls onto the star as debris. The debris contains sodium, calcium and lithium.", "src": "Kaiser 2021, Warwick 2026", "line": "A rock that comes close is torn apart by the star’s tides and falls in as debris."}}, "dense": {"n": "조밀한 헬륨 대기", "v": "물만큼 조밀", "kind": "mid", "icon": {"t": "star", "c": "#ffb15c", "glow": "#ff8a4c", "ring": "#fff0a8"}, "spec": {"T": 2, "bands": []}, "why": "차가운 헬륨 대기는 약 1 g/cm³, 물과 비슷하고 태양 광구보다 수백만 배 조밀하다. '열쇠는 밀도다.'", "src": "Warwick 2026, Hollands 2021", "line": "차가운 헬륨 대기는 물만큼 조밀하다. 헬륨은 투명해 색은 그대로.", "en": {"n": "Dense helium atmosphere", "v": "Dense as water", "why": "A cold helium atmosphere is about 1 g/cm³: similar to water, and millions of times denser than the Sun’s photosphere. “The key is density.”", "src": "Warwick 2026, Hollands 2021", "line": "A cold helium atmosphere is as dense as water. Helium is transparent, so the colour stays."}}, "thin": {"n": "가는 금속선 별", "v": "뜨거움 + 잔해", "kind": "mid", "icon": {"t": "star", "c": "#dff2ff", "glow": "#9fd8ff", "dots": "#b98a63"}, "spec": {"T": 0, "bands": [[589, 1.5, 0.9, "Na"], [394, 1.5, 0.9, "Ca"], [671, 1, 0.4, "Li"]]}, "why": "뜨겁고 묽은 대기에서는 금속선이 가늘다. 색은 거의 그대로다. 같은 나트륨이라도 뜨거운 별이면 색이 안 변한다.", "src": "CRAQ 2019", "line": "뜨겁고 묽은 대기에서는 금속선이 가늘다. 색은 거의 그대로.", "en": {"n": "Thin metal lines", "v": "Hot + debris", "why": "In a hot, thin atmosphere the metal lines are narrow. The colour barely changes. The same sodium does not recolour a hot star.", "src": "CRAQ 2019", "line": "In a hot, thin atmosphere the metal lines are narrow. The colour barely changes."}}, "ywd": {"n": "잔해 섞인 식은 별", "v": "6,800 K + 잔해", "kind": "mid", "icon": {"t": "star", "c": "#fff3b0", "glow": "#ffd36e", "dots": "#b98a63"}, "spec": {"T": 1, "bands": [[589, 7, 1.2, "Na"], [405, 30, 2.5, "Ca"], [671, 2, 0.5, "Li"]]}, "why": "식은 별에 잔해가 섞이면 칼슘이 보라를 조금 지워 노란빛이 돈다. 20 pc 안에 2개 있다.", "src": "Warwick 2026, Daily Galaxy", "line": "칼슘이 보라를 조금 삼켜 흰 별이 노랗게 기운다.", "en": {"n": "Cooled star with debris", "v": "6,800 K + debris", "why": "When debris mixes into a cooled star, calcium removes a little violet and the star looks yellowish. There are 2 within 20 pc.", "src": "Warwick 2026, Daily Galaxy", "line": "Calcium absorbs a little violet, so the white star leans yellow."}}, "nab": {"n": "넓은 나트륨 띠", "v": "주황·빨강 지움", "kind": "mid", "icon": {"t": "star", "c": "#ffb15c", "glow": "#86fe1f", "ring": "#fff0a8", "dots": "#b98a63"}, "spec": {"T": 2, "bands": [[589, 60, 2.5, "Na"], [420, 40, 4.0, "Ca"], [671, 4, 1.0, "Li"]]}, "why": "조밀한 헬륨 속에서 나트륨이 헬륨 원자와 부딪혀 노랑·주황·빨강에 걸친 넓은 띠를 흡수한다. 칼슘은 보라를 지운다.", "src": "Warwick 2026, Hollands 2021", "line": "조밀한 헬륨 속 나트륨은 노랑·주황·빨강을 넓게 삼킨다. 칼슘은 보라를 삼킨다.", "en": {"n": "Broad sodium band", "v": "Removes orange · red", "why": "In dense helium, sodium atoms collide with helium atoms and absorb a broad band across yellow, orange and red. Calcium removes violet.", "src": "Warwick 2026, Hollands 2021", "line": "In dense helium, sodium absorbs a broad band of yellow, orange and red. Calcium absorbs violet."}}, "na2": {"n": "나트륨 과다", "v": "잔해 두 번", "kind": "mid", "icon": {"t": "star", "c": "#ffb15c", "glow": "#4a6cff", "ring": "#fff0a8", "dots": "#b98a63", "dots2": true}, "spec": {"T": 2, "bands": [[589, 85, 4.0, "Na"], [405, 24, 3.5, "Ca"], [671, 5, 1.2, "Li"]]}, "why": "나트륨이 칼슘의 10배쯤 많으면 가운데 가시광을 거의 다 지운다. 너무 지우면 지나친다.", "src": "CRAQ 2019, Daily Galaxy", "line": "나트륨이 너무 많으면 가운데 빛을 다 삼켜 파랑만 남는다.", "en": {"n": "Too much sodium", "v": "Debris twice", "why": "With about 10 times more sodium than calcium, nearly all the middle of the visible spectrum is removed. Remove too much and you overshoot.", "src": "CRAQ 2019, Daily Galaxy", "line": "Too much sodium absorbs all the middle light and leaves only blue."}}, "c2": {"n": "C₂ 분자", "v": "스완 띠", "kind": "mid", "icon": {"t": "star", "c": "#ffb15c", "glow": "#ff5fa2", "ring": "#fff0a8", "soot": true}, "spec": {"T": 2, "bands": [[515, 42, 2.4, "C₂"]]}, "why": "차가운 대기에서 깊은 대류가 탄소를 끌어올리면 C₂ 분자가 생겨 파랑·초록·노랑을 흡수한다.", "src": "Warwick 2026, Daily Galaxy", "line": "차가운 대기에서 탄소는 C₂ 분자가 되어 파랑·초록·노랑을 삼킨다.", "en": {"n": "C₂ molecules", "v": "Swan bands", "why": "When deep convection dredges carbon up into a cold atmosphere, C₂ molecules form and absorb blue, green and yellow.", "src": "Warwick 2026, Daily Galaxy", "line": "In a cold atmosphere carbon forms C₂ molecules, which absorb blue, green and yellow."}}, "h2he": {"n": "수소·헬륨 충돌 흡수", "v": "빨강 지움", "kind": "mid", "icon": {"t": "star", "c": "#ffb15c", "glow": "#6ef0e0", "ring": "#cfe9ff"}, "spec": {"T": 2, "bands": [[790, 130, 3.2, "H₂", 688]]}, "why": "차가운 대기에서 수소 분자가 헬륨 원자와 부딪히며 빨강 바깥쪽부터 빛을 흡수한다.", "src": "Warwick 2026", "line": "수소 분자가 헬륨과 부딪히며 빨강 쪽부터 빛을 삼킨다.", "en": {"n": "H₂–He collisional absorption", "v": "Removes red", "why": "In a cold atmosphere hydrogen molecules collide with helium atoms and absorb light, starting from the far red.", "src": "Warwick 2026", "line": "Hydrogen molecules collide with helium and absorb light from the red end."}}, "sky": {"n": "하늘빛 별", "v": "시리우스 B", "kind": "end", "icon": {"t": "star", "c": "#9fd8ff", "glow": "#9fd8ff", "big": true}, "real": "시리우스 B", "facts": ["약 25,000 K", "8.6광년"], "why": "뜨거운 별빛은 파란 쪽이 많다. 흡수선이 가늘어 색을 못 바꾼다. 하늘빛.", "src": "Warwick 2026 그림 설명", "spec": {"T": 0, "bands": []}, "cn": "하늘빛", "en": {"n": "Sky-blue star", "v": "Sirius B", "real": "Sirius B", "facts": ["about 25,000 K", "8.6 light-years"], "why": "Hot starlight is rich in blue. The absorption lines are too thin to change the colour. Sky blue.", "src": "Warwick 2026 figure caption", "cn": "Sky blue"}}, "white": {"n": "흰 별", "v": "보통 백색왜성", "kind": "end", "icon": {"t": "star", "c": "#f4f2ff", "glow": "#e4e0ff", "big": true}, "real": "20 pc 안 백색왜성 대부분", "facts": ["색온도 중앙값 6,800 K"], "why": "태양 정도 온도의 별빛은 거의 희다. 가까운 백색왜성 대부분이 이렇다.", "src": "Warwick 2026", "spec": {"T": 1, "bands": []}, "cn": "흰색", "en": {"n": "White star", "v": "Ordinary white dwarf", "real": "Most white dwarfs within 20 pc", "facts": ["median colour temperature 6,800 K"], "why": "Starlight at about the temperature of the Sun is nearly white. Most nearby white dwarfs look like this.", "src": "Warwick 2026", "cn": "White"}}, "orange": {"n": "주황 별", "v": "WD J1147-7449", "kind": "end", "icon": {"t": "star", "c": "#ffb15c", "glow": "#ff8a4c", "big": true}, "real": "WD J1147-7449", "facts": ["가장 차가운 축", "흡수선 없음"], "why": "4,300 K 별빛은 붉은 쪽이 많다. 지우는 것이 없으면 주황이다. 헬륨은 투명해 색을 못 바꾼다.", "src": "Warwick 2026 그림 설명", "spec": {"T": 2, "bands": []}, "cn": "주황", "en": {"n": "Orange star", "v": "WD J1147-7449", "real": "WD J1147-7449", "facts": ["among the coldest", "no absorption lines"], "why": "Starlight at 4,300 K is rich in red. With nothing removed, it is orange. Helium is transparent and cannot change the colour.", "src": "Warwick 2026 figure caption", "cn": "Orange"}}, "yellow": {"n": "노랑 별", "v": "잔해 섞인 별", "kind": "end", "icon": {"t": "star", "c": "#ffe36e", "glow": "#ffd36e", "big": true}, "real": "20 pc 안 151개 중 2개", "facts": ["소행성·혜성 잔해"], "why": "덜 조밀한 대기에서는 띠가 좁아 보라만 조금 지워진다. 흰빛이 노랗게 기운다.", "src": "Warwick 2026, Daily Galaxy", "spec": {"T": 1, "bands": [[589, 7, 1.2, "Na"], [405, 30, 2.5, "Ca"], [671, 2, 0.5, "Li"]]}, "cn": "노랑", "en": {"n": "Yellow star", "v": "Star with debris", "real": "2 of the 151 within 20 pc", "facts": ["asteroid and comet debris"], "why": "In a less dense atmosphere the bands are narrow, so only a little violet is removed. The white light leans yellow.", "src": "Warwick 2026, Daily Galaxy", "cn": "Yellow"}}, "pink": {"n": "분홍 별", "v": "WD J0902+2010", "kind": "end", "icon": {"t": "star", "c": "#ff8fc0", "glow": "#ff5fa2", "big": true}, "real": "WD J0902+2010 · WD J1011+2845", "facts": ["48광년", "400–600 nm 억제"], "why": "C₂가 파랑·초록·노랑을 지우면 빨강과 보라만 남아 분홍이 된다.", "src": "Warwick 2026, Daily Galaxy", "spec": {"T": 2, "bands": [[515, 42, 2.4, "C₂"]]}, "cn": "분홍", "en": {"n": "Pink star", "v": "WD J0902+2010", "real": "WD J0902+2010 · WD J1011+2845", "facts": ["48 light-years", "400–600 nm suppressed"], "why": "When C₂ removes blue, green and yellow, only red and violet are left: pink.", "src": "Warwick 2026, Daily Galaxy", "cn": "Pink"}}, "cyan": {"n": "청록 별", "v": "수소 + 헬륨", "kind": "end", "icon": {"t": "star", "c": "#8ef0e4", "glow": "#6ef0e0", "big": true}, "real": "수소·헬륨 섞인 차가운 백색왜성", "facts": ["H₂–He 충돌 흡수"], "why": "빨강 바깥쪽이 지워지면 파랑·초록이 남아 청록이 된다.", "src": "Warwick 2026", "spec": {"T": 2, "bands": [[790, 130, 3.2, "H₂", 688]]}, "cn": "청록", "en": {"n": "Cyan star", "v": "Hydrogen + helium", "real": "Cold white dwarfs with mixed hydrogen and helium", "facts": ["H₂–He collisional absorption"], "why": "With the far red removed, blue and green are left: cyan.", "src": "Warwick 2026", "cn": "Cyan"}}, "blue": {"n": "파랑 별", "v": "WD J2356-2054", "kind": "end", "icon": {"t": "star", "c": "#6a8cff", "glow": "#4a6cff", "big": true}, "real": "WD J2356-2054", "facts": ["약 4,000 K", "212광년", "Na가 Ca의 10배"], "why": "약 4,000 K인데 나트륨이 너무 많아 가운데 가시광을 다 지웠다. 어떤 온도의 흑체도 못 내는 파랑.", "src": "CRAQ 2019, 위키백과 WD J2356−209", "spec": {"T": 2, "bands": [[589, 85, 4.0, "Na"], [405, 24, 3.5, "Ca"], [671, 5, 1.2, "Li"]]}, "cn": "파랑", "en": {"n": "Blue star", "v": "WD J2356-2054", "real": "WD J2356-2054", "facts": ["about 4,000 K", "212 light-years", "10× more Na than Ca"], "why": "It is about 4,000 K, yet so much sodium has removed the middle of the visible spectrum. A blue that no blackbody of any temperature can make.", "src": "CRAQ 2019, Wikipedia WD J2356−209", "cn": "Blue"}}, "lime": {"n": "연두 별", "v": "WD J1330+6435", "kind": "end", "icon": {"t": "star", "c": "#86fe1f", "glow": "#77ff00", "big": true}, "real": "WD J1330+6435", "facts": ["약 4,000 °C", "약 280광년", "2026.10 워릭대"], "why": "나트륨이 주황·빨강을, 칼슘이 보라를 지워 연두가 남았다. 처음 믿을 만하게 보고된 녹색 별. 스펙트럼으로 계산한 색이다.", "src": "Hollands & Gänsicke 2026, Warwick 보도자료", "spec": {"T": 2, "bands": [[589, 60, 2.5, "Na"], [420, 40, 4.0, "Ca"], [671, 4, 1.0, "Li"]]}, "cn": "연두", "en": {"n": "Yellow-green star", "v": "WD J1330+6435", "real": "WD J1330+6435", "facts": ["about 4,000 °C", "about 280 light-years", "Univ. of Warwick, Oct 2026"], "why": "Sodium removed orange and red, calcium removed violet, and yellow-green (chartreuse) was left. The first credibly reported green star. Its colour is computed from the spectrum.", "src": "Hollands & Gänsicke 2026, Warwick press release", "cn": "Yellow-green"}}}, "recipes": [{"a": "wd", "b": "time", "out": "wd1", "why": "새 열원이 없어 식기만 한다. 수십억 년 → 6,800 K.", "src": "Space.com 백색왜성 냉각"}, {"a": "wd1", "b": "time", "out": "wd2", "why": "더 식어 4,300 K. 가장 차가운 백색왜성이 약 3,000 K.", "src": "Space.com, Kaiser 2021"}, {"a": "wd", "b": "h", "out": "wdh", "why": "수소는 가장 가벼워 대기 맨 위에 뜬다. 뜨거운 수소 대기 = 시리우스 B형.", "src": "CRAQ 2019, Warwick 2026"}, {"a": "wd", "b": "rock", "out": "debris", "why": "백색왜성 가까이 온 암석 천체는 조석력에 부서진다.", "src": "Kaiser 2021"}, {"a": "wd1", "b": "rock", "out": "debris", "why": "식은 별도 조석력은 같다. 암석이 부서져 잔해가 된다.", "src": "Kaiser 2021"}, {"a": "wd2", "b": "rock", "out": "debris", "why": "차가운 별도 조석력은 같다. 암석이 부서져 잔해가 된다.", "src": "Kaiser 2021"}, {"a": "wd2", "b": "he", "out": "dense", "why": "차가운 헬륨 대기는 물만큼 조밀하다(약 1 g/cm³).", "src": "Warwick 2026"}, {"a": "wd", "b": "debris", "out": "thin", "why": "뜨겁고 묽은 대기에서는 금속선이 가늘다.", "src": "CRAQ 2019"}, {"a": "wd1", "b": "debris", "out": "ywd", "why": "식은 별에 잔해가 섞이면 띠가 조금 넓어져 노란빛이 돈다.", "src": "Warwick 2026"}, {"a": "dense", "b": "debris", "out": "nab", "why": "조밀한 헬륨 속에서 나트륨 띠가 노랑·주황·빨강까지 넓어진다.", "src": "Warwick 2026, Hollands 2021"}, {"a": "dense", "b": "rock", "out": "nab", "why": "암석이 부서져 잔해로 떨어지고, 조밀한 헬륨 속에서 나트륨 띠가 넓어진다.", "src": "Kaiser 2021, Warwick 2026"}, {"a": "nab", "b": "debris", "out": "na2", "why": "잔해를 더 넣으면 나트륨이 칼슘의 10배쯤. 가운데 가시광을 다 지운다.", "src": "CRAQ 2019"}, {"a": "nab", "b": "rock", "out": "na2", "why": "암석이 또 부서져 들어가면 나트륨이 너무 많아진다.", "src": "CRAQ 2019"}, {"a": "dense", "b": "c", "out": "c2", "why": "차가운 대기에서 탄소가 분자 C₂가 된다. 분자는 차가워야 생긴다.", "src": "Warwick 2026"}, {"a": "dense", "b": "h", "out": "h2he", "why": "차가운 대기에서 수소 분자가 헬륨 원자와 부딪혀 흡수한다.", "src": "Warwick 2026"}, {"a": "thin", "b": "time", "out": "wd1", "why": "무거운 원소는 10만~100만 년 안에 가라앉는다. 수십억 년이면 잔해는 사라지고 별만 식는다.", "src": "Bauer & Bildsten 2019"}, {"a": "ywd", "b": "time", "out": "wd2", "why": "금속이 가라앉고 별만 더 식는다. 보이는 금속은 '지금' 떨어지는 잔해다.", "src": "Bauer & Bildsten 2019"}, {"a": "wd", "b": "eye", "out": "sky", "why": "10,000 K 흑체는 파란 쪽이 많다.", "src": "Warwick 2026"}, {"a": "wdh", "b": "eye", "out": "sky", "why": "가는 수소선은 색을 못 바꾼다. 시리우스 B.", "src": "Warwick 2026"}, {"a": "thin", "b": "eye", "out": "sky", "why": "가는 금속선은 색을 못 바꾼다. 뜨거우면 그대로 하늘빛.", "src": "CRAQ 2019"}, {"a": "wd1", "b": "eye", "out": "white", "why": "6,800 K 별빛은 거의 희다.", "src": "Warwick 2026"}, {"a": "wd2", "b": "eye", "out": "orange", "why": "4,300 K, 흡수 없음 → 주황.", "src": "Warwick 2026"}, {"a": "dense", "b": "eye", "out": "orange", "why": "헬륨은 투명하다. 조밀해도 흡수할 원소가 없으면 그대로 주황.", "src": "Warwick 2026"}, {"a": "ywd", "b": "eye", "out": "yellow", "why": "보라가 조금 지워진 흰빛 → 노랑.", "src": "Warwick 2026"}, {"a": "nab", "b": "eye", "out": "lime", "why": "주황·빨강·보라가 지워진 4,300 K 별빛 → 연두(샤르트뢰즈).", "src": "Hollands & Gänsicke 2026"}, {"a": "na2", "b": "eye", "out": "blue", "why": "가운데 가시광이 다 지워져 파랑만 남는다.", "src": "CRAQ 2019"}, {"a": "c2", "b": "eye", "out": "pink", "why": "파랑·초록·노랑이 지워져 분홍.", "src": "Warwick 2026"}, {"a": "h2he", "b": "eye", "out": "cyan", "why": "빨강이 지워져 청록.", "src": "Warwick 2026"}, {"a": "nab", "b": "time", "out": "dense", "why": "헬륨 대기에서 금속은 10만~100만 년이면 가라앉는다. 수십억 년이면 띠는 사라진다.", "src": "Bauer & Bildsten 2019"}, {"a": "na2", "b": "time", "out": "dense", "why": "나트륨도 가라앉는다. 보이는 금속은 지금 떨어지는 것뿐이다.", "src": "Bauer & Bildsten 2019"}], "blocks": [{"a": "wd2", "b": "time", "msg": "우주가 더 늙어야 한다. 아직 검은 왜성은 없다.", "en": {"msg": "The universe must grow older. There are no black dwarfs yet."}}, {"a": "wd", "b": "he", "msg": "뜨거운 대기는 묽다. 식어야 물만큼 조밀해진다.", "en": {"msg": "A hot atmosphere is thin. It must cool to become as dense as water."}}, {"a": "wd1", "b": "he", "msg": "아직 묽다. 더 식어야 조밀해진다.", "en": {"msg": "Still too thin. It must cool more to become dense."}}, {"a": "wd2", "b": "debris", "msg": "띠를 넓힐 조밀한 대기가 없다.", "en": {"msg": "There is no dense atmosphere to broaden the bands."}}, {"a": "wd2", "b": "c", "msg": "탄소를 녹일 조밀한 대기가 없다.", "en": {"msg": "There is no dense atmosphere to dissolve the carbon."}}, {"a": "wd2", "b": "h", "msg": "부딪힐 헬륨이 없다.", "en": {"msg": "There is no helium to collide with."}}, {"a": "wd", "b": "c", "msg": "뜨거우면 분자가 못 생긴다.", "en": {"msg": "Too hot for molecules to form."}}, {"a": "wd1", "b": "c", "msg": "아직 뜨겁다. 분자는 차가워야 생긴다.", "en": {"msg": "Still too hot. Molecules form only in the cold."}}, {"a": "rock", "b": "eye", "msg": "별빛을 봐야 색이 나온다.", "en": {"msg": "You need starlight to get a colour."}}, {"a": "debris", "b": "eye", "msg": "별빛을 봐야 색이 나온다.", "en": {"msg": "You need starlight to get a colour."}}, {"a": "eye", "b": "eye", "msg": "볼 별이 없다.", "en": {"msg": "There is no star to look at."}}, {"a": "dense", "b": "time", "msg": "더 식을 수 없다. 우주가 더 늙어야 한다.", "en": {"msg": "It cannot cool further. The universe must grow older."}}], "mats": ["time", "rock", "he"], "model": {"note": "색 계산용 띠: [중심 nm, 왼쪽 폭, 오른쪽 폭, 세기, 이름]. 1차판(research.md 5절)과 같은 값 — 논문이 보고한 색을 다시 내도록 맞춘 게임 모델.", "sinkMs": 45000, "bands": {"wd": [], "wd1": [], "wd2": [], "dense": [], "wdh": [[656, 1.5, 1.5, 0.8, "H"], [486, 1.5, 1.5, 0.6, "H"], [434, 1.2, 1.2, 0.4, "H"]], "thin": [[589, 1.0, 1.0, 1.5, "Na"], [394, 1.2, 1.2, 1.5, "Ca"], [671, 0.8, 0.8, 0.5, "Li"]], "ywd": [[589, 3, 4, 0.8, "Na"], [402, 26, 36, 3.0, "Ca"], [671, 1.5, 1.5, 0.4, "Li"]], "nab": [[589, 10, 90, 2.5, "Na"], [420, 30, 50, 5.0, "Ca"], [671, 4, 4, 1.0, "Li"]], "na2": [[589, 80, 90, 4.0, "Na"], [405, 22, 25, 3.5, "Ca"], [671, 5, 5, 1.2, "Li"]], "c2": [[515, 40, 45, 2.4, "C₂"]], "h2he": [[790, 130, 1, 3.2, "H₂"]]}, "look": {"dense": {"he": 1}, "nab": {"he": 1, "metal": 1}, "na2": {"he": 1, "metal": 2}, "c2": {"he": 1, "soot": 1}, "h2he": {"he": 1, "h": 1}, "wdh": {"h": 1}, "thin": {"metal": 1}, "ywd": {"metal": 1}}}, "sink": {"map": {"thin": "wd", "ywd": "wd1", "nab": "dense", "na2": "dense"}, "n": "가라앉은 금속", "v": "10만~100만 년", "line": "금속은 가라앉는다. 보인다면 지금 떨어지고 있다는 뜻.", "why": "무거운 원소는 헬륨 대기에서 10만~100만 년이면 가라앉는다. 그래서 보이는 금속은 지금 떨어지는 잔해다.", "src": "Bauer & Bildsten 2019", "en": {"n": "Sunken metals", "v": "100,000–1,000,000 years", "line": "Metals sink. If you can see them, they are falling in right now.", "why": "Heavy elements sink out of a helium atmosphere within 100,000 to a million years. So any metal you can see is debris falling in right now.", "src": "Bauer & Bildsten 2019"}}, "en": {"title": "Green Star", "goalText": "Make this colour", "nextPlanet": "02 Salt Clouds"}, "idle": {"lines": {"hfloat": {"ko": "수소는 가장 가벼워 맨 위에 뜬 채 빠지지 않는다.", "en": "Hydrogen is the lightest: it stays on top and never leaves."}, "hsink": {"ko": "수소 대기에서는 금속이 며칠~몇 년이면 가라앉는다.", "en": "In a hydrogen atmosphere, metals sink within days to years."}, "cold": {"ko": "더 식을 수 없다. 우주가 더 늙어야 한다.", "en": "It cannot cool further. The universe must grow older."}, "hedense": {"ko": "헬륨 대기는 이미 물만큼 조밀하다.", "en": "The helium atmosphere is already as dense as water."}, "c2has": {"ko": "C₂가 이미 파랑·초록·노랑을 삼키고 있다.", "en": "C₂ is already absorbing blue, green and yellow."}, "unrep": {"ko": "여기에 더 섞은 별 색은 아직 보고된 적이 없다.", "en": "No star colour from this mix has been reported yet."}}, "map": {"wdh": {"rock": "hsink", "*": "hfloat"}, "h2he": {"time": "cold", "he": "hedense", "h": "hfloat", "*": "unrep"}, "c2": {"time": "cold", "he": "hedense", "c": "c2has", "*": "unrep"}}, "src": "Bauer & Bildsten 2019, CRAQ 2019, Space.com, Warwick 2026"}}
 </script>
 <script>
 /* ============================================================================
@@ -303,6 +314,8 @@ html.ca-guide-open,html.ca-guide-open body{overflow:hidden!important}
    색:     흑체(플랑크) × exp(-흡수) → CIE 1931(Wyman 2013 근사) → sRGB. 별·견본·가까움 막대가 모두 이 계산을 쓴다.
    쉬움:   실패로 끝나지 않는다. 되돌리기 한 단계 · 처음부터 · 힌트(다음 재료) · 10초 멈추면 다음 재료가 흔들린다.
    조작:   재료를 별로 끌어 넣기 / 탭. 재료에만 touch-action:none.
+   언어:   사이트가 <html data-lang="ko|en"> 을 정한다(단독으로 열면 한국어). planet.json 의 en 필드와 아래 UI 표에서 고른다.
+           언어가 바뀌면(window 'cosmic:lang' 또는 data-lang 변화) 글만 다시 그린다. 진행 상태는 그대로다.
    ============================================================================ */
 (() => {
 'use strict';
@@ -311,7 +324,8 @@ const E = P.elements, MD = P.model, FAST = !!window.__fast, $ = s => document.qu
 const KEY = 'cosmic-atlas-green-star-v3';
 const key = (a, b) => a < b ? a + '|' + b : b + '|' + a;
 const REC = {}; for (const r of P.recipes) REC[key(r.a, r.b)] = r;
-const BLK = {}; for (const b of (P.blocks || [])) BLK[key(b.a, b.b)] = b.msg;
+const BLK = {}; for (const b of (P.blocks || [])) BLK[key(b.a, b.b)] = b;
+const SAME = { msg: '색은 그대로다.', en: { msg: 'The colour stays the same.' } };
 const MATS = P.mats, LATER = P.later || [], ALLM = MATS.concat(LATER);
 const STATES = Object.keys(MD.bands), START = 'wd';
 const endOf = s => { const r = REC[key(s, P.eye)]; return r ? r.out : null; };
@@ -319,7 +333,64 @@ const TARGET_STATE = STATES.find(s => endOf(s) === P.target);
 const PHEN = Object.keys(E).filter(k => E[k].kind === 'mid').concat('sink');
 const ENDS = Object.keys(E).filter(k => E[k].kind === 'end');
 const DEX_TOTAL = PHEN.length + ENDS.length;
-const info = id => id === 'sink' ? P.sink : E[id];
+
+/* ---------- 언어 ---------- */
+const langNow = () => document.documentElement.getAttribute('data-lang') === 'en' ? 'en' : 'ko';
+let LANG = langNow();
+const loc = o => LANG === 'en' && o && o.en ? Object.assign({}, o, o.en) : o;      // planet.json 의 en 필드를 덮어쓴 사본
+const info = id => loc(id === 'sink' ? P.sink : E[id]);
+const bmsg = b => loc(b).msg;
+const NEXT_BTN = '<button type="button" class="big next" id="next">게임 목록 →</button>';      // 사이트 빌드가 마지막 열린 행성에서는 이 글을 '게임 목록 →' 으로 바꾼다
+const UI = {
+  ko: {
+    hint: '힌트', book: '도감', undo: '되돌리기', restart: '처음부터', nowLb: '눈에 보이는 색', near: '가까움', stageAria: '별. 재료를 여기에 넣는다', trayAria: '재료',
+    violet: '보라', blue: '파랑', green: '초록', yellow: '노랑', orange: '주황', red: '빨강',
+    gaugeLow: '금속 · 거의 가라앉았다', gaugeOn: '금속 · 가라앉는 중', tagHe: '헬륨 대기 · 물만큼 조밀', tagH: '수소 · 맨 위', tagC: '탄소 분자 C₂',
+    goalFree: '자유 실험 · 목표', dropTip: '재료를 별에 넣어 보자 ↓', matAria: n => `${n} 넣기`, lockAria: '완성하면 열리는 재료', lockName: '완성 뒤',
+    eat: { Na: '나트륨이 노랑·주황을 삼켰다', Ca: '칼슘이 보라를 삼켰다', 'C₂': 'C₂가 파랑·초록·노랑을 삼켰다', 'H₂': '빨강 쪽이 지워졌다', H: '가는 수소선 · 색은 그대로' },
+    flCool: '수십억 년 · 식는다', flTime: '시간이 흐른다', flSink: '금속이 가라앉는다', flTide: '조석력에 부서졌다!', flSame: '색은 거의 그대로', flThin: '금속선이 가늘다',
+    flDense: '대기가 눌려 조밀해진다', flHtop: '수소가 맨 위에 뜬다', flGone: '흩어졌다', flSunk: '금속이 다 가라앉았다',
+    now: { time: '수십억 년이 흐른다…', rock: '별 가까이 다가온다…', he: '별로 흘러든다…', h: '별로 흘러든다…', c: '별 속에서 올라온다…' }, nowSink: ['금속 ·', '다 가라앉는다…'],
+    noneT: '아무 일도 없다.', noneS: (st, mn, m) => `지금 이 별(${st})에는 ${mn}${m === 'time' ? '이' : m === 'rock' ? '이' : '가'} 통하지 않는다. 되돌리기(↶)나 다른 재료를 써 보자.`,
+    goUndo: ' 되돌리기(↶)로 돌아가자.', goRestart: ' 처음부터(↺) 다시 해 보자.',
+    starCol: (cn, real) => `<b>별 색 · ${cn}</b> — 실제 예: ${real}`, sameB: '색은 그대로.', newCol: '새 별 색', newFound: '새 발견', realEx: '실제 예: ',
+    why: '왜 초록이 됐을까? →', go: '계속', sameT: '색은 그대로 ·', newT: '새 발견 · ',
+    sunkT: '금속이 가라앉았다 ·', sunkS: '색이 돌아왔다. 암석 행성을 다시 넣으면 다시 보인다.', undoT: '한 단계 되돌렸다 ·', restartT: '처음부터 ·',
+    hints: { time: '시간을 넣어 별을 식혀 보자.', rock: '암석 행성을 별에 떨어뜨려 보자.', he: '헬륨을 넣어 대기를 눌러 보자.', h: '수소를 넣어 보자.', c: '탄소를 넣어 보자.', undo: '이 별에서는 더 갈 곳이 없다. 되돌리기(↶)를 누르자.', restart: '처음부터(↺) 다시 해 보자.' },
+    hintNew: ' 아직 못 본 현상이 나온다.', allT: '전부 찾았다.', allS: '도감이 가득 찼다.', hintT: '힌트 ·',
+    freeT: names => '자유 실험 · 새 재료 ' + names, freeS: n => `다른 색 별도 만들어 보자. 금속은 곧 가라앉는다. 도감 ${n}.`,
+    pill: '성공 · 다음 행성', q: '왜 초록이 됐을까?',
+    sc: [['1 식었다', '수십억 년 식어 약 4,000 °C. 이 별빛은 원래 주황이다.'], ['2 금속이 떨어졌다', '부서진 행성의 나트륨·칼슘이 조밀한 헬륨 대기에 섞였다.'], ['3 빨강·보라가 지워졌다', '나트륨이 주황·빨강을, 칼슘이 보라를 삼켜 연두가 남았다.']],
+    real: '다른 색이 지워져 초록이 남았다. 스펙트럼으로 <b>계산한 색</b>이다.', free: '자유 실험', winAria: '성공',
+    unkEnd: '아직 못 본 별 색', unkPhen: '아직 못 본 현상', close: '닫기', bkEnds: '별 색', bkEndsNote: ' — 실제 백색왜성의 색', bkPhen: '현상',
+    startFreeT: '자유 실험 ·', startT: '뜨거운 백색왜성 ·', startFreeS: '재료를 넣어 못 본 별 색을 찾아보자. 막히면 힌트.', startS: '재료를 별에 끌어 넣거나 눌러 보자. 별빛이 어떻게 변할까?'
+  },
+  en: {
+    hint: 'Hint', book: 'Collection', undo: 'Undo', restart: 'Restart', nowLb: 'You see', near: 'Closeness', stageAria: 'The star. Drop ingredients here', trayAria: 'Ingredients',
+    violet: 'Violet', blue: 'Blue', green: 'Green', yellow: 'Yellow', orange: 'Orange', red: 'Red',
+    gaugeLow: 'Metals · almost sunk', gaugeOn: 'Metals · sinking', tagHe: 'Helium · dense as water', tagH: 'Hydrogen · on top', tagC: 'Carbon molecules C₂',
+    goalFree: 'Free play · goal', dropTip: 'Drop an ingredient on the star ↓', matAria: n => `Add ${n.toLowerCase()}`, lockAria: 'Ingredient that unlocks when you finish', lockName: 'Later',
+    eat: { Na: 'Sodium absorbed yellow and orange', Ca: 'Calcium absorbed violet', 'C₂': 'C₂ absorbed blue, green, yellow', 'H₂': 'The red end is absorbed', H: 'Thin hydrogen lines · same colour' },
+    flCool: 'Billions of years · cooling', flTime: 'Time passes', flSink: 'Metals are sinking', flTide: 'Torn apart by tides!', flSame: 'Colour barely changes', flThin: 'Metal lines are thin',
+    flDense: 'The atmosphere is squeezed dense', flHtop: 'Hydrogen floats on top', flGone: 'It drifted away', flSunk: 'The metals have all sunk',
+    now: { time: 'Billions of years go by…', rock: 'It drifts close to the star…', he: 'It flows onto the star…', h: 'It flows onto the star…', c: 'It rises from inside the star…' }, nowSink: ['Metals ·', 'the last of them sink…'],
+    noneT: 'Nothing happens.', noneS: (st, mn) => `${mn} has no effect on this star right now. Try undo (↶) or another ingredient.`,
+    goUndo: ' Tap undo (↶) to go back.', goRestart: ' Tap restart (↺) to try again.',
+    starCol: (cn, real) => `<b>Star colour · ${cn}</b> — real example: ${real}`, sameB: 'Colour unchanged.', newCol: 'New star colour', newFound: 'New discovery', realEx: 'Real example: ',
+    why: 'Why is it green? →', go: 'Continue', sameT: 'Colour unchanged ·', newT: 'New · ',
+    sunkT: 'The metals sank ·', sunkS: 'The colour is back. Drop the rocky planet again to bring them back.', undoT: 'Went back one step ·', restartT: 'Restarted ·',
+    hints: { time: 'Add time to cool the star.', rock: 'Drop the rocky planet onto the star.', he: 'Add helium to squeeze the atmosphere.', h: 'Try adding hydrogen.', c: 'Try adding carbon.', undo: 'This star has nowhere else to go. Tap undo (↶).', restart: 'Tap restart (↺) and try again.' },
+    hintNew: ' Something new will happen.', allT: 'All found.', allS: 'The collection is complete.', hintT: 'Hint ·',
+    freeT: names => 'Free play · new ingredients: ' + names.toLowerCase(), freeS: n => `Make stars of other colours. Metals sink soon. Collection ${n}.`,
+    pill: 'Solved · next planet', q: 'Why did it turn green?',
+    sc: [['1 It cooled', 'Billions of years of cooling: about 4,000 °C. This starlight is naturally orange.'], ['2 Metals fell in', 'Sodium and calcium from a shattered planet mixed into the dense helium atmosphere.'], ['3 Red and violet erased', 'Sodium absorbed orange and red, calcium absorbed violet. Yellow-green was left.']],
+    real: 'The other colours were removed, leaving green. It is a <b>computed colour</b> from the spectrum.', free: 'Free play', winAria: 'Solved',
+    unkEnd: 'Star colour not seen yet', unkPhen: 'Phenomenon not seen yet', close: 'Close', bkEnds: 'Star colours', bkEndsNote: ' — colours of real white dwarfs', bkPhen: 'Phenomena',
+    startFreeT: 'Free play ·', startT: 'Hot white dwarf ·', startFreeS: 'Add ingredients to find star colours you have not seen. Stuck? Tap Hint.', startS: 'Drag an ingredient onto the star, or tap it. How will the starlight change?'
+  }
+};
+const T = (k, ...a) => { const v = UI[LANG][k]; return typeof v === 'function' ? v(...a) : v; };
+const nextBtn = () => LANG === 'en' ? NEXT_BTN.replace(/>[^<]*</, '>' + (/다음 행성/.test(NEXT_BTN) ? 'Next planet →' : 'All games →') + '<') : NEXT_BTN;
 const look = s => MD.look[s] || {};
 const metalOf = s => look(s).metal || 0;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, p) => a + (b - a) * p;
@@ -338,7 +409,7 @@ function trans(S, m) {      // → {to, block, none, why, ev:[새로 일어난 �
   if (m === 'rock') {
     const r1 = REC[key(S, 'rock')]; if (!r1) return { to: S, none: true, ev };
     ev.push('debris'); why = r1.why;
-    if (r1.out === 'debris') { const r2 = REC[key(S, 'debris')]; if (r2) { to = r2.out; why = r2.why; } else block = BLK[key(S, 'debris')] || '색은 그대로다.'; }
+    if (r1.out === 'debris') { const r2 = REC[key(S, 'debris')]; if (r2) { to = r2.out; why = r2.why; } else block = BLK[key(S, 'debris')] || SAME; }
     else to = r1.out;
   } else {
     const r = REC[key(S, m)];
@@ -586,10 +657,13 @@ function float(txt, cls) {
   for (const o of box.querySelectorAll(cls ? '.fl.b' : '.fl:not(.b)')) o.remove();
   const f = document.createElement('div'); f.className = 'fl' + (cls ? ' ' + cls : ''); f.textContent = txt; box.appendChild(f); setTimeout(() => f.remove(), 1500);
 }
-function toast(o) {
+let lastToast = null;
+const val = x => typeof x === 'function' ? x() : x;
+function toast(o, again) {      // o.t · o.s 는 글 또는 글을 돌려주는 함수(언어가 바뀌면 다시 부른다)
+  lastToast = o; const t = val(o.t), s = val(o.s);
   toastEl.className = o.warn ? 'warn' : o.gold ? 'gold' : '';
-  toastEl.innerHTML = (o.id ? pic(o.id) : '') + `<p><b>${o.t}</b>${o.s ? ' ' + o.s : ''}</p>`; paint(toastEl);
-  void toastEl.offsetWidth; toastEl.classList.add('flash');
+  toastEl.innerHTML = (o.id ? pic(o.id) : '') + `<p><b>${t}</b>${s ? ' ' + s : ''}</p>`; paint(toastEl);
+  if (!again) { void toastEl.offsetWidth; toastEl.classList.add('flash'); }
 }
 
 /* ---------- 화면 갱신 ---------- */
@@ -604,61 +678,62 @@ function renderHud() {
   }
   const g = $('#gauge'), on = !!metalOf(cur) && !busy;
   g.classList.toggle('on', on);
-  if (on) { $('#gaugeFill').style.width = Math.round(gauge * 100) + '%'; g.classList.toggle('low', gauge < 0.3); $('#gaugeLb').textContent = gauge < 0.3 ? '금속 · 거의 가라앉았다' : '금속 · 가라앉는 중'; }
+  if (on) { $('#gaugeFill').style.width = Math.round(gauge * 100) + '%'; g.classList.toggle('low', gauge < 0.3); $('#gaugeLb').textContent = T(gauge < 0.3 ? 'gaugeLow' : 'gaugeOn'); }
 }
 function renderState() {
-  $('#stName').textContent = E[cur].n; $('#nowName').textContent = E[endOf(cur)].cn;
+  $('#stName').textContent = info(cur).n; $('#nowName').textContent = info(endOf(cur)).cn;
   const L = look(cur), tg = [];
-  if (L.he) tg.push('<span class="he">헬륨 대기 · 물만큼 조밀</span>'); if (L.h) tg.push('<span class="h">수소 · 맨 위</span>'); if (L.soot) tg.push('<span class="c">탄소 분자 C₂</span>');
+  if (L.he) tg.push(`<span class="he">${T('tagHe')}</span>`); if (L.h) tg.push(`<span class="h">${T('tagH')}</span>`); if (L.soot) tg.push(`<span class="c">${T('tagC')}</span>`);
   $('#tags').innerHTML = tg.join('');
   const seen = new Set(), lb = [];
   for (const b of MD.bands[cur]) { if (seen.has(b[4])) continue; seen.add(b[4]); lb.push(`<span style="left:${clamp((b[0] - P.spec.lo) / (P.spec.hi - P.spec.lo) * 100, 5, 94).toFixed(1)}%">${b[4]}</span>`); }
   $('#specLb').innerHTML = lb.join('');
   $('#dexN').textContent = dex.size + '/' + DEX_TOTAL;
   $('#undoBtn').disabled = !prev;
-  $('#goalLb').textContent = SAVE.clear ? '자유 실험 · 목표' : P.goalText;
-  $('#dropTip').textContent = acted ? '' : '재료를 별에 넣어 보자 ↓';
+  $('#goalLb').textContent = SAVE.clear ? T('goalFree') : loc(P).goalText;
+  $('#dropTip').textContent = acted ? '' : T('dropTip');
   lastHex = ''; renderHud();
 }
 function renderTray() {
   tray.innerHTML = ALLM.map(id => avail().includes(id)
-    ? `<button type="button" class="mat" data-id="${id}" aria-label="${E[id].n} 넣기"><canvas width="${IC}" height="${IC}"></canvas><span class="n">${E[id].n}</span></button>`
-    : `<div class="mat lock" aria-label="완성하면 열리는 재료"><i>?</i><span class="n">완성 뒤</span></div>`).join('');
+    ? `<button type="button" class="mat" data-id="${id}" aria-label="${T('matAria', info(id).n)}"><canvas width="${IC}" height="${IC}"></canvas><span class="n">${info(id).n}</span></button>`
+    : `<div class="mat lock" role="img" aria-label="${T('lockAria')}"><i>?</i><span class="n">${T('lockName')}</span></div>`).join('');
   for (const b of tray.querySelectorAll('.mat[data-id]')) drawMat(b.querySelector('canvas'), b.dataset.id);
   markHint();
 }
 function markHint() {
-  for (const b of tray.querySelectorAll('.mat')) b.classList.toggle('guide', !!hint && b.dataset.id === hint);
+  const first = !acted && !SAVE.clear && dex.size <= 1 ? nextHint() : null;      // 처음 온 사람: 첫 재료 위에 화살표(첫 재료를 넣으면 사라진다)
+  for (const b of tray.querySelectorAll('.mat')) { b.classList.toggle('guide', !!hint && b.dataset.id === hint); b.classList.toggle('first', !!first && b.dataset.id === first); }
   $('#undoBtn').classList.toggle('guide', hint === 'undo'); $('#restart').classList.toggle('guide', hint === 'restart');
 }
 function wiggle(el, cls) { if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
 const matEl = id => id === 'undo' ? $('#undoBtn') : id === 'restart' ? $('#restart') : tray.querySelector(`.mat[data-id="${id}"]`);
 
 /* ---------- 사건 연출 (0.6~1.2초) ---------- */
-const EAT = { Na: '나트륨이 노랑·주황을 삼켰다', Ca: '칼슘이 보라를 삼켰다', 'C₂': 'C₂가 파랑·초록·노랑을 삼켰다', 'H₂': '빨강 쪽이 지워졌다', H: '가는 수소선 · 색은 그대로' };
+const eat = n => T('eat')[n] || '';
 async function play(S, m, R) {
   const a = tv(S), b = tv(R.to), ok = R.to !== S;
   if (m === 'time') {
     if (!ok) { await tween(450, p => { fx = { t: 'time', p: p * 0.5 }; }); fx = null; return; }
-    float(a.T !== b.T ? '수십억 년 · 식는다' : '시간이 흐른다');
-    if (metalOf(S)) float('금속이 가라앉는다', 'b');
+    float(T(a.T !== b.T ? 'flCool' : 'flTime'));
+    if (metalOf(S)) float(T('flSink'), 'b');
     await tween(1100, p => { fx = { t: 'time', p }; V = mixView(a, b, ease(p)); V.fall = metalOf(S) ? p : 0; });
   } else if (m === 'rock') {
     if (R.none) return;
     let said = false;
-    await tween(700, p => { fx = { t: 'rock', p }; if (p > 0.36 && !said) { said = true; float('조석력에 부서졌다!'); stage.classList.remove('shake'); void stage.offsetWidth; stage.classList.add('shake'); } V = mixView(a, a, 1); V.metal = Math.max(a.metal, clamp((p - 0.75) / 0.25, 0, 1) * 0.8); });
+    await tween(700, p => { fx = { t: 'rock', p }; if (p > 0.36 && !said) { said = true; float(T('flTide')); stage.classList.remove('shake'); void stage.offsetWidth; stage.classList.add('shake'); } V = mixView(a, a, 1); V.metal = Math.max(a.metal, clamp((p - 0.75) / 0.25, 0, 1) * 0.8); });
     fx = null;
     if (ok) {
       const names = b.bands.map(o => o.n), thinLine = b.bands.every(o => o.l < 3 && o.r < 3); let said2 = -1;
-      await tween(500, p => { V = mixView(a, b, p, true); V.metal = Math.max(V.metal, 0.8); const i = p < 0.45 ? 0 : 1; if (i !== said2) { said2 = i; float(thinLine ? (i ? '색은 거의 그대로' : '금속선이 가늘다') : (EAT[names[i]] || ''), 'b'); } });
+      await tween(500, p => { V = mixView(a, b, p, true); V.metal = Math.max(V.metal, 0.8); const i = p < 0.45 ? 0 : 1; if (i !== said2) { said2 = i; float(thinLine ? T(i ? 'flSame' : 'flThin') : eat(names[i]), 'b'); } });
     } else await tween(450, p => { V = mixView(a, a, 1); V.metal = 0.8 * (1 - p); V.fall = p; });
   } else {
     if (R.none) return;
     let said = false;
     await tween(ok ? 950 : 650, p => {
       fx = { t: 'gas', m, p, ok };
-      if (ok) { const q = clamp((p - 0.5) / 0.5, 0, 1); V = mixView(a, b, q, true); if (m === 'he') V.he = clamp(p / 0.55, 0, 1) * 0.15 + ease(q) * 0.85; if (q > 0.05 && !said) { said = true; float(m === 'he' ? '대기가 눌려 조밀해진다' : m === 'h' && !look(S).he ? '수소가 맨 위에 뜬다' : (EAT[(b.bands[0] || {}).n] || ''), m === 'he' ? '' : 'b'); } }
-      else if (p > 0.5 && !said) { said = true; float('흩어졌다'); }
+      if (ok) { const q = clamp((p - 0.5) / 0.5, 0, 1); V = mixView(a, b, q, true); if (m === 'he') V.he = clamp(p / 0.55, 0, 1) * 0.15 + ease(q) * 0.85; if (q > 0.05 && !said) { said = true; float(m === 'he' ? T('flDense') : m === 'h' && !look(S).he ? T('flHtop') : eat((b.bands[0] || {}).n), m === 'he' ? '' : 'b'); } }
+      else if (p > 0.5 && !said) { said = true; float(T('flGone')); }
     });
   }
   fx = null; V = tv(R.to);
@@ -667,12 +742,17 @@ async function play(S, m, R) {
 /* ---------- 재료 넣기 ---------- */
 async function apply(m) {
   if (busy || modal() || !avail().includes(m)) return null;
-  busy = true; last = performance.now(); hint = null; markHint(); acted = true;
+  busy = true; last = performance.now(); hint = null; acted = true; markHint();
   const S = cur, R = trans(S, m);
-  renderHud();
+  toast({ t: () => info(m).n + ' ·', s: () => T('now')[m] });      // 연출 동안: 지금 일어나는 일 한 줄(직전 문구를 남기지 않는다)
+  renderState();
   await play(S, m, R);
   busy = false;
-  if (R.none) { wiggle(matEl(m), 'shake'); toast({ warn: true, t: '아무 일도 없다.', s: `지금 이 별(${E[S].n})에는 ${E[m].n}${m === 'time' ? '이' : m === 'rock' ? '이' : '가'} 통하지 않는다. 되돌리기(↶)나 다른 재료를 써 보자.` }); renderState(); return R; }
+  if (R.none) {      // 조합표에 없는 걸음. 수소·탄소를 넣은 별은 왜 그런지 한 줄(planet.json idle) + 돌아가는 길
+    const row = (P.idle && P.idle.map[S]) || null, ln = row && P.idle.lines[row[m] || row['*']], back = !!prev;
+    wiggle(matEl(m), 'shake'); wiggle(matEl(back ? 'undo' : 'restart'), 'nudge');
+    toast({ warn: true, t: () => T('noneT'), s: () => ln ? ln[LANG] + T(back ? 'goUndo' : 'goRestart') : T('noneS', info(S).n, info(m).n, m) }); renderState(); return R;
+  }
   if (R.to !== S) { prev = S; cur = R.to; if (metalOf(cur)) gauge = 1; }
   V = tv(cur);
   finish(S, m, R);
@@ -687,31 +767,37 @@ function finish(S, m, R) {      // 발견 기록 → 발견 카드(처음) 또�
   SAVE.dex = [...dex]; save(); renderState();
   if (R.block != null && R.to === S) {
     wiggle(matEl(m), 'shake');
-    if (!fresh.length) { toast({ warn: true, t: E[m].n + ' ·', s: R.block }); return; }
+    if (!fresh.length) { toast({ warn: true, t: () => info(m).n + ' ·', s: () => bmsg(R.block) }); return; }
   }
   if (fresh.length) { showFound(fresh, R, win); return; }
   const main = R.to !== S ? cur : R.ev[0];
-  if (main) toast({ id: main, t: info(main).n + ' ·', s: info(main).line || info(main).why });
+  if (main) toast({ id: main, t: () => info(main).n + ' ·', s: () => info(main).line || info(main).why });
   if (win) showWin();
 }
 
 /* ---------- 발견 카드 ---------- */
-let foundThen = null, foundAt = 0;
+let foundThen = null, foundAt = 0, foundArg = null;
 function showFound(ids, R, win) {
   const order = id => id === cur && E[id].kind === 'mid' ? 0 : id === 'debris' ? 1 : id === 'sink' ? 2 : E[id] && E[id].kind === 'mid' ? 3 : 4;
   ids = ids.slice().sort((a, b) => order(a) - order(b));
-  const main = ids[0], e = info(main), isEnd = E[main] && E[main].kind === 'end';
+  foundArg = { ids, R, win }; renderFound();
+  found.classList.add('show'); foundAt = performance.now(); foundThen = win ? showWin : null;
+  const main = ids[0];
+  if (R && R.block != null && R.to === cur) toast({ warn: true, t: () => T('sameT'), s: () => bmsg(R.block) }); else toast({ id: main, gold: true, t: () => T('newT') + info(main).n, s: () => info(main).line || info(main).why });
+}
+function renderFound() {      // 카드 글(언어가 바뀌면 다시 그린다)
+  const { ids, R, win } = foundArg, main = ids[0], e = info(main), isEnd = E[main] && E[main].kind === 'end';
   const rows = ids.slice(1).map(id => { const o = info(id); return E[id] && E[id].kind === 'end'
-    ? `<div>${pic(id)}<span><b>별 색 · ${o.cn}</b> — 실제 예: ${o.real}</span></div>`
+    ? `<div>${pic(id)}<span>${T('starCol', o.cn, o.real)}</span></div>`
     : `<div>${pic(id)}<span><b>${o.n}</b> — ${o.line || o.why}</span></div>`; }).join('');
-  const blockRow = R && R.block != null && R.to === cur && !ids.includes(cur) ? `<div><i></i><span><b>색은 그대로.</b> ${R.block}</span></div>` : '';
-  found.innerHTML = `<div class="dc"><span class="tg">${isEnd ? '새 별 색' : '새 발견'}</span><canvas class="pic" width="48" height="48" data-pic="${main}"></canvas>
-    <h3>${e.n}<small>${isEnd ? '실제 예: ' + e.real : e.v}</small></h3><p class="ln">${isEnd ? e.why : (e.line || e.why)}</p>
+  const blockRow = R && R.block != null && R.to === cur && !ids.includes(cur) ? `<div><i></i><span><b>${T('sameB')}</b> ${bmsg(R.block)}</span></div>` : '';
+  found.setAttribute('aria-label', T(isEnd ? 'newCol' : 'newFound'));
+  found.innerHTML = `<div class="dc"><span class="tg">${T(isEnd ? 'newCol' : 'newFound')}</span><canvas class="pic" width="48" height="48" data-pic="${main}"></canvas>
+    <h3>${e.n}<small>${isEnd ? T('realEx') + e.real : e.v}</small></h3><p class="ln">${isEnd ? e.why : (e.line || e.why)}</p>
     ${rows || blockRow ? `<div class="ex">${rows}${blockRow}</div>` : ''}
-    <span class="dn">도감 <b>${dex.size}/${DEX_TOTAL}</b></span>
-    <button type="button" class="ok">${win ? '왜 초록이 됐을까? →' : '계속'}</button></div>`;
-  paint(found); found.classList.add('show'); foundAt = performance.now(); foundThen = win ? showWin : null;
-  if (R && R.block != null && R.to === cur) toast({ warn: true, t: '색은 그대로 ·', s: R.block }); else toast({ id: main, gold: true, t: '새 발견 · ' + e.n, s: e.line || e.why });
+    <span class="dn">${T('book')} <b>${dex.size}/${DEX_TOTAL}</b></span>
+    <button type="button" class="ok">${T(win ? 'why' : 'go')}</button></div>`;
+  paint(found);
 }
 function closeFound() { if (!found.classList.contains('show') || performance.now() - foundAt < 220) return;   // 재료를 누른 그 손가락의 click 이 카드를 닫지 않게
   found.classList.remove('show'); last = performance.now(); const f = foundThen; foundThen = null; if (f) f(); }
@@ -721,23 +807,23 @@ found.addEventListener('click', closeFound);
 async function autoSink() {
   const S = cur, to = P.sink.map[S]; if (!to || busy) return;
   busy = true; const a = shown(), b = tv(to); a.fall = 0;
-  float('금속이 다 가라앉았다', 'b');
+  float(T('flSunk'), 'b'); toast({ t: () => T('nowSink')[0], s: () => T('nowSink')[1] });
   await tween(700, p => { V = mixView(a, b, p); V.fall = 0.5 + p * 0.5; });
   busy = false; prev = S; cur = to; V = tv(cur); gauge = 1;
   const fresh = ['sink', endOf(cur)].filter(id => !dex.has(id)); for (const id of fresh) dex.add(id);
   SAVE.dex = [...dex]; save(); renderState();
   if (fresh.length) showFound(fresh, null, false);
-  else toast({ id: 'sink', t: '금속이 가라앉았다 ·', s: '색이 돌아왔다. 암석 행성을 다시 넣으면 다시 보인다.' });
+  else toast({ id: 'sink', t: () => T('sunkT'), s: () => T('sunkS') });
 }
 
 /* ---------- 되돌리기 · 처음부터 ---------- */
 async function jump(to, msg) {
   if (busy || modal()) return; busy = true; hint = null; markHint(); last = performance.now();
   const a = V, b = tv(to); await tween(280, p => { V = mixView(a, b, p); });
-  busy = false; cur = to; V = b; gauge = 1; renderState(); toast({ id: cur, t: msg, s: E[cur].n + ' · ' + fmtK(V.T) });
+  busy = false; cur = to; V = b; gauge = 1; renderState(); const at = cur; toast({ id: at, t: () => T(msg), s: () => info(at).n + ' · ' + fmtK(Tof(at)) });
 }
-$('#undoBtn').addEventListener('click', () => { if (!prev) return; const to = prev; prev = null; jump(to, '한 단계 되돌렸다 ·'); });
-$('#restart').addEventListener('click', () => { prev = null; wonRun = false; jump(START, '처음부터 ·'); });
+$('#undoBtn').addEventListener('click', () => { if (!prev) return; const to = prev; prev = null; jump(to, 'undoT'); });
+$('#restart').addEventListener('click', () => { prev = null; wonRun = false; jump(START, 'restartT'); });
 
 /* ---------- 끌기 + 탭 (재료에만 touch-action:none) ---------- */
 let drag = null;
@@ -768,12 +854,12 @@ window.addEventListener('pointercancel', ev => endDrag(ev, true));
 document.addEventListener('pointerdown', () => { last = performance.now(); }, true);
 
 /* ---------- 힌트 ---------- */
-const HINT_TXT = { time: '시간을 넣어 별을 식혀 보자.', rock: '암석 행성을 별에 떨어뜨려 보자.', he: '헬륨을 넣어 대기를 눌러 보자.', h: '수소를 넣어 보자.', c: '탄소를 넣어 보자.', undo: '이 별에서는 더 갈 곳이 없다. 되돌리기(↶)를 누르자.', restart: '처음부터(↺) 다시 해 보자.' };
 function showHint() {
   if (busy || modal()) return; const h = nextHint(); last = performance.now();
-  if (!h) { toast({ gold: true, t: '전부 찾았다.', s: '도감이 가득 찼다.' }); return; }
+  if (!h) { toast({ gold: true, t: () => T('allT'), s: () => T('allS') }); return; }
   hint = h; markHint(); wiggle(matEl(h), 'nudge');
-  toast({ gold: true, t: '힌트 ·', s: HINT_TXT[h] + (wonRun || SAVE.clear && h !== 'undo' && h !== 'restart' ? ' 아직 못 본 현상이 나온다.' : '') });
+  const more = wonRun || SAVE.clear && h !== 'undo' && h !== 'restart';
+  toast({ gold: true, t: () => T('hintT'), s: () => T('hints')[h] + (more ? T('hintNew') : '') });
 }
 $('#hintBtn').addEventListener('click', showHint);
 setInterval(() => {      // 10초 멈추면 다음 재료가 살짝 흔들린다
@@ -783,22 +869,22 @@ setInterval(() => {      // 10초 멈추면 다음 재료가 살짝 흔들린다
 
 /* ---------- 성공: 왜 초록이 됐을까 (3장면 다시보기) ---------- */
 let scenes = null;
-function closeSheet() { sheet.classList.remove('show'); scenes = null; last = performance.now(); }
-function unlockMore() { if (SAVE.more) return; SAVE.more = true; save(); renderTray(); renderState(); toast({ gold: true, t: '자유 실험 · 새 재료 ' + LATER.map(id => E[id].n).join(' · '), s: `다른 색 별도 만들어 보자. 금속은 곧 가라앉는다. 도감 ${dex.size}/${DEX_TOTAL}.` }); }
+let sheetKind = null;      // 'win' | 'book' (언어가 바뀌면 열린 시트를 다시 그린다)
+function closeSheet() { sheet.classList.remove('show'); scenes = null; sheetKind = null; last = performance.now(); }
+function unlockMore() { if (SAVE.more) return; SAVE.more = true; save(); renderTray(); renderState(); const n = dex.size + '/' + DEX_TOTAL; toast({ gold: true, t: () => T('freeT', LATER.map(id => info(id).n).join(' · ')), s: () => T('freeS', n) }); }
 function showWin() {
-  const e = E[P.target];
+  const e = info(P.target), keep = sheetKind === 'win' && scenes ? scenes.t0 : 0;
+  sheet.setAttribute('aria-label', T('winAria'));
   sheetIn.innerHTML = `
-    <div class="shTop"><span class="pill">성공 · 다음 행성</span><span class="shName">${e.n} · ${e.real}</span></div>
-    <p class="q">왜 초록이 됐을까?</p>
-    <div class="scenes">
-      <div class="sc"><canvas class="s1" width="60" height="40"></canvas><canvas class="s2" width="60" height="16"></canvas><b>1 식었다</b><p>수십억 년 식어 약 4,000 °C. 이 별빛은 원래 주황이다.</p></div>
-      <div class="sc"><canvas class="s1" width="60" height="40"></canvas><canvas class="s2" width="60" height="16"></canvas><b>2 금속이 떨어졌다</b><p>부서진 행성의 나트륨·칼슘이 조밀한 헬륨 대기에 섞였다.</p></div>
-      <div class="sc"><canvas class="s1" width="60" height="40"></canvas><canvas class="s2" width="60" height="16"></canvas><b>3 빨강·보라가 지워졌다</b><p>나트륨이 주황·빨강을, 칼슘이 보라를 삼켜 연두가 남았다.</p></div>
+    <div class="shTop"><span class="pill">${T('pill')}</span><span class="shName">${e.n} · ${e.real}</span></div>
+    <p class="q">${T('q')}</p>
+    <div class="scenes">${T('sc').map(([b, p]) => `
+      <div class="sc"><canvas class="s1" width="60" height="40"></canvas><canvas class="s2" width="60" height="16"></canvas><b>${b}</b><p>${p}</p></div>`).join('')}
     </div>
-    <p class="real">${e.facts.join(' · ')}. 별이 초록빛을 내는 것이 아니라, 다른 색이 지워진 것이다. 사진이 아니라 스펙트럼으로 <b>계산한 색</b>이다. <span style="color:#8d88a8">${e.src}</span></p>
-    <div class="btns"><button type="button" class="big next" id="next">게임 목록 →</button><button type="button" class="big sub" id="again">자유 실험</button></div>`;
-  scenes = { t0: performance.now(), els: [...sheetIn.querySelectorAll('.sc')] };
-  drawScenes(performance.now()); sheet.classList.add('show'); sheet.scrollTop = 0;
+    <p class="real">${e.facts.join(' · ')}. ${T('real')} <span style="color:#8d88a8">${e.src}</span></p>
+    <div class="btns">${nextBtn()}<button type="button" class="big sub" id="again">${T('free')}</button></div>`;
+  scenes = { t0: keep || performance.now(), els: [...sheetIn.querySelectorAll('.sc')] };
+  drawScenes(performance.now()); sheet.classList.add('show'); if (!keep) sheet.scrollTop = 0; sheetKind = 'win';
   $('#again').addEventListener('click', () => { closeSheet(); unlockMore(); });
   $('#next').addEventListener('click', () => { closeSheet(); unlockMore(); });   // 사이트에서는 다음 행성으로 넘어간다
 }
@@ -820,12 +906,13 @@ function showBook() {
   if (busy) return;
   const row = id => { const o = info(id), end = E[id] && E[id].kind === 'end';
     return dex.has(id) ? `<div class="bk">${pic(id)}<div><span class="bn">${o.n}<small>${end ? o.real : o.v}</small></span><span class="bh">${end ? o.why : (o.line || '')}</span>${end ? '' : `<span class="bw">${o.why}</span>`}<span class="bw"><em>${o.src || ''}</em></span></div></div>`
-      : `<div class="bk unk"><i>?</i>${end ? '아직 못 본 별 색' : '아직 못 본 현상'}</div>`; };
+      : `<div class="bk unk"><i>?</i>${T(end ? 'unkEnd' : 'unkPhen')}</div>`; };
   const nP = PHEN.filter(id => dex.has(id)).length, nE = ENDS.filter(id => dex.has(id)).length;
-  sheetIn.innerHTML = `<div class="shTop"><span class="shName">도감 ${dex.size}/${DEX_TOTAL}</span><button type="button" class="x" id="bookX" aria-label="닫기">✕</button></div>
-    <h4>별 색 <b>${nE}/${ENDS.length}</b> — 실제 백색왜성의 색</h4><div class="book">${ENDS.map(row).join('')}</div>
-    <h4>현상 <b>${nP}/${PHEN.length}</b></h4><div class="book">${PHEN.map(row).join('')}</div><div class="pad"></div>`;
-  paint(sheetIn); scenes = null; sheet.classList.add('show'); sheet.scrollTop = 0;
+  sheet.setAttribute('aria-label', T('book'));
+  sheetIn.innerHTML = `<div class="shTop"><span class="shName">${T('book')} ${dex.size}/${DEX_TOTAL}</span><button type="button" class="x" id="bookX" aria-label="${T('close')}">✕</button></div>
+    <h4>${T('bkEnds')} <b>${nE}/${ENDS.length}</b>${T('bkEndsNote')}</h4><div class="book">${ENDS.map(row).join('')}</div>
+    <h4>${T('bkPhen')} <b>${nP}/${PHEN.length}</b></h4><div class="book">${PHEN.map(row).join('')}</div><div class="pad"></div>`;
+  paint(sheetIn); scenes = null; sheet.classList.add('show'); if (sheetKind !== 'book') sheet.scrollTop = 0; sheetKind = 'book';
   $('#bookX').addEventListener('click', closeSheet);
 }
 $('#bookBtn').addEventListener('click', () => sheet.classList.contains('show') ? closeSheet() : showBook());
@@ -852,14 +939,27 @@ function frame(now) {
 window.addEventListener('resize', fit);
 
 /* ---------- 시작 ---------- */
-$('#lvlNum').textContent = P.num; $('#lvlName').textContent = P.title;
-$('#goalChip').style.background = hex(TARGET_RGB); $('#goalName').textContent = E[P.target].cn;
+function applyLang() {      // 글만 다시 그린다. 별·도감·진행은 건드리지 않는다
+  for (const el of document.querySelectorAll('#ga [data-t]')) el.textContent = T(el.dataset.t);
+  for (const el of document.querySelectorAll('#ga [data-ta]')) { const s = T(el.dataset.ta); el.setAttribute('aria-label', s); if (el.hasAttribute('title')) el.title = s; }
+  $('#lvlName').textContent = loc(P).title; $('#goalName').textContent = info(P.target).cn;
+  renderTray(); renderState();
+  if (lastToast) toast(lastToast, true);
+  if (found.classList.contains('show')) renderFound();
+  if (sheet.classList.contains('show')) { if (sheetKind === 'win') showWin(); else if (sheetKind === 'book') showBook(); }
+}
+function syncLang() { const l = langNow(); if (l !== LANG) { LANG = l; applyLang(); } }
+window.addEventListener('cosmic:lang', syncLang);
+new MutationObserver(syncLang).observe(document.documentElement, { attributes: true, attributeFilter: ['data-lang'] });
+$('#lvlNum').textContent = P.num;
+$('#goalChip').style.background = hex(TARGET_RGB);
 if (!dex.has(endOf(START))) { dex.add(endOf(START)); SAVE.dex = [...dex]; save(); }
 if (SAVE.clear && !SAVE.more) { SAVE.more = true; save(); }
-renderTray(); renderState(); fit();
-toast({ id: START, t: SAVE.clear ? '자유 실험 ·' : '뜨거운 백색왜성 ·', s: SAVE.clear ? '재료를 넣어 못 본 별 색을 찾아보자. 막히면 힌트.' : '재료를 별에 끌어 넣거나 눌러 보자. 별빛이 어떻게 변할까?' });
+const freeStart = SAVE.clear;
+applyLang(); fit();
+toast({ id: START, t: () => T(freeStart ? 'startFreeT' : 'startT'), s: () => T(freeStart ? 'startFreeS' : 'startS') });
 requestAnimationFrame(frame);
-window.__GS = { state: () => ({ cur, prev, gauge, busy, wonRun, dex: [...dex], total: DEX_TOTAL, clear: SAVE.clear, more: SAVE.more, hex: lastHex, T: V.T, hint, mats: avail() }), trans, nextHint, apply, target: TARGET_STATE, color: s => stateRgb(s).hex };
+window.__GS = { lang: () => LANG, state: () => ({ cur, prev, gauge, busy, wonRun, dex: [...dex], total: DEX_TOTAL, clear: SAVE.clear, more: SAVE.more, hex: lastHex, T: V.T, hint, mats: avail() }), trans, nextHint, apply, target: TARGET_STATE, color: s => stateRgb(s).hex };
 })();
 
 </script>
