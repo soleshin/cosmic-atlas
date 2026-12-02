@@ -10,7 +10,7 @@
   var track = function (t, v) { try { window.caTrack && caTrack('ui', v == null ? { t: t } : { t: t, v: v }); } catch (e) {} };
   var clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; };
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var API = '/api/guestbook', K_LAST = 'cosmic-atlas-make-last', K_MINE = 'cosmic-atlas-make-mine', K_BADGE = 'cosmic-atlas-make-badges', K_WHO = 'cosmic-atlas-make-who';
+  var API = '/api/guestbook', K_LAST = 'cosmic-atlas-make-last', K_BADGE = 'cosmic-atlas-make-badges', K_WHO = 'cosmic-atlas-make-who';
   var get = function (k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
   var put = function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 
@@ -20,14 +20,32 @@
   var a2v = function (a) { return Math.round((Math.log10(a) - LMIN) / LSPAN * 1000); };
   var roundA = function (a) { return Math.round(clamp(a, 0.01, 50) * 1000) / 1000; };
 
-  /* ---------- 상태 ---------- */
+  /* ---------- 상태 ----------
+     mode: create(만들기 3단계) · home(내 행성) · lab(실험실, 저장 안 함) · visit(남의 행성 구경)
+     내 행성은 이 기기에 산다: localStorage 'cosmic-atlas-myplanet' = { w, created, gb?(방명록 글 id) } */
+  var K_MY = 'cosmic-atlas-myplanet', K_DRAFT = 'cosmic-atlas-make-draft', K_TOK = 'cosmic-atlas-guestbook-tok';
+  function myLoad() { var o = get(K_MY, null); return o && o.w && CW.STARS[o.w.s] ? o : null; }
+  function mySave(w, extra) {
+    var o = myLoad() || { created: Date.now() }, k; o.w = w; if (extra) for (k in extra) o[k] = extra[k];
+    put(K_MY, o); try { dispatchEvent(new CustomEvent('cosmic:myplanet', { detail: o })); } catch (e) {}
+    syncPosts(o.w);
+    return o;
+  }
+  var syncT = 0;
+  function syncPosts(w) {      // 방명록에 올린 내 행성 글도 지금 모습으로 (글쓴이 토큰이 있는 글만, 서버는 행성 글만 바꾼다)
+    clearTimeout(syncT);
+    syncT = setTimeout(function () {
+      var tk = get(K_TOK, {}) || {}, ids = Object.keys(tk).map(Number).sort(function (a, b) { return b - a; }).slice(0, 20);
+      ids.reduce(function (pr, id) { return pr.then(function () {
+        return fetch('/api/guestbook', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ edit: id, tok: tk[id], w: w }) }).catch(function () {});
+      }); }, Promise.resolve());
+    }, 1200);
+  }
+  var main = $('main'), my = myLoad(), mode = 'create', step = 1, editing = false, visitIt = null, homeOK = false;
   var cur = CW.norm({ s: 'sun', a: 1, at: 1, nm: '' });
-  (function () {
-    var h = new URLSearchParams(location.hash.slice(1)), last = get(K_LAST, null);
-    if (h.get('s')) cur = CW.norm({ s: h.get('s'), a: +h.get('a'), at: +h.get('at'), nm: h.get('nm') || '' });
-    else if (last) cur = CW.norm(last);
-  })();
   var info = null, browsing = null;
+  var big = function () { return (mode === 'create' && step > 1) || mode === 'home'; };
+  var wOut = function () { return { s: cur.s, a: roundA(cur.a), at: cur.at, nm: (cur.nm || '').slice(0, 16), lk: CW.look(cur) }; };
 
   /* ---------- 색 도구 ---------- */
   var hx = function (c) { return [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]; };
@@ -50,6 +68,16 @@
     frost: R(['#2c1c34', '#5c3a52', '#94606a', '#c89488', '#ecc8b4', '#fff0e4']),
     crust: R(['#0c0710', '#1a0e18', '#2a1620', '#3e2028']), glow: R(['#7a1408', '#c8320e', '#f26a1c', '#ffa83c', '#ffe08a', '#fffbe0'])
   };
+  /* 생김새에서 고른 색조를 땅에도 입힌다(기본 색조 0 은 그대로) */
+  function resamp(r, n) { var o = []; for (var i = 0; i < n; i++) { var f = i / (n - 1) * (r.length - 1), a = Math.floor(f), b = Math.min(r.length - 1, a + 1); o.push(mix(r[a], r[b], f - a)); } return o; }
+  function groundPal(c) {
+    var p = CW.palette(c.w); if (!p.c) return G;
+    var o = {}, k; for (k in G) o[k] = G[k];
+    if (p.kind === 'rock0') o.rock0 = resamp(p.A, 6); else if (p.kind === 'rock1') o.rock1 = resamp(p.A, 6); else if (p.kind === 'cloud') o.rock2 = resamp(p.B, 6);
+    else if (p.kind === 'ocean') { o.sea = resamp(p.A, 6); o.isle = resamp(p.B, 4); } else if (p.kind === 'ice') o.ice = resamp(p.A, 6); else if (p.kind === 'frost') o.frost = resamp(p.A, 6);
+    else if (p.kind === 'lava') { o.crust = resamp(p.A, 4); o.glow = resamp(p.B, 6); }
+    return o;
+  }
   var INK = hx('#07051a'), NIGHT = hx('#0b0826'), WHITE = [255, 255, 255];
 
   /* ---------- 장면 ---------- */
@@ -79,6 +107,9 @@
     fx.dark = at === 0 ? 1 : clamp((0.62 - ls) * 2.2, 0, 1) * (at === 2 ? 0.3 : 1);
     var SKY = []; for (var i = 0; i < 9; i++) SKY.push(mix(top, hor, Math.pow(i / 8, 1.5)));
     for (var y = 0; y < HY + 2; y++) for (var x = 0; x < W; x++) buf[y * W + x] = u32(ramp(SKY, y / (HY + 1), x, y));
+    /* 달(생김새에서 고른 수만큼) [상상] */
+    var lk0 = CW.look(w, c); fx.lk = lk0;
+    for (i = 0; i < lk0.m; i++) { var mx0 = Math.round(W * (i ? 0.36 : 0.2)), my0 = Math.round(HY * (i ? 0.2 : 0.34)), mr0 = (i ? 2.2 : 3.6) * W / 130, mcA = i ? hx('#f0c098') : hx('#e8e2f2'), mcB = i ? hx('#8a5444') : hx('#7a7090'); for (var mj = -4; mj <= 4; mj++) for (var mk = -4; mk <= 4; mk++) if (mk * mk + mj * mj <= mr0 * mr0 && my0 + mj < HY) buf[(my0 + mj) * W + mx0 + mk] = u32(mix(mk - mj * 0.4 > -mr0 * 0.25 ? mcA : mcB, hor, at ? 0.3 : 0)); }
     /* 별(먼 배경) */
     fx.bg = []; if (fx.dark > 0.05) for (i = 0; i < Math.round(W * H / 140); i++) { var bx = Math.floor(hsh(i * 1.3, 2.1) * W), by = Math.floor(hsh(i * 2.7, 5.3) * (HY - 4)); fx.bg.push({ x: bx, y: by, p: hsh(i, 9) * 6.28, c: hsh(i, 3) < 0.2 ? '#ffd6a0' : hsh(i, 4) < 0.5 ? '#c8bff5' : '#8a7fd6' }); }
     /* 별 원반: 크기 = 하늘에서 보이는 지름(지구에서 본 해 = 1)의 제곱근에 비례[표현] */
@@ -105,6 +136,7 @@
     fx.cracks = []; fx.lavaPix = []; fx.sea = st === 'ocean';
     var gl2 = Math.max(ls, 0.5);                 // 땅은 너무 어둡지 않게(어두움은 하늘이 말해 준다)
     var cells = []; if (st === 'frost') for (i = 0; i < 90; i++) { var cZ = 1 / (0.07 + 0.93 * hsh(i, 7.7)); cells.push([(hsh(i, 1.1) - 0.5) * cZ * 3.4, cZ]); }   // 화면에 고르게 흩은 얼음 세포(명왕성 스푸트니크 평원)
+    var G = groundPal(c), lk = CW.look(w, c);
     var GR = at === 0 ? G.rock0 : at === 2 ? G.rock2 : G.rock1;
     for (x = 0; x < W; x++) {
       for (y = HY - hf[x]; y < HY; y++) {          // 먼 산
@@ -165,6 +197,7 @@
     bg.fillStyle = css(sc(lit(at === 0 ? G.rock0[0] : hx('#1a1030'), 1), 1)); bg.fillRect(ax - 5, ay + 1, 5, 1);
     var A = [[2, 0, 'b'], [1, 1, 'b'], [2, 1, 'v'], [3, 1, 'b'], [1, 2, 'b'], [2, 2, 'b'], [3, 2, 'b'], [0, 3, 'b'], [1, 3, 'b'], [2, 3, 'b'], [3, 3, 'b'], [4, 3, 'd'], [1, 4, 'd'], [2, 4, 'b'], [3, 4, 'b'], [1, 5, 'b'], [3, 5, 'd'], [1, 6, 'd'], [3, 6, 'd']];
     A.forEach(function (p) { bg.fillStyle = css(p[2] === 'v' ? mix(star, WHITE, 0.3) : p[2] === 'd' ? dark : body); bg.fillRect(ax - 2 + p[0], ay - 6 + p[1], 1, 1); });
+    if (lk.f && lk.f < 7) { var fc = document.createElement('canvas'); CW.featureIcon(fc, lk.f, 1); bg.drawImage(fc, ax + 6, ay - 5); }   // 대표 장식 [상상]
     base = bc;
     /* 구름 · 두꺼운 대기 띠 (움직이는 것) */
     fx.clouds = []; if (at === 1 && st !== 'lava' && st !== 'frost' && c.ts > 220) for (i = 0; i < 5; i++) fx.clouds.push({ x: hsh(i, 6.1) * W * 1.4, y: 4 + hsh(i, 2.9) * HY * 0.55, w: 8 + hsh(i, 1.5) * 18 * W / 130, sp: 0.4 + hsh(i, 3.3) * 0.8 });
@@ -183,6 +216,7 @@
     if (!base) return;
     g.drawImage(base, 0, 0);
     var i, x, y;
+    if (fx.lk && fx.lk.g === 1) for (x = 0; x < W; x += 1) { var ah = 5 + 5 * Math.sin(x * 0.11 + (reduce ? 0 : t * 0.5)) + 3 * Math.sin(x * 0.31 - (reduce ? 0 : t * 0.8)), a0 = Math.round(HY * 0.12 + 4 * Math.sin(x * 0.05 + 1)); for (y = 0; y < ah; y++) if (bay(x, y + a0) < 0.75 - y / ah * 0.6) { g.fillStyle = y < 2 ? '#ff7ad9' : '#6effb0'; g.fillRect(x, a0 + y, 1, 1); } }   // 오로라
     if (fx.bg.length) for (i = 0; i < fx.bg.length; i++) { var s = fx.bg[i], b = reduce ? 0.7 : 0.5 + 0.5 * Math.sin(t * 1.4 + s.p); if (b * fx.dark < 0.3) continue; g.fillStyle = s.c; g.fillRect(s.x, s.y, 1, 1); }
     if (bandTex) { var off = reduce ? 0 : Math.floor(t * 2) % W; g.globalAlpha = 0.85; g.drawImage(bandTex, -off, 0); g.globalAlpha = 1; }
     if (fx.clouds.length) fx.clouds.forEach(function (c, k) {
@@ -226,6 +260,7 @@
     var d = info, tC = Math.round(d.tC);
     $('mkTemp').innerHTML = '<b>' + (tC > 0 ? '' : '') + tC + '<small>°C</small></b><span class="mk-state s-' + d.state + '">' + d.stateName + '</span>';
     $('mkName').textContent = cur.nm || '';
+    $('mkKind').textContent = d.stateName + ' · ' + d.atmName;
     var c = d.calc, hzT = { in: L('안', 'inside'), hot: L('안쪽(뜨거움)', 'too close'), cold: L('바깥(차가움)', 'too far') }[d.hz]; if (d.hz === 'in' && (d.state === 'ice' || d.state === 'frost')) hzT = L('안 · 얼음', 'inside · frozen');
     var lockT = d.lock === 'no' ? L('낮과 밤', 'day & night') : L('한쪽만 낮', 'one side lit');
     $('mkStats').innerHTML =
@@ -293,7 +328,7 @@
       var st = CW.STARS[s], b = document.createElement('button'); b.type = 'button'; b.className = 'mk-pick'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(cur.s === s));
       b.append(starIcon(st.T, s === 'red' ? 3 : s === 'sun' ? 4.2 : 5.2)); var sp = document.createElement('span'); sp.textContent = en() ? st.en : st.ko; b.append(sp);
       var sm = document.createElement('small'); sm.textContent = st.T.toLocaleString('en-US') + ' K'; b.append(sm);
-      b.addEventListener('click', function () { if (cur.s === s) return; browsing = null;
+      b.addEventListener('click', function () { if (cur.s === s) return;
         cur.a = roundA(cur.a * Math.sqrt(CW.lum(CW.STARS[s]) / CW.lum(CW.STARS[cur.s])));   // 같은 양의 빛을 받는 거리로 옮긴다 → 생명가능지대가 별 따라 움직이는 게 보인다
         cur.s = s; slider.value = a2v(cur.a); changed(); buildPickers(); track('make-star', s); settle(); });
       sb.append(b);
@@ -302,7 +337,7 @@
     [0, 1, 2].forEach(function (k) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'mk-pick mk-pa'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(cur.at === k));
       b.append(atmIcon(k)); var sp = document.createElement('span'); sp.textContent = CW.ATM_NAMES[k][en() ? 1 : 0]; b.append(sp);
-      b.addEventListener('click', function () { if (cur.at === k) return; browsing = null; cur.at = k; changed(); buildPickers(); track('make-atm', ['none', 'thin', 'thick'][k]); settle(); });
+      b.addEventListener('click', function () { if (cur.at === k) return; cur.at = k; changed(); buildPickers(); track('make-atm', ['none', 'thin', 'thick'][k]); settle(); });
       ab.append(b);
     });
   }
@@ -311,17 +346,17 @@
   var lastState = null;
   function changed(noBase) {
     info = CW.describe(cur, en() ? 'en' : 'ko');
-    if (lastState && lastState !== info.state) { cv.parentNode.classList.remove('flash'); void cv.offsetWidth; cv.parentNode.classList.add('flash'); }
+    if (lastState && lastState !== info.state && !big()) { cv.parentNode.classList.remove('flash'); void cv.offsetWidth; cv.parentNode.classList.add('flash'); }
     lastState = info.state;
     paintBase(); paintTrack(); hud();
-    if (!browsing) { put(K_LAST, cur); try { history.replaceState(null, '', '#s=' + cur.s + '&a=' + roundA(cur.a) + '&at=' + cur.at); } catch (e) {} }
+    if (mode === 'lab') put(K_LAST, { s: cur.s, a: cur.a, at: cur.at });
+    else if (mode === 'create') put(K_DRAFT, { w: wOut(), step: step, edit: editing ? 1 : 0 });
     $('mkLine').placeholder = linePh();
-    renderBrowse();
-    if (reduce) { frame(1); CW.draw(gl, cur, 40, 0); }
+    if (mode === 'create' && step === 2) buildLook();
+    if (reduce) paintStill();
   }
   var slider = $('mkA');
-  slider.value = a2v(cur.a);
-  slider.addEventListener('input', function () { browsing = null; cur.a = roundA(v2a(+slider.value)); changed(); });
+  slider.addEventListener('input', function () { cur.a = roundA(v2a(+slider.value)); changed(); });
   slider.addEventListener('change', function () { track('make-dist'); settle(); });
 
   /* ---------- 발견 배지 (분류 근거는 research.md) ---------- */
@@ -358,7 +393,7 @@
     pop.hidden = false; pop.classList.remove('show'); void pop.offsetWidth; pop.classList.add('show');
     clearTimeout(award.t); award.t = setTimeout(function () { pop.hidden = true; }, 2600);
   }
-  function settle() { if (!browsing) award(earned(info)); }
+  function settle() { if (mode === 'create' || mode === 'lab') award(earned(info)); }
   function spr(rows, pal, cls) { var c = document.createElement('canvas'); c.width = c.height = rows.length; c.className = 'px' + (cls ? ' ' + cls : ''); c.setAttribute('aria-hidden', 'true'); var x = c.getContext('2d'); rows.forEach(function (r, y) { for (var i = 0; i < r.length; i++) if (r[i] !== '.') { x.fillStyle = pal[r[i]]; x.fillRect(i, y, 1, 1); } }); return c; }
   function renderBadges(fresh) {
     var ul = $('mkBadges'); ul.textContent = ''; var n = 0;
@@ -376,7 +411,7 @@
   /* ---------- 이름 뽑기: 실제 명명법(별 이름 + 발견 순서 b, c, d…) ---------- */
   var PRE = ['Kepler-', 'TOI-', 'K2-', 'GJ ', 'HD ', 'LHS ', 'WASP-', 'Gliese ', 'TRAPPIST-', 'KOI-'];
   function rollName() {
-    var who = $('mkWho').value.trim(), letter = 'bcdefgh'[Math.floor(Math.random() * 7)];
+    var who = ($('mkWho').value || '').trim(), letter = 'bcdefgh'[Math.floor(Math.random() * 7)];
     if (who && Math.random() < 0.35) return Array.from(who).slice(0, 10).join('') + '-' + (1 + Math.floor(Math.random() * 99)) + ' ' + letter;
     var p = PRE[Math.floor(Math.random() * PRE.length)], num = p === 'TRAPPIST-' ? (2 + Math.floor(Math.random() * 8)) : Math.floor(10 + Math.random() * (p === 'HD ' ? 220000 : 4000));
     return (p + num + ' ' + letter).slice(0, 16);
@@ -391,139 +426,244 @@
   function linePh() { var a = PH[info.state] || PH.rock, i = Math.floor(cur.a * 7) % a.length; return a[i][en() ? 1 : 0] + '…'; }
   $('mkDice').append(spr(['.lllll.', 'lwwwwwl', 'lwkwkwl', 'lwwwwwl', 'lwkwkwl', 'lwwwwwl', '.lllll.'], { l: '#b6aeea', w: '#fff3d6', k: '#07051a' }));
   $('mkDice').addEventListener('click', function () { cur.nm = rollName(); $('mkNm').value = cur.nm; hud(); this.classList.remove('roll'); void this.offsetWidth; this.classList.add('roll'); });
-  $('mkNm').addEventListener('input', function () { cur.nm = this.value.slice(0, 16); $('mkName').textContent = cur.nm; put(K_LAST, cur); });
+  $('mkNm').addEventListener('input', function () { cur.nm = this.value.slice(0, 16); $('mkName').textContent = cur.nm; put(K_DRAFT, { w: wOut(), step: step, edit: editing ? 1 : 0 }); });
   $('mkWho').value = get(K_WHO, '') || '';
 
-  /* ---------- 모양(방명록과 같은 8개, 같은 잠금 규칙) ---------- */
-  var PAL = { y: '#ffd36e', o: '#ff8a4c', w: '#fff3d6', p: '#ff9ec4', l: '#b6aeea', v: '#8a7fd6', g: '#c8e87a', t: '#7fe0d0', k: '#07051a', r: '#ff6b6b' };
-  var ICONS = [
-    { ko: '별', en: 'Star', px: ['...y...', '...y...', '.yywyy.', 'yywwwyy', '.yywyy.', '...y...', '...y...'] },
-    { ko: '고리 행성', en: 'Ringed planet', px: ['.......', '..ooo.l', '.ooyoll', 'lloyoo.', 'l.ooo..', '.......', '.......'] },
-    { ko: '혜성', en: 'Comet', px: ['l......', '.l.....', '..lw...', '...wtt.', '...ttwt', '....ttt', '.....t.'] },
-    { ko: '로켓', en: 'Rocket', px: ['...w...', '..www..', '..wtw..', '..www..', '.rwwwr.', '.r.o.r.', '...y...'] },
-    { ko: '초승달', en: 'Crescent', px: ['..yyy..', '.yy....', 'yy.....', 'yy.....', 'yy.....', '.yy....', '..yyy..'] },
-    { ko: '외계인', en: 'Alien', px: ['.g...g.', '..ggg..', '.ggggg.', '.gkgkg.', '.ggggg.', '..g.g..', '.g...g.'] },
-    { ko: 'UFO', en: 'UFO', px: ['.......', '..ttt..', '.twwwt.', 'lllllll', '.vvvvv.', '..y.y..', '.y...y.'] },
-    { ko: '하트 성운', en: 'Heart nebula', px: ['.......', '.pp.pp.', 'pwppppp', 'ppppppp', '.ppppp.', '..ppp..', '...p...'] }
-  ];
-  var selI = +(get('cosmic-atlas-make-icon', 0)) || 0;
-  function buildIcons() {
-    var prog = {}; try { prog = (window.cosmicProgress && window.cosmicProgress()) || {}; } catch (e) {}
-    var lockedOf = function (i) { var need = i >= 6 ? 'green-star' : i >= 4 ? 'sand-sky' : null; return need && !(prog[need] && prog[need].cleared) ? need : null; };
-    if (lockedOf(selI)) selI = 0;
-    var av = $('mkAv'); av.textContent = ''; av.append(spr(ICONS[selI].px, PAL));
-    var box = $('mkIcons'); box.textContent = '';
-    ICONS.forEach(function (ic, i) {
-      var need = lockedOf(i), b = document.createElement(need ? 'a' : 'button'); b.className = 'mk-ic' + (need ? ' locked' : ''); b.append(spr(ic.px, PAL));
-      if (need) { b.href = '../play/' + need + '/index.html'; b.setAttribute('aria-label', ic[en() ? 'en' : 'ko'] + L(' · 게임을 깨면 열려요', ' · clear the game to unlock')); b.title = L('게임을 깨면 열려요', 'Clear the game to unlock'); }
-      else { b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(selI === i)); b.setAttribute('aria-label', ic[en() ? 'en' : 'ko']); b.addEventListener('click', function () { selI = i; put('cosmic-atlas-make-icon', i); box.hidden = true; av.setAttribute('aria-expanded', 'false'); buildIcons(); }); }
-      box.append(b);
+  /* ---------- 생김새 고르기(②): 종류 탭 + 견본 칩. 물리와 어긋나는 칩은 잠기고 이유 한 줄 ---------- */
+  var LKEYS = ['c', 'p', 'r', 'm', 'g', 'f'], LTAB = 'c';
+  var LT = { c: ['색', 'Color'], p: ['무늬', 'Pattern'], r: ['고리', 'Ring'], m: ['달', 'Moons'], g: ['빛', 'Glow'], f: ['장식', 'Decor'] };
+  var LPIC = {
+    c: ['.......', '.rr.yy.', '.rr.yy.', '.......', '.tt.pp.', '.tt.pp.', '.......'], p: ['..www..', '.lllll.', 'wwwwwww', 'lllllll', 'wwwwwww', '.lllll.', '..www..'],
+    r: ['.......', '..yyy..', 'lyyyyyl', 'lllllll', '.yyyyl.', '..yyy..', '.......'], m: ['.......', '.yyy...', 'yyyyy..', 'yyyyy.w', 'yyyyyww', '.yyy...', '.......'],
+    g: ['t.ttt.t', '.t...t.', 't.yyy.t', 't.yyy.t', 't.yyy.t', '.t...t.', 't.ttt.t'], f: ['.wrrr..', '.wrrrr.', '.wrrr..', '.w.....', '.w.....', '.w.....', 'www....']
+  };
+  var TPAL = { y: '#ffd36e', o: '#ff8a4c', w: '#fff3d6', p: '#ff9ec4', l: '#b6aeea', t: '#7fe0d0', r: '#ff6b6b' };
+  function buildLook() {
+    var inf = CW.lookInfo(cur, en() ? 'en' : 'ko'); cur.lk = inf.look;
+    var tabs = $('mkTabs'), chips = $('mkChips'), note = $('mkLockWhy'); tabs.textContent = ''; chips.textContent = '';
+    LKEYS.forEach(function (k) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'mk-tab'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(LTAB === k));
+      b.append(spr(LPIC[k], TPAL)); var sp = document.createElement('span'); sp.textContent = LT[k][en() ? 1 : 0]; b.append(sp);
+      if (cur.lk[k]) b.classList.add('set');
+      b.addEventListener('click', function () { LTAB = k; buildLook(); });
+      tabs.append(b);
     });
+    chips.setAttribute('aria-label', LT[LTAB][en() ? 1 : 0]);
+    inf.opts[LTAB].forEach(function (o) {
+      var b = document.createElement('button'), c = document.createElement('canvas'), on = cur.lk[LTAB] === o.v; b.type = 'button'; b.className = 'mk-chip' + (o.lock ? ' locked' : '');
+      b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(on)); b.setAttribute('aria-label', o.name + (o.lock ? ' · ' + o.lock : '')); b.title = o.name; if (o.lock) b.setAttribute('aria-disabled', 'true');
+      if (LTAB === 'f') CW.featureIcon(c, o.v, 2);
+      else { var lk = { c: cur.lk.c, p: cur.lk.p }; lk[LTAB] = o.v; CW.draw(c, { s: cur.s, a: cur.a, at: cur.at, nm: '', lk: lk }, 26); }
+      c.className = 'px'; c.setAttribute('aria-hidden', 'true'); b.append(c);
+      b.addEventListener('click', function () {
+        if (o.lock) { note.textContent = o.lock; note.className = 'mk-lockwhy is-lock'; b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); track('make-look', LTAB + o.v + '-locked'); return; }
+        cur.lk[LTAB] = o.v; track('make-look', LTAB + o.v); put(K_DRAFT, { w: wOut(), step: step, edit: editing ? 1 : 0 }); buildLook(); if (reduce) paintStill();
+      });
+      chips.append(b);
+    });
+    var sel = inf.opts[LTAB][cur.lk[LTAB]]; note.className = 'mk-lockwhy'; note.textContent = sel ? sel.name : '';
   }
-  $('mkAv').addEventListener('click', function () { var box = $('mkIcons'); box.hidden = !box.hidden; this.setAttribute('aria-expanded', String(!box.hidden)); });
+  $('mkLookDice').append(spr(['.lllll.', 'lwwwwwl', 'lwkwkwl', 'lwwwwwl', 'lwkwkwl', 'lwwwwwl', '.lllll.'], { l: '#b6aeea', w: '#fff3d6', k: '#07051a' }));
+  $('mkLookDice').addEventListener('click', function () { cur.lk = CW.randomLook(cur); track('make-look', 'dice'); put(K_DRAFT, { w: wOut(), step: step, edit: editing ? 1 : 0 }); buildLook(); this.classList.remove('roll'); void this.offsetWidth; this.classList.add('roll'); if (reduce) paintStill(); });
 
-  /* ---------- 올리기 ---------- */
-  var mine = get(K_MINE, []) || [];
+  /* ---------- 위 띠 · 단계 점 · 화면 바꾸기 ---------- */
+  var STEPS = [['별 · 거리 · 대기', 'Star · Orbit · Air'], ['생김새', 'Look'], ['이름', 'Name']];
+  function btn(cls, ko, e, fn) { var b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = L(ko, e); b.addEventListener('click', fn); return b; }
+  function buildBar() {
+    var bar = $('mkBar'); bar.textContent = ''; bar.className = 'mk-bar is-' + mode;
+    if (mode === 'create') {
+      var ol = document.createElement('ol'); ol.className = 'mk-steps';
+      STEPS.forEach(function (s, i) {
+        var li = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.className = 'mk-step' + (i + 1 === step ? ' on' : i + 1 < step ? ' done' : '');
+        b.innerHTML = '<i>' + (i + 1) + '</i><span>' + s[en() ? 1 : 0] + '</span>'; if (i + 1 === step) b.setAttribute('aria-current', 'step');
+        b.addEventListener('click', function () { if (i + 1 !== step) go('create', i + 1); }); li.append(b); ol.append(li);
+      });
+      bar.append(ol);
+      if (editing) bar.append(btn('mk-barbtn', '취소', 'Cancel', function () { editing = false; put(K_DRAFT, null); go('home'); }));
+    } else if (mode === 'home') {
+      var h = document.createElement('b'); h.className = 'mk-bartitle'; h.textContent = L('내 행성', 'My planet'); bar.append(h);
+      bar.append(btn('mk-barbtn', '생김새 변경', 'Edit look', function () { editing = true; cur = CW.norm(my.w); go('create', 2); track('make-edit'); }));
+      bar.append(btn('mk-barbtn', '실험실', 'Lab', function () { go('lab'); track('make-lab'); }));
+    } else if (mode === 'lab') {
+      bar.append(btn('mk-barbtn is-back', '내 행성', 'My planet', function () { go('home'); }));
+      var lb = document.createElement('b'); lb.className = 'mk-bartitle'; lb.innerHTML = esc(L('실험실', 'Lab')) + ' <small>' + esc(L('저장 안 함', 'not saved')) + '</small>'; bar.append(lb);
+    } else if (mode === 'visit') {
+      var a = document.createElement('a'); a.className = 'mk-barbtn is-back'; a.href = './index.html'; a.textContent = my ? L('내 행성', 'My planet') : L('행성 만들기', 'Make a planet'); bar.append(a);
+      var vb = document.createElement('b'); vb.className = 'mk-bartitle'; vb.textContent = visitIt ? (visitIt.w.nm || L('이름 없는 행성', 'Unnamed planet')) : ''; bar.append(vb);
+    }
+  }
+  function buildNav() {
+    var nav = $('mkNav'); nav.textContent = ''; nav.hidden = mode !== 'create'; if (nav.hidden) return;
+    if (step > 1) nav.append(btn('px-btn is-ghost', '뒤로', 'Back', function () { go('create', step - 1); }));
+    if (step < 3 && !(editing && step === 2)) nav.append(btn('px-btn mk-next', '다음', 'Next', function () { go('create', step + 1); }));
+    else nav.append(btn('px-btn mk-next', editing ? '저장' : '완성', editing ? 'Save' : 'Finish', finish));
+  }
+  function mountHome() {
+    var root = $('homeRoot'), H = window.CosmicHome; homeOK = false;
+    if (H && typeof H.unmount === 'function') { try { H.unmount(); } catch (e) {} }
+    if (mode === 'home' && H && typeof H.mount === 'function') { try { root.textContent = ''; root.hidden = false; H.mount(root, my); homeOK = true; } catch (e) { root.textContent = ''; } }
+    else if (mode === 'visit' && visitIt && H && typeof H.visit === 'function') { try { root.textContent = ''; root.hidden = false; H.visit(root, visitIt); homeOK = true; } catch (e) { root.textContent = ''; } }
+    else root.textContent = '';
+    root.hidden = !homeOK;
+  }
+  function layout(keep) {
+    var c = mode === 'create', b = big();
+    main.setAttribute('data-mode', mode); main.setAttribute('data-step', c ? step : ''); main.classList.toggle('is-big', b);
+    if (!keep) mountHome();
+    main.classList.toggle('has-home', homeOK);
+    $('mkView').hidden = homeOK; cv.hidden = b; $('mkBigBox').hidden = !b;
+    $('mkStats').hidden = (c && step === 2) || homeOK;
+    $('mkPhys').hidden = !((c && step === 1) || mode === 'lab');
+    $('mkLook').hidden = !(c && step === 2);
+    $('mkNameBox').hidden = !(c && step === 3);
+    $('mkTwin').hidden = (c && step > 1); if ($('mkTwin').hidden) { $('mkWhy').hidden = true; $('mkTwin').setAttribute('aria-expanded', 'false'); }
+    $('mkForm').hidden = !(mode === 'home' && !my.gb);
+    $('mkPosted').hidden = !(mode === 'home' && my.gb);
+    $('mkVisit').hidden = mode !== 'visit' || homeOK;
+    $('mkBadgeBox').hidden = (c && step > 1) || mode === 'visit';
+    $('mkOthBox').hidden = !others.length || (c && step > 1);
+    buildBar(); buildNav();
+    if (b) { var bs = $('mkBigStar'); bs.textContent = ''; var st = CW.STARS[cur.s]; bs.append(starIcon(st.T, cur.s === 'red' ? 3 : cur.s === 'sun' ? 4.2 : 5.2)); }
+    if (mode === 'visit' && visitIt) {
+      $('mkVisitBy').textContent = (visitIt.n || L('익명', 'Anonymous'));
+      $('mkVisitLine').textContent = visitIt.m || '';
+      $('mkVisitRe').href = '../guestbook/index.html?id=' + visitIt.id;
+      $('mkVisitMake').hidden = !!my;
+    }
+    if (mode === 'home' && my.gb) $('mkPostedA').href = '../guestbook/index.html?id=' + my.gb;
+  }
+  function go(m, s) {
+    var from = mode; mode = m; if (m === 'create') step = clamp(s || 1, 1, 3);
+    if (m === 'home') { my = myLoad() || my; cur = CW.norm(my.w); }
+    if (m === 'lab') { var last = get(K_LAST, null); cur = CW.norm(from === 'lab' && last ? last : { s: my.w.s, a: my.w.a, at: my.w.at }); delete cur.lk; cur.nm = ''; }
+    if (m === 'create' && step === 3) $('mkNm').value = cur.nm || '';
+    slider.value = a2v(cur.a); lastState = null;
+    layout(); if (size()) base = null; changed(); buildPickers();
+    if (from !== m || m === 'create') { try { scrollTo(0, 0); } catch (e) {} }
+  }
+
+  /* ---------- 완성: 이 기기에 저장 + 한 줄 축하 ---------- */
+  function finish() {
+    var nm = $('mkNm').value.replace(/\s+/g, ' ').trim() || (cur.nm || '').trim(); if (!nm) nm = rollName();
+    cur.nm = nm.slice(0, 16);
+    var first = !my, was = editing; my = mySave(wOut()); editing = false; put(K_DRAFT, null);
+    track('make-done', was ? 'edit' : 'new');
+    go('home');
+    if (first) {
+      try { window.CosmicFun && CosmicFun.unlock && CosmicFun.unlock('my-planet'); } catch (e) {}
+      celebrate(); award(['first'].concat(earned(info)));
+    }
+  }
+  function celebrate() {
+    var box = document.createElement('div'); box.className = 'mk-cele'; box.setAttribute('role', 'status');
+    var fxc = document.createElement('canvas'), pc = document.createElement('canvas'), p = document.createElement('p');
+    fxc.className = 'px mk-cele-fx'; pc.className = 'px mk-cele-p'; p.innerHTML = '<b>' + esc(my.w.nm || '') + '</b><span>' + esc(L('행성 완성. 우주에 주소가 하나 늘었습니다.', 'Planet complete. The universe has one more address.')) + '</span>';
+    box.append(fxc, pc, p); document.body.append(box);
+    var Wc = Math.ceil(innerWidth / 4), Hc = Math.ceil(innerHeight / 4); fxc.width = Wc; fxc.height = Hc; var x = fxc.getContext('2d'), t1 = performance.now(), COL = ['#ffd36e', '#ff8a4c', '#fff3d6', '#8fe3ff', '#ff9ec4', '#b6aeea'];
+    var parts = []; for (var i = 0; i < 70; i++) { var a = hsh(i, 1.7) * 6.2832, v = 18 + hsh(i, 3.1) * 46; parts.push([Math.cos(a) * v, Math.sin(a) * v - 14, COL[i % COL.length], hsh(i, 5) < 0.3]); }
+    CW.draw(pc, my.w, 120, 0);
+    var end = function () { if (box.parentNode) box.remove(); };
+    box.addEventListener('click', end);
+    if (reduce) { setTimeout(end, 1800); return; }
+    (function tick(ts) {
+      var t = (ts - t1) / 1000; if (!box.parentNode) return; if (t > 2.6) return end();
+      x.clearRect(0, 0, Wc, Hc);
+      parts.forEach(function (q) { var px = Wc / 2 + q[0] * t, py = Hc * 0.42 + q[1] * t + 16 * t * t; x.fillStyle = q[2]; if (q[3]) { x.fillRect(Math.round(px) - 1, Math.round(py), 3, 1); x.fillRect(Math.round(px), Math.round(py) - 1, 1, 3); } else x.fillRect(Math.round(px), Math.round(py), 1, 1); });
+      CW.draw(pc, my.w, 120, t + 0.01);
+      requestAnimationFrame(tick);
+    })(t1);
+  }
+
+  /* ---------- 방명록에 소개하기: POST {n, m, i:0, p:-1, k:'imagine', w} — 한 번 올리면 다시 권하지 않는다 ---------- */
   function status(t) { $('mkStatus').textContent = t || ''; }
   function nudge(el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); el.focus(); }
   $('mkForm').addEventListener('submit', function (e) {
-    e.preventDefault(); status('');
-    var nm = $('mkNm').value.replace(/\s+/g, ' ').trim(), m = $('mkLine').value.replace(/\s+/g, ' ').trim(), n = $('mkWho').value.replace(/\s+/g, ' ').trim();
-    if (!nm) { nm = rollName(); $('mkNm').value = nm; }
-    cur.nm = nm; hud();
+    e.preventDefault(); status(''); if (!my) return;
+    var m = $('mkLine').value.replace(/\s+/g, ' ').trim(), n = $('mkWho').value.replace(/\s+/g, ' ').trim();
     if (!m) { nudge($('mkLine')); return; }
     put(K_WHO, n);
-    var w = { s: cur.s, a: roundA(cur.a), at: cur.at, nm: nm }, btn = $('mkGo'); btn.disabled = true;
-    var done = function (item, local) {
-      btn.disabled = false; track('make-post');
-      mine.unshift({ id: item && item.id, w: w, m: m, n: n, i: selI, t: Date.now(), local: !!local }); mine = mine.slice(0, 20); put(K_MINE, mine);
-      award(['first'].concat(earned(info)));
-      launch(item, local); renderMine();
-      $('mkLine').value = '';
-    };
-    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ n: n, m: m, i: selI, p: -1, k: 'imagine', w: w, hp: $('mkForm').elements.hp.value }) })
+    var bt = $('mkGo'); bt.disabled = true;
+    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ n: n, m: m, i: 0, p: -1, k: 'imagine', w: my.w, hp: $('mkForm').elements.hp.value }) })
       .then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }, function () { return { s: r.status, j: {} }; }); })
       .then(function (r) {
-        if (r.s === 200 && r.j.ok) return done(r.j.item, false);
-        btn.disabled = false;
-        if (r.s === 429) return status(r.j.error === 'daily' ? L('오늘은 여기까지. 내일 또 만나요.', 'That is all for today. See you tomorrow.') : L('30초 뒤에 다시.', 'Try again in 30 seconds.'));
-        if (r.s === 400) return status(r.j.error === 'blocked' ? L('링크와 거친 말은 올릴 수 없어요.', 'Links and rough words cannot be posted.') : L('다시 한 번 눌러 주세요.', 'Please try once more.'));
-        done(null, true);
+        bt.disabled = false;
+        if (r.s === 200 && r.j.ok && r.j.item) {
+          my = mySave(my.w, { gb: r.j.item.id }); track('make-post');
+          if (r.j.tok) { var tk = get(K_TOK, {}) || {}; tk[r.j.item.id] = r.j.tok; put(K_TOK, tk); }     // 방명록에서 내 글로 알아보고 고치거나 지울 수 있게
+          try { window.CosmicFun && CosmicFun.addDust && CosmicFun.addDust(5, 'make-post'); } catch (e2) {}
+          $('mkLine').value = ''; layout(true); return;
+        }
+        if (r.s === 429) return status(r.j.error === 'daily' ? L('하루 등록 한도에 도달했습니다.', 'Daily limit reached.') : L('30초 뒤에 다시 보낼 수 있습니다. 빛도 달까지 1.3초는 걸립니다.', 'Available again in 30 seconds. Even light takes 1.3 s to reach the Moon.'));
+        if (r.s === 400 && r.j.error === 'blocked') return status(L('링크와 거친 표현은 등록되지 않습니다.', 'Links and abusive words are not accepted.'));
+        status(L('등록되지 않았습니다.', 'Not posted.'));
       })
-      .catch(function () { done(null, true); });
+      .catch(function () { bt.disabled = false; status(L('연결되지 않았습니다.', 'No connection.')); });
   });
-  function launch(item, local) {
-    var c = document.createElement('canvas'); CW.draw(c, cur, Math.round(H * 0.3), 0);
-    fx.pop = { c: c, x: Math.round(W * 0.5 - c.width / 2), y: Math.round(HY - c.width * 0.8), t0: now() };
-    if (reduce) fx.pop = null;
-    var b = $('mkBrowse'); b.hidden = false; b.className = 'mk-browse mk-sent';
-    b.innerHTML = '<span>' + (local ? L('이 기기에 저장했어요', 'Saved on this device') : L('하늘에 떴어요', 'It’s in the sky')) + '</span>' + (local ? '' : '<a class="px-btn is-small" href="../guestbook/index.html">' + L('방명록에서 보기', 'See it in the guestbook') + '</a>') + '<button type="button" class="mk-x" aria-label="' + L('닫기', 'Close') + '">×</button>';
-    b.querySelector('.mk-x').addEventListener('click', function () { b.hidden = true; });
-    setTimeout(function () { var r = cv.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) cv.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }); }, 30);
-  }
 
-  /* ---------- 내 행성 · 다른 사람들 행성 ---------- */
-  function reelItem(it, onClick) {
-    var li = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.className = 'mk-card';
-    var c = document.createElement('canvas'); CW.draw(c, it.w, 40, 0); b.append(c);
-    var s = document.createElement('span'); s.textContent = it.w.nm || '—'; b.append(s);
-    var d = CW.describe(it.w, en() ? 'en' : 'ko'), sm = document.createElement('small'); sm.textContent = Math.round(d.tC) + '°C'; b.append(sm);
-    b.setAttribute('aria-label', (it.w.nm || '') + ' · ' + d.line); b.addEventListener('click', onClick); li.append(b); return li;
-  }
-  function renderMine() {
-    var ul = $('mkMine'); ul.textContent = ''; $('mkMineBox').hidden = !mine.length;
-    mine.forEach(function (it) { ul.append(reelItem(it, function () { view(it, true); })); });
-  }
+  /* ---------- 다른 사람들 행성: 누르면 그 행성 구경(?visit=글 id) ---------- */
   var others = [];
   function loadOthers() {
     fetch(API, { headers: { Accept: 'application/json' } }).then(function (r) { if (!r.ok) throw 0; return r.json(); })
-      .then(function (j) { others = (j.items || []).filter(function (it) { return it && it.w && it.w.s && !it.r; }).slice(0, 12); renderOthers(); })
+      .then(function (j) { others = (j.items || []).filter(function (it) { return it && it.w && it.w.s && !it.r && !(visitIt && it.id === visitIt.id); }).slice(0, 12); renderOthers(); layout(true); })
       .catch(function () {});
   }
   function renderOthers() {
-    var ul = $('mkOthers'); ul.textContent = ''; $('mkOthBox').hidden = !others.length;
-    others.forEach(function (it) { ul.append(reelItem(it, function () { view(it, false); track('make-browse'); })); });
+    var ul = $('mkOthers'); ul.textContent = '';
+    others.forEach(function (it) {
+      var li = document.createElement('li'), a = document.createElement('a'); a.className = 'mk-card'; a.href = './index.html?visit=' + it.id;
+      var c = document.createElement('canvas'); CW.draw(c, it.w, 48, 0); a.append(c);
+      var s = document.createElement('span'); s.textContent = it.w.nm || '—'; a.append(s);
+      var d = CW.describe(it.w, en() ? 'en' : 'ko'), sm = document.createElement('small'); sm.textContent = Math.round(d.tC) + '°C'; a.append(sm);
+      a.setAttribute('aria-label', (it.w.nm || '') + ' · ' + d.line); a.addEventListener('click', function () { track('make-browse'); }); li.append(a); ul.append(li);
+    });
   }
-  function view(it, isMine) {
-    browsing = it; cur = CW.norm(it.w); slider.value = a2v(cur.a); $('mkNm').value = isMine ? cur.nm : $('mkNm').value; changed(); buildPickers();
-    cv.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
-  }
-  function renderBrowse() {
-    var b = $('mkBrowse'); if (b.classList.contains('mk-sent') && !b.hidden && !browsing) return;
-    if (!browsing) { b.hidden = true; return; }
-    var it = browsing; b.className = 'mk-browse'; b.hidden = false; b.textContent = '';
-    var p = document.createElement('p'), tg = document.createElement('span'); tg.className = 'px-tag is-ember'; tg.textContent = L('상상', 'Imagined');
-    var q = document.createElement('span'); q.textContent = it.m || ''; p.append(tg, q);
-    var by = document.createElement('small'); by.textContent = (it.w.nm || '') + (it.n ? ' · ' + it.n : '');
-    var x = document.createElement('button'); x.type = 'button'; x.className = 'mk-x'; x.textContent = '×'; x.setAttribute('aria-label', L('닫기', 'Close')); x.addEventListener('click', function () { browsing = null; b.hidden = true; });
-    b.append(by, p, x);
+
+  /* ---------- 남의 행성 구경: ?visit=<방명록 글 id> (읽기 전용) ---------- */
+  function startVisit(id) {
+    fetch(API + '?id=' + id, { headers: { Accept: 'application/json' } }).then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || !j.ok || !j.item || !j.item.w) throw 0;
+        visitIt = j.item; visitIt.w = CW.norm(visitIt.w); cur = CW.norm(visitIt.w); track('make-visit');
+        document.title = (cur.nm || L('행성', 'Planet')) + ' — COSMIC ATLAS';
+        go('visit'); loadOthers();
+      })
+      .catch(function () { $('mkGone').hidden = false; $('mkGoneA').textContent = my ? L('내 행성', 'My planet') : L('행성 만들기', 'Make a planet'); main.setAttribute('data-mode', 'gone'); });
   }
 
   /* ---------- 돌리기 ---------- */
-  var t0 = performance.now(), lastF = 0, vis = true;
+  var t0 = performance.now(), lastF = 0, vis = true, bigC = $('mkBig');
   var now = function () { return (performance.now() - t0) / 1000; };
+  var glN = function () { return mode === 'visit' ? 48 : 22; };
+  function paintStill() { if (homeOK) return; if (big()) CW.draw(bigC, cur, 120, 0); else { frame(1); CW.draw(gl, cur, glN(), 0); } }
   function loop(ts) {
     requestAnimationFrame(loop);
-    if (!vis || ts - lastF < 1000 / 13) return; lastF = ts;
-    var t = now(); frame(t); CW.draw(gl, cur, 40, t);
+    if (!vis || homeOK || !info || ts - lastF < 1000 / 13) return; lastF = ts;
+    var t = now() + 0.01;
+    if (big()) CW.draw(bigC, cur, 120, t); else { frame(t); CW.draw(gl, cur, glN(), t); }
   }
   document.addEventListener('visibilitychange', function () { vis = !document.hidden; });
-  var rz; addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { if (size()) { paintBase(); } paintTrack(); if (reduce) frame(1); }, 120); });
+  var rz; addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { if (!info || big() || homeOK) return; if (size()) { paintBase(); } paintTrack(); if (reduce) frame(1); }, 120); });
 
   var lastLang = null, ready = false;
   function relang() {
-    if (!ready) return;
+    if (!ready || mode === 'gone') return;
     var l = en() ? 'en' : 'ko'; if (l === lastLang) return; lastLang = l;
-    buildPickers(); buildIcons(); renderBadges(); changed(); renderMine(); renderOthers();
+    layout(homeOK); buildPickers(); renderBadges(); changed(); renderOthers();
   }
   addEventListener('cosmic:lang', relang);
   new MutationObserver(relang).observe(document.documentElement, { attributes: true, attributeFilter: ['data-lang'] });
   $('mkTwin').addEventListener('click', function () { var w = $('mkWhy'), open = w.hidden; w.hidden = !open; this.setAttribute('aria-expanded', String(open)); if (open) why(); });
 
   function boot() {
-    ready = true; size(); $('mkNm').value = cur.nm; relang();
-    if (reduce) frame(1); else requestAnimationFrame(loop);
-    loadOthers();
+    ready = true; lastLang = en() ? 'en' : 'ko';
+    $('mkWho').value = get(K_WHO, '') || '';
+    renderBadges();
+    var vid = parseInt(new URLSearchParams(location.search).get('visit'), 10);
+    if (vid > 0) { main.setAttribute('data-mode', 'load'); startVisit(vid); }
+    else if (my) { go('home'); loadOthers(); }
+    else { var dr = get(K_DRAFT, null); if (dr && dr.w && !dr.edit) { cur = CW.norm(dr.w); step = clamp(+dr.step || 1, 1, 3); } go('create', step); loadOthers(); }
+    if (!reduce) requestAnimationFrame(loop);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+  window.CosmicMake = { planet: myLoad, save: function (w) { my = mySave(CW.norm(w)); return my; } };
 })();

@@ -43,3 +43,4 @@ p{margin:0}
   .cr-links{grid-column:1;grid-row:auto;justify-content:flex-start;margin-top:4px}
   .cr-links a{padding:4px 0}
 }
+.about-steps h3 a{color:inherit;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:var(--u)}

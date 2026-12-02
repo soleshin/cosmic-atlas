@@ -1,6 +1,7 @@
 /* COSMIC ATLAS · 내 행성 만들기 — 계산과 행성 그림 (방명록 피드에서도 쓴다)
    window.CosmicWorld = { draw(canvas, w, sizePx, t), describe(w, lang), STARS, TWINS, starColor(T), skyColor(T), calc(w) }
-   w = { s:'red'|'sun'|'blue', a:<AU 0.01~50>, at:0|1|2, nm:'<16자 이하>' }
+   w = { s:'red'|'sun'|'blue', a:<AU 0.01~50>, at:0|1|2, nm:'<16자 이하>', lk?:{c,p,r,m,g,f} }  — lk = 생김새(색조·무늬·고리·달·대기 빛·장식)
+   look(w) 물리에 맞춘 lk · lookInfo(w, lang) 고를 수 있는 값과 잠금 이유 · randomLook(w) · palette(w) · featureIcon(canvas, f, scale)
    [계산] 평형 온도 · 케플러 3법칙 · 별의 겉보기 크기 · 흑체 색 · 생명가능지대(Kopparapu et al. 2013)
    [근사] 대기 온실 효과(회색 대기, 실제 행성 값으로 맞춤) · 반사율 · 표면 상태 문턱 · 조석 고정 시간(Gladman et al. 1996)
    출처와 손계산 검증은 research.md. 다른 스크립트 없이 혼자 돈다(pixel.js 없어도 됨). */
@@ -72,7 +73,9 @@
   /* ---------- 계산 전체 ---------- */
   function norm(w) {
     w = w || {}; var s = STARS[w.s] ? w.s : 'sun', a = clamp(Number(w.a) || 1, 0.01, 50), at = [0, 1, 2].indexOf(Number(w.at)) >= 0 ? Number(w.at) : 1;
-    return { s: s, a: a, at: at, nm: String(w.nm || '').slice(0, 16) };
+    var o = { s: s, a: a, at: at, nm: String(w.nm || '').slice(0, 16) };
+    if (w.lk && typeof w.lk === 'object') { var lk = {}, any = false; ['c', 'p', 'r', 'm', 'g', 'f'].forEach(function (k) { var v = w.lk[k]; if (v === (v | 0) && v >= 0 && v <= 15) { lk[k] = v; any = true; } }); if (any) o.lk = lk; }
+    return o;
   }
   function calc(w0) {
     var w = norm(w0), st = STARS[w.s], L = lum(st), S = L / (w.a * w.a), hz = hzOf(st), at = w.at;
@@ -185,75 +188,258 @@
   var NIGHT = hex('#0b0822');
   function shadeIdx(ramp, v, x, y) { var n = ramp.length, f = clamp(v, 0, 1) * (n - 1), i = Math.floor(f), fr = f - i; if (fr > 0.3 && bay(x, y) < (fr - 0.3) / 0.4) i++; return ramp[Math.min(n - 1, i)]; }
 
+  /* ---------- 생김새(lk): 물리가 정한 종류 안에서 고르는 꾸미기 [상상] ----------
+     lk = { c 색조 0~7, p 무늬 0~7, r 고리 0~3, m 달 0~2, g 대기 빛 0~5, f 장식 0~7 } — 없는 값은 0(물리가 정한 기본 모습).
+     물리와 어긋나는 값은 look() 이 0 으로 되돌린다(잠금 근거는 research.md 7). */
+  var LOOK_N = { c: 8, p: 8, r: 4, m: 3, g: 6, f: 8 }, LOOK_KEYS = ['c', 'p', 'r', 'm', 'g', 'f'];
+  function kindOf(c) { return c.w.at === 2 ? 'cloud' : c.state === 'rock' ? (c.w.at === 0 ? 'rock0' : 'rock1') : c.state; }
+  /* 팔레트: 이름 | 주 색(어두움 중간 밝음) | 둘째 색(어두움 중간 밝음). 용암의 둘째 색은 스스로 빛난다 */
+  var PALS = {
+    lava: ['주황 용암|Ember|160b16 3d1d26 5a2a2a|8a1c12 ff9a3c ffe9a0', '황금|Gold|14101a 2e2630 4a4048|a85a10 ffc23c fff6c0', '진홍|Crimson|1a0a10 421420 6a2430|7a0c1c e8243c ff9a8a', '푸른 불꽃|Blue flame|0c1020 1c2640 34405e|2040b0 5aa0ff d8f2ff',
+      '자수정|Amethyst|140a20 30184a 4c2c6a|7a1c9a e05ae0 ffc8fa', '에메랄드|Emerald|0a1614 143630 245248|0c7a4a 3ce08a d0ffd8', '잿빛|Ash|26222a 4c4650 787078|9a2c10 ff7a2c ffd89a', '백열|White-hot|100808 2c1414 482020|d07030 ffe0a0 ffffff'],
+    rock0: ['달빛 회색|Moon grey|1d1830 5f5666 bdb3b8|2a2438 453c50 6e6474', '수성 갈색|Mercury brown|221a20 6a5a50 c4b09a|30241e 4e4036 7a6a5a', '녹슨 붉은색|Rust|2a1420 8a3c28 e09868|3a1818 5e2a1e 8e4a30', '숯|Charcoal|0e0c16 2e2a36 5a5560|6a6470 9a94a0 d0cad4',
+      '유황 노랑|Sulfur|2a2010 a08a2c f0e07a|6a2c10 c85a1c ff9a3c', '푸른 돌|Slate|141a30 44587a a0b4d0|1c2440 2e3c5e 4c6088', '장미|Rose|2a1428 8a4a6a e8b0c0|3a1c34 5e2e50 8a4a70', '올리브|Olive|1a1c14 5a6038 b4b888|262a1a 3e4428 5e663c'],
+    rock1: ['화성 주황|Mars|2a1628 a85a34 f4c890|3a1c24 6a3426 8e4a30', '황토|Ochre|2a1c14 b08030 f6dc90|4a2c14 7a4c1c a87028', '붉은 모래|Red sand|2a0c14 a02c24 f08a60|3a1014 64181a 8a2a24', '소금 사막|Salt flat|3a3040 b0a4a8 fff6ea|5a4a50 8a7878 b8a8a0',
+      '보라 모래|Violet|1e1030 6a4496 d0a8f0|2a183e 44286a 6a4496', '검은 모래|Black sand|100c14 3a3238 80747a|a85a34 d99258 f4c890', '옥빛|Jade|0e1e1a 3e7a5a b0e0b0|16302a 285040 3e7a5a', '분홍 모래|Pink|2a1424 b05a7a ffc0c8|4a2038 7a3858 a85a7a'],
+    ocean: ['지구 파랑|Earth blue|0a0f3a 1b56a0 8ccfee|1a2a26 5e8a42 b8a86a', '청록 바다|Turquoise|062a34 14909a 8cf0e0|3a2a1a a88a4a f0e0a0', '깊은 남색|Deep navy|05061e 14206a 5070d0|14201e 2e5a44 7ab08a', '보라 바다|Purple sea|1a0a3a 5a2aa0 c0a0f0|2a1420 8a3c50 f0a0a0',
+      '초록 바다|Green sea|06241a 1a7a4a 90e8a0|2a1c10 8a5a2a e0b070', '붉은 숲|Red forest|0a1030 204a90 80b8e8|2a0c14 a02c34 f08a70', '검은 숲|Black forest|081428 1a4a7a 7ab8d8|0a0a10 24242e 4a4a58', '금빛 바다|Golden sea|2a1a0a b07a20 ffe08a|1a2a26 3e6638 8eae5a'],
+    ice: ['흰 얼음|White ice|2a2f66 9cbbe2 ffffff|1c2050 3c5088 7090c0', '유로파|Europa|3a3040 c8b8a8 fff8ec|4a1c14 8a4428 c07a50', '빙하 청록|Glacier|0a2a3a 3aa0b8 d0fff8|08202e 1c5a70 3a8aa0', '분홍 얼음|Pink ice|3a1c3a c890b8 fff0f8|2a1430 6a3a6a a068a0',
+      '라벤더|Lavender|20184a 8a7ad6 ece6ff|181040 3c2e80 6a5ab8', '민트|Mint|0e2a24 6ac8a0 e8fff0|0a2018 2a6a50 4a9a78', '깊은 파랑|Deep blue|0a1040 2a5ad0 a8d0ff|060a2a 142a80 2a4ab0', '금빛 서리|Gold frost|3a2a1a d8b070 fff4d0|2a1c10 8a6030 c09050'],
+    frost: ['명왕성|Pluto|3a2440 c08a8a fff2e6|2a1a30 5c3a52 94606a', '트리톤|Triton|3a2a3a d0a0a8 fff0f0|1e2a3a 4a6a80 8ab0c0', '질소 얼음|Nitrogen ice|2a2a4a b0b8d8 ffffff|20203a 50587a 8088a8', '톨린 붉은색|Tholin red|2a0e14 8a3424 e08a5a|1a0a10 4a1a1a 7a2a20',
+      '메테인 파랑|Methane blue|0a1a3a 3a80c0 c0eaff|081230 1c3a80 3a60a8', '보라 서리|Violet frost|1c1038 7050b0 dcc8ff|140a2a 3a2470 5a3c98', '노란 서리|Yellow frost|2a2410 b0a040 fff8b0|201a0a 5a4c1c 8a7830', '이아페투스|Iapetus|0c0a10 2a2630 504a58|8a8490 c8c2cc ffffff'],
+    cloud: ['금성 구름|Venus|3a2420 d4a050 fff0c0|2a1a28 a87034 f0c878', '타이탄 안개|Titan|2a1408 c87a1c ffc864|1e0e06 8a4a10 d08a30', '천왕성 청록|Uranus|0a2a34 5ac0c8 e0fffa|08222c 3a98a8 a0e0e0', '해왕성 파랑|Neptune|0a1040 3060d0 a8c8ff|060a30 1c3aa0 5a80e0',
+      '목성 띠|Jupiter|3a2018 c89060 fff0d8|2a1410 9a4a2a e09868', '분홍 구름|Pink|3a1430 d070a0 ffd8e8|2a0e28 9a3c80 e088c0', '보라 구름|Purple|1a0e3a 7a50c0 dcc0ff|120830 4a2c90 9a70d8', '폭풍 회색|Storm grey|16161e 6a6a7a d0d0dc|0e0e16 44444e 8a8a98']
+  };
+  var ramp3 = function (s) { var a = s.split(' ').map(function (h) { return hex('#' + h); }); return [a[0], mix(a[0], a[1], 0.5), a[1], mix(a[1], a[2], 0.5), a[2]]; };
+  var palCache = {};
+  function palOf(kind, ci) { var k = kind + ci; if (palCache[k]) return palCache[k]; var p = PALS[kind][ci].split('|'); return (palCache[k] = { ko: p[0], en: p[1], A: ramp3(p[2]), B: ramp3(p[3]) }); }
+  var WHITE_R = R(['#3a4070', '#7c9cd0', '#c8dcf4', '#eef6ff', '#ffffff']);
+  var LNAMES = {
+    p: [['자연 그대로', 'Natural'], ['줄무늬', 'Stripes'], ['대륙', 'Continents'], ['소용돌이', 'Storm'], ['크레이터', 'Craters'], ['점박이', 'Spots'], ['갈라진 금', 'Cracks'], ['극관', 'Polar caps']],
+    r: [['고리 없음', 'No ring'], ['가는 고리', 'Thin ring'], ['넓은 고리', 'Wide rings'], ['기울어진 고리', 'Tilted ring']],
+    m: [['달 없음', 'No moon'], ['달 하나', 'One moon'], ['달 둘', 'Two moons']],
+    g: [['맑음', 'Clear'], ['오로라', 'Aurora'], ['안개', 'Haze'], ['대기광', 'Airglow'], ['번개', 'Lightning'], ['꼬리', 'Tail']],
+    f: [['장식 없음', 'None'], ['깃발', 'Flag'], ['돔', 'Dome'], ['등대', 'Lighthouse'], ['망원경', 'Telescope'], ['로켓', 'Rocket'], ['나무', 'Tree'], ['도시 불빛', 'City lights']]
+  };
+  /* 잠금 이유(한 줄, 사실 문장) */
+  var WHY = {
+    air: ['대기가 없으면 생기지 않습니다.', 'Requires an atmosphere.'],
+    wind: ['대기가 없으면 폭풍이 생기지 않습니다.', 'No atmosphere, no storms.'],
+    sea: ['바다에는 충돌 자국이 남지 않습니다. 물은 기억력이 짧습니다.', 'An ocean keeps no impact scars. Water has a short memory.'],
+    melt: ['용암이 충돌 자국을 덮습니다.', 'Lava covers impact scars.'],
+    veil: ['두꺼운 구름이 표면을 가립니다.', 'Thick clouds hide the surface.'],
+    hot: ['이 온도에서는 극지방 얼음이 남지 않습니다.', 'Polar ice does not survive at this temperature.'],
+    hill: ['별이 가까워 달을 붙잡지 못합니다. 별이 먼저 데려갑니다.', 'Too close to the star to hold a moon. The star takes it first.'],
+    hill2: ['달 둘이 안정하게 돌 자리가 부족합니다.', 'Too little stable room for two moons.'],
+    ring: ['별의 조석력이 고리를 흩어 놓습니다.', 'Stellar tides disperse a ring here.'],
+    tail: ['꼬리는 별빛이 지구의 6배보다 강할 때 생깁니다.', 'A tail needs more than 6× Earth’s starlight.'],
+    water: ['나무는 액체 물이 있어야 자랍니다.', 'Trees need liquid water.']
+  };
+  /* 힐 반지름 ÷ 로슈 한계(지구 같은 행성·암석 달): 태양 둘레 1 AU 에서 약 78.5(Kane 2017), 거리에 비례·별 질량의 세제곱근에 반비례 */
+  var hillRoche = function (c) { return 78.5 * c.w.a / Math.pow(c.star.M, 1 / 3); };
+  function locksOf(c) {
+    var at = c.w.at, k = kindOf(c), hr = hillRoche(c), L = { c: {}, p: {}, r: {}, m: {}, g: {}, f: {} };
+    if (at === 0) { L.p[3] = 'wind'; L.g[1] = L.g[2] = L.g[3] = L.g[4] = 'air'; }
+    if (k === 'ocean') L.p[4] = 'sea'; else if (k === 'lava') L.p[4] = 'melt'; else if (k === 'cloud') L.p[4] = 'veil';
+    if (c.ts > 330) L.p[7] = 'hot';
+    if (hr < 1.3) L.r[1] = L.r[2] = L.r[3] = 'ring';
+    if (hr * 0.49 < 1) L.m[1] = L.m[2] = 'hill'; else if (hr * 0.49 < 2) L.m[2] = 'hill2';   // 순행 달은 힐 반지름의 약 0.49배 안에서 안정(Domingos et al. 2006)
+    if (c.S < 6) L.g[5] = 'tail';
+    if (c.state !== 'ocean') L.f[6] = 'water';
+    return L;
+  }
+  function rawLook(lk) { var o = {}; LOOK_KEYS.forEach(function (k) { var v = lk && lk[k]; o[k] = (v === (v | 0) && v >= 0 && v < LOOK_N[k]) ? v : 0; }); return o; }
+  function look(w, c) { c = c || calc(w); var o = rawLook(w && w.lk), L = locksOf(c); LOOK_KEYS.forEach(function (k) { if (L[k][o[k]]) o[k] = 0; }); return o; }
+  function lookInfo(w, lang) {
+    var c = calc(w), en = lang === 'en' || (lang == null && document.documentElement.getAttribute('data-lang') === 'en'), i = en ? 1 : 0, kind = kindOf(c), L = locksOf(c), out = { kind: kind, look: look(w, c), opts: {} };
+    LOOK_KEYS.forEach(function (k) {
+      out.opts[k] = []; for (var v = 0; v < LOOK_N[k]; v++) out.opts[k].push({ v: v, name: k === 'c' ? palOf(kind, v)[en ? 'en' : 'ko'] : LNAMES[k][v][i], lock: L[k][v] ? WHY[L[k][v]][i] : null });
+    });
+    return out;
+  }
+  function randomLook(w) {
+    var c = calc(w), L = locksOf(c), o = {};
+    LOOK_KEYS.forEach(function (k) { var ok = []; for (var v = 0; v < LOOK_N[k]; v++) if (!L[k][v]) ok.push(v); o[k] = ok[Math.floor(Math.random() * ok.length)]; if ((k === 'r' || k === 'm' || k === 'g' || k === 'f') && Math.random() < 0.3) o[k] = 0; });
+    return o;
+  }
+  function palette(w) { var c = calc(w), l = look(w, c), p = palOf(kindOf(c), l.c); return { kind: kindOf(c), c: l.c, A: p.A, B: p.B }; }
+
+  /* 장식 그림(5×6) */
+  var FPAL = { w: '#fff3d6', r: '#ff5a5a', t: '#7fe0d0', l: '#b6aeea', y: '#ffd36e', o: '#ff8a4c', g: '#6fd07a', G: '#2e8a4a', b: '#8a5a34', k: '#3a3050' };
+  var FSPR = [null,
+    ['.wrr.', '.wrrr', '.wrr.', '.w...', '.w...', '.w...'],
+    ['.....', '.ttt.', 'ttwtt', 'twttt', 'ttttt', 'lllll'],
+    ['..y..', '.yyy.', '..w..', '..r..', '..w..', '.www.'],
+    ['...ww', '..wwl', '.ww..', '..l..', '.l.l.', 'l...l'],
+    ['..w..', '.wtw.', '.www.', '.www.', 'rwwwr', 'r.o.r'],
+    ['.ggg.', 'ggGgg', 'gGggg', '.ggg.', '..b..', '..b..'],
+    ['.....', 'y...y', '.....', '..y..', 'y....', '...y.']];
+  var FTOP = [null, 'r', 't', 'y', 'w', 'w', 'g', 'y'];
+  function featureIcon(cv, f, s) {
+    var sp = FSPR[f]; s = s || 1; cv.width = 7 * s; cv.height = 7 * s; var x = cv.getContext('2d'); x.clearRect(0, 0, cv.width, cv.height);
+    if (!sp) { x.fillStyle = '#4b3f8f'; for (var i = 1; i < 6; i++) { x.fillRect(i * s, i * s, s, s); x.fillRect((6 - i) * s, i * s, s, s); } return; }
+    sp.forEach(function (row, y) { for (var i = 0; i < 5; i++) if (row[i] !== '.') { x.fillStyle = FPAL[row[i]]; x.fillRect((i + 1) * s, y * s + (s > 0 ? 0 : 0), s, s); } });
+  }
+
+  /* ---------- 표면 지도(경도 × 위도). 한 번 만들어 두고 돌려 쓴다 ---------- */
+  var TEX = {}, TEXN = 0, STAT = {}, STATN = 0;
+  function buildTex(c, lk, kind, seed, TW, TH, small) {
+    var n = TW * TH, code = new Uint8Array(n), dv = new Int8Array(n), at = c.w.at, st = c.state;
+    var cloudy = at === 1 && st !== 'lava' && st !== 'frost', cl = cloudy || lk.g === 4 || lk.f === 7 ? new Uint8Array(n) : null;
+    var fr = small ? 1.6 : 2.2, p = lk.p, s = seed * 9301 + 49297, rnd = function () { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff; };
+    var pts = [], i, j;
+    if (p === 4 || p === 5) for (i = 0; i < (p === 4 ? (small ? 7 : 12) : (small ? 12 : 22)); i++) {
+      var u = rnd() * 2 - 1, ph = rnd() * 6.2832, q = Math.sqrt(1 - u * u), rad = p === 4 ? (small ? 0.34 : 0.16) + rnd() * (small ? 0.2 : 0.3) : (small ? 0.24 : 0.13) + rnd() * 0.1;
+      pts.push([Math.cos(ph) * q, u, Math.sin(ph) * q, Math.cos(rad), Math.cos(rad * 0.72)]);
+    }
+    var stLon = 1.2 + (seed % 5), stLat = -0.32;
+    for (j = 0; j < TH; j++) {
+      var la = ((j + 0.5) / TH - 0.5) * Math.PI, uy = Math.sin(la), cq = Math.cos(la);
+      for (i = 0; i < TW; i++) {
+        var lo = (i + 0.5) / TW * 6.2832, ux = Math.cos(lo) * cq, uz = Math.sin(lo) * cq, o = j * TW + i;
+        var nx = ux * fr + seed, ny = uy * fr, nz = uz * fr, n1 = fbm3(nx, ny, nz), k = 0, d = 0;
+        /* 종류가 정하는 바탕 */
+        if (kind === 'cloud') { d = (Math.sin(uy * 9 + n1 * 4 + seed) * 0.5) * 0.3; if (st === 'lava' && n1 > 0.64) k = 3; }
+        else if (kind === 'lava') {
+          var cr = Math.abs(fbm3(nx * 1.6, ny * 1.6, nz * 1.6) - 0.5);
+          if (cr < 0.05 + (c.ts > 2000 ? 0.06 : 0)) k = cr < 0.025 ? 6 : 5; else if (n1 > 0.6) k = c.ts > 1800 ? 5 : 4; else d = (n1 - 0.45) * 0.9;
+        }
+        else if (kind === 'ocean') { if (p !== 2 && n1 > 0.58) { k = 1; d = (n1 - 0.58) * 1.6 - 0.05; } else d = (n1 - 0.5) * 0.25; }
+        else if (kind === 'ice') { d = 0.12 + (n1 - 0.5) * 0.3; if (Math.abs(n1 - 0.5) < 0.025) { k = 1; d = 0; } }
+        else if (kind === 'frost') d = (n1 - 0.5) * 0.7;
+        else { d = (n1 - 0.5) * 0.6; if (kind === 'rock0' && !small && fbm3(nx * 3, ny * 3, nz * 3) > 0.7) d -= 0.25; }
+        /* 고른 무늬 */
+        if (p === 1) { if (Math.sin(la * (small ? 6 : 9) + (n1 - 0.5) * 2.2) > 0.2) { k = kind === 'lava' ? 5 : 1; d = (n1 - 0.5) * 0.3; } else if (k >= 3 && kind === 'lava') { k = 0; d = 0; } }
+        else if (p === 2) { var n2 = fbm3(ux * 1.15 + seed * 1.7, uy * 1.15 + 4, uz * 1.15); if (n2 > 0.52) { k = kind === 'lava' ? 4 : 1; d = (n2 - 0.52) * 1.6; } else if (kind === 'lava') { k = 0; } }
+        else if (p === 3) {
+          var dl = Math.atan2(Math.sin(lo - stLon), Math.cos(lo - stLon)) * cq, ex = dl / 0.62, ey = (la - stLat) / 0.34, rr = Math.sqrt(ex * ex + ey * ey);
+          if (kind === 'cloud') { var wv = Math.sin(la * 7 + 1.6 * Math.sin(lo * 2 + la * 3)); if (wv > 0.1) { k = 1; d = 0; } if (rr < 1) { k = rr < 0.5 ? 0 : 1; d = rr < 0.5 ? 0.3 : -0.12; } else if (rr < 1.25) { k = 0; d = 0.22; } }
+          else if (rr < 1.9 && Math.sin(Math.atan2(ey, ex) * 2 + rr * 5.5) > 0.15 - (rr < 0.35 ? 2 : 0) && rr > 0.16) { k = 2; d = 0.25 - rr * 0.1; }
+        }
+        else if (p === 4 || p === 5) {
+          for (var m = 0; m < pts.length; m++) { var P = pts[m], dt = ux * P[0] + uy * P[1] + uz * P[2]; if (dt > P[3]) { if (p === 5) { k = kind === 'lava' ? 5 : 1; d = 0.1; } else if (dt > P[4]) { k = 0; d = -0.34; } else { k = 0; d = 0.36; } break; } }
+        }
+        else if (p === 6) { var c6 = Math.abs(fbm3(nx * 1.25 + 9, ny * 1.25, nz * 1.25 + 3) - 0.5); if (c6 < (small ? 0.045 : 0.03)) { k = kind === 'lava' ? 6 : 1; d = kind === 'lava' ? 0 : -0.3; } }
+        else if (p === 7) { if (Math.abs(la) > 0.98 - (n1 - 0.5) * 0.5) { k = 2; d = 0.3; } }
+        code[o] = k; dv[o] = Math.max(-127, Math.min(127, Math.round(d * 200)));
+        if (cl) {
+          var cn = fbm3(nx * 1.3, ny * 2.2, nz * 1.3 + 7), b = 0;
+          if (cloudy && cn > (st === 'ocean' ? 0.6 : 0.68)) b |= 1;
+          if (h3(i * 7 + seed, j * 13, 5) > (small ? 0.8 : 0.9) && n1 > 0.42) b |= 2;      // 도시 불빛 자리
+          if (h3(i * 3, j * 11 + seed, 9) > (small ? 0.9 : 0.955)) b |= 4;                 // 번개 자리
+          cl[o] = b;
+        }
+      }
+    }
+    return { TW: TW, TH: TH, code: code, dv: dv, cl: cl };
+  }
+
   /* ---------- 행성 그림: draw(canvas, w, sizePx, t) ----------
-     둥근 행성 하나(왼쪽 위에서 별빛), 표면은 상태에 따라, 대기는 테두리 빛, 별빛 색으로 물든다. 24~64 px 썸네일에서도 빠르다. */
+     둥근 행성(왼쪽 위에서 별빛) + 고리 · 달 · 대기 빛 · 장식. t 가 없거나 0 이면 멈춘 그림(완성본을 캐시), 숫자면 자전·공전. */
   function draw(cv, w, size, t) {
     if (!cv) return;
-    var c = calc(w), N = Math.max(12, Math.round(size || cv.width || 48));
+    var c = calc(w), N = Math.max(12, Math.round(size || cv.width || 48)), lk = look(w, c), still = !t;
     if (cv.width !== N) cv.width = N; if (cv.height !== N) cv.height = N;
-    var g = cv.getContext('2d'), img = g.createImageData(N, N), d = img.data;
-    var seed = hashStr(c.w.nm + c.w.s) % 997, rot = (t || 0) * 0.06 + seed * 0.37, cx = N / 2, cy = N / 2;
-    var halo = c.w.at === 2 ? Math.max(1.5, N * 0.06) : c.w.at === 1 ? Math.max(1, N * 0.035) : 0;
-    var r = N / 2 - 1 - halo;
+    var g = cv.getContext('2d');
+    var key = c.w.s + '|' + c.w.a + '|' + c.w.at + '|' + (w && w.lk ? '' : c.w.nm) + '|' + lk.c + lk.p + lk.r + lk.m + lk.g + lk.f + '|' + N;
+    if (!cv.classList.contains('px')) cv.classList.add('px');
+    cv.style.imageRendering = 'pixelated';
+    if (still && STAT[key]) { g.putImageData(STAT[key], 0, 0); return; }
+    var img = g.createImageData(N, N), d = img.data, kind = kindOf(c), pal = palOf(kind, lk.c);
+    var seed = (w && w.lk ? hashStr(c.w.s + kind + lk.c + '.' + lk.p) : hashStr(c.w.nm + c.w.s)) % 997, time = t || 0, rot = time * 0.06 + seed * 0.37;
+    var at = c.w.at, st = c.state, hot = c.ts > 400;
+    /* 자리 잡기: 고리·달·꼬리·장식이 있으면 행성을 줄여 캔버스 안에 담는다 */
+    var E = 1, ox = 0, oy = 0;
+    if (lk.f && lk.f < 7) E = 1.15;
+    if (lk.g === 5) { E = Math.max(E, 1.42); ox = oy = -0.2; }
+    if (lk.r) E = Math.max(E, 1.7);
+    if (lk.m >= 1) E = Math.max(E, 1.62); if (lk.m >= 2) E = Math.max(E, 1.86);
+    var hazeG = lk.g === 2, haloF = at === 2 ? 0.06 : at === 1 ? 0.035 : 0; if (hazeG) haloF = Math.max(haloF * 1.9, 0.1);
+    var halo = haloF ? Math.max(at === 2 || hazeG ? 1.5 : 1, N * haloF / E) : 0, glowR = lk.g === 3 ? 1 : 0;
+    var r = (N / 2 - 0.5 - halo - glowR) / E, cx = N / 2 + ox * r, cy = N / 2 + oy * r + (lk.f && lk.f < 7 && E < 1.2 ? r * 0.1 : 0);
+    var small = r < 13;
     var lx = -0.62, ly = -0.42, lz = 0.66, ln = Math.hypot(lx, ly, lz); lx /= ln; ly /= ln; lz /= ln;
     var sc = c.starRGB, tint = [0.55 + 0.45 * sc[0] / 255, 0.55 + 0.45 * sc[1] / 255, 0.55 + 0.45 * sc[2] / 255];
-    var sky = c.skyRGB, st = c.state, at = c.w.at, hot = c.ts > 400;
-    var bright = clamp(0.55 + 0.18 * Math.log10(Math.max(1e-4, c.light)) + 0.45, 0.45, 1.05);
-    var fr = N < 30 ? 1.6 : 2.2;       // 작은 그림은 무늬를 크게
+    var sky = c.skyRGB, bright = clamp(0.55 + 0.18 * Math.log10(Math.max(1e-4, c.light)) + 0.45, 0.45, 1.05);
+    var TW = clamp(Math.round(6.2832 * r), 24, 420), TH = Math.max(12, TW >> 1), tk = key.slice(0, key.lastIndexOf('|')) + '|' + TW;
+    var tex = TEX[tk]; if (!tex) { if (TEXN++ > 160) { TEX = {}; TEXN = 0; } tex = TEX[tk] = buildTex(c, lk, kind, seed, TW, TH, small); }
+    var hazeC = kind === 'cloud' ? pal.A[3] : mix(pal.A[3], [255, 255, 255], 0.45), haloC = hazeG ? hazeC : at === 2 ? pal.A[3] : mix(sky, [255, 255, 255], 0.2);
+    var GLOW = kind === 'lava' ? pal.B : PAL.glow.concat([PAL.glow[3]]), AUR = [[110, 255, 176], [255, 122, 217]], AGC = [127, 224, 208];
+    var cloff = Math.floor(time * 0.035 * TW / 6.2832), flash = Math.floor(time * 5);
+    var put = function (x, y, col) { if (x < 0 || y < 0 || x >= N || y >= N) return; var o = (y * N + x) * 4; d[o] = col[0]; d[o + 1] = col[1]; d[o + 2] = col[2]; d[o + 3] = 255; };
+    var tx = 0.83, ty = 0.56;   // 꼬리 방향(별 반대쪽)
     for (var y = 0; y < N; y++) for (var x = 0; x < N; x++) {
       var dx = (x + 0.5 - cx) / r, dy = (y + 0.5 - cy) / r, q = 1 - dx * dx - dy * dy, o = (y * N + x) * 4, col = null, emit = false;
       if (q < 0) {
-        if (halo) {        // 대기 테두리
-          var dd = Math.sqrt(dx * dx + dy * dy), k = (dd - 1) * r / halo;
-          if (k < 1) {
-            var side = clamp(0.45 + (dx * lx + dy * ly) * 0.9, 0.08, 1);   // 별 쪽 가장자리가 더 밝다
-            if ((1 - k) * side > bay(x, y) * 0.9) { var hc = at === 2 ? (hot ? PAL.cloud2[3] : PAL.haze2c[3]) : mix(sky, [255, 255, 255], 0.2); col = mix(hc, NIGHT, 0.25); d[o] = col[0] * tint[0]; d[o + 1] = col[1] * tint[1]; d[o + 2] = col[2] * tint[2]; d[o + 3] = 255; }
-          }
+        var dd = Math.sqrt(dx * dx + dy * dy), kk = (dd - 1) * r;
+        if (halo && kk < halo) {
+          var side = hazeG ? 0.85 : clamp(0.45 + (dx * lx + dy * ly) * 0.9, 0.08, 1);
+          if ((1 - kk / halo) * side > bay(x, y) * 0.9) { col = mix(haloC, NIGHT, 0.25); put(x, y, [col[0] * tint[0], col[1] * tint[1], col[2] * tint[2]]); continue; }
         }
+        if (lk.g === 1 && Math.abs(dy) > 0.5 && kk < Math.max(1.2, r * 0.045) && Math.sin(dx * 9 + time * 1.3 + (dy > 0 ? 2 : 0)) > -0.2) { put(x, y, AUR[dy < 0 ? 0 : 1]); continue; }
+        if (glowR && kk >= halo && kk < halo + 1.1) { put(x, y, AGC); continue; }
+        if (lk.g === 5) { var al = dx * tx + dy * ty, pe = Math.abs(-dx * ty + dy * tx), wd = 0.8 * (1 - (al - 0.4) / 2.2); if (al > 0.4 && al < 2.5 && pe < wd && (1 - (al - 0.6) / 2.0) * (1 - pe / wd * 0.6) > bay(x + Math.floor(time * 3), y) * 0.8) put(x, y, mix(hazeC, [255, 255, 255], al < 1.3 ? 0.5 : 0.15)); }
         continue;
       }
       var nz = Math.sqrt(q), lam = dx * lx + dy * ly + nz * lz;
-      var lon = Math.atan2(dx, nz) + rot, ux = Math.cos(lon) * Math.sqrt(1 - dy * dy), uz = Math.sin(lon) * Math.sqrt(1 - dy * dy);
-      var nx = ux * fr + seed, ny = dy * fr, nzz = uz * fr;
-      var n1 = fbm3(nx, ny, nzz), v = 0.15 + 0.85 * clamp(lam, 0, 1), ramp;
-      if (at === 2) {                       // 두꺼운 구름: 띠 무늬, 표면은 안 보인다
-        var band = Math.sin(dy * 9 + n1 * 4 + seed) * 0.5 + 0.5;
-        ramp = hot ? PAL.cloud2 : PAL.haze2c; v = v * (0.82 + 0.25 * band);
-        if (st === 'lava' && n1 > 0.62 && lam < 0.15) { col = PAL.glow[1]; emit = true; }
-      } else if (st === 'lava') {
-        var cr = Math.abs(fbm3(nx * 1.6, ny * 1.6, nzz * 1.6) - 0.5);
-        if (cr < 0.05 + (c.ts > 2000 ? 0.06 : 0)) { col = PAL.glow[cr < 0.025 ? 3 : 2]; emit = true; }
-        else if (n1 > 0.6) { col = PAL.glow[c.ts > 1800 ? 2 : 1]; emit = true; }
-        ramp = PAL.lava;
-      } else if (st === 'ocean') {
-        ramp = n1 > 0.58 ? PAL.land : PAL.sea; if (n1 > 0.58) v += (n1 - 0.58) * 1.2;
-      } else if (st === 'ice') {
-        ramp = PAL.ice; v = v * 0.85 + 0.15; if (Math.abs(n1 - 0.5) < 0.025) v -= 0.3;
-      } else if (st === 'frost') {
-        ramp = PAL.frost; v += (n1 - 0.5) * 0.7;
-      } else {
-        ramp = at === 0 ? PAL.rock0 : PAL.rock1; v += (n1 - 0.5) * 0.6;
-        if (at === 0 && N >= 28) { var cz = fbm3(nx * 3, ny * 3, nzz * 3); if (cz > 0.7) v -= 0.25; }
-      }
-      if (at === 1 && st !== 'lava' && st !== 'frost') {   // 흰 구름
-        var cl = fbm3(nx * 1.3 + rot * 0.5, ny * 2.2, nzz * 1.3 + 7);
-        if (cl > (st === 'ocean' ? 0.6 : 0.68) && lam > -0.05) { ramp = PAL.ice; v = 0.35 + 0.6 * clamp(lam, 0, 1); }
-      }
+      var lon = Math.atan2(dx, nz) + rot, ti = Math.floor(((lon / 6.2832) % 1 + 1) % 1 * TW), tj = Math.min(TH - 1, Math.floor((Math.asin(clamp(dy, -1, 1)) / Math.PI + 0.5) * TH)), ix = tj * TW + ti;
+      var k = tex.code[ix], v = 0.15 + 0.85 * clamp(lam, 0, 1) + tex.dv[ix] / 200, ramp = k === 1 ? pal.B : k === 2 ? WHITE_R : pal.A;
+      if (kind === 'ice') v = v * 0.85 + 0.1;
+      if (k >= 3) { col = GLOW[k === 3 ? 1 : k === 4 ? 2 : k === 5 ? 3 : 4]; emit = kind !== 'cloud' || lam < 0.15; if (!emit) col = null; }
+      var cb = tex.cl ? tex.cl[tj * TW + (ti + cloff) % TW] : 0;
+      if ((cb & 1) && lam > -0.05 && !emit) { ramp = WHITE_R; v = 0.35 + 0.6 * clamp(lam, 0, 1); }
       if (!col) {
         v = v * bright;
         if (lam < 0.02) v = Math.min(v, 0.08);
         col = shadeIdx(ramp, v, x, y);
-        if (lam < 0.12 && lam > -0.02 && bay(x, y) > (lam + 0.02) * 7) col = mix(col, NIGHT, 0.55);   // 낮밤 경계 디더
+        if (hazeG) col = mix(col, hazeC, lam > 0 ? 0.38 : 0.12);
+        if (lam < 0.12 && lam > -0.02 && bay(x, y) > (lam + 0.02) * 7) col = mix(col, NIGHT, 0.55);
         if (lam < -0.02) col = mix(col, NIGHT, 0.6);
+        col = [col[0] * tint[0], col[1] * tint[1], col[2] * tint[2]];
+        if (halo && (1 - nz) < 0.12 && lam > 0.05) col = mix(col, at === 2 && !hazeG ? col : haloC, 0.3);
+        if (lk.f === 7 && lam < 0.04 && (tex.cl[ix] & 2)) col = [255, 211, 110];
+        if (lk.g === 4 && lam < 0.25 && (tex.cl[ix] & 4) && (still || h3(ti, tj, flash) > 0.55)) col = [222, 240, 255];
       }
-      if (!emit) col = [col[0] * tint[0], col[1] * tint[1], col[2] * tint[2]];
-      if (!emit && halo && (1 - nz) < 0.12 && lam > 0.05) col = mix(col, at === 2 ? col : sky, 0.3);  // 대기 가장자리 빛
+      if (lk.g === 1) { var ab = Math.abs(dy), a0 = small ? 0.5 : r > 40 ? 0.7 : 0.64, wob = Math.sin(dx * 7 + time * 1.1) * 0.04; if (ab > a0 + wob && ab < (small ? 0.86 : r > 40 ? 0.79 : 0.8) + wob && (lam < 0.2 || bay(x, y) < 0.6)) col = AUR[dy < 0 ? 0 : 1]; }
       d[o] = col[0]; d[o + 1] = col[1]; d[o + 2] = col[2]; d[o + 3] = 255;
     }
+    /* 고리: 뒤쪽 반은 행성 뒤로, 앞쪽 반은 행성 위로. 차가우면 얼음(밝음), 따뜻하면 암석(어두움) */
+    if (lk.r) {
+      var icy = c.teq < 170, RC = icy ? [hex('#fff3d6'), hex('#b6c4f0'), hex('#8a7fd6')] : [hex('#e0b88a'), hex('#a87850'), hex('#6a4a3c')];
+      var tl = lk.r === 3 ? -0.6 : -0.14, flat = lk.r === 3 ? 0.4 : 0.3, ct = Math.cos(tl), sn = Math.sin(tl);
+      var bands = lk.r === 1 ? [[1.5, 1.6, 0]] : lk.r === 2 ? (r < 9 ? [[1.24, 1.68, 0]] : [[1.22, 1.4, 1], [1.47, 1.68, 0]]) : [[1.28, 1.62, 0]];
+      for (y = 0; y < N; y++) for (x = 0; x < N; x++) {
+        var px = x + 0.5 - cx, py = y + 0.5 - cy, rx = px * ct + py * sn, ry = -px * sn + py * ct, rho = Math.hypot(rx, ry / flat) / r;
+        if (rho < 1.1 || rho > 1.8) continue;
+        var inDisc = px * px + py * py < (r + halo) * (r + halo); if (inDisc && ry < 0) continue;
+        var gsc = Math.hypot(rx, ry) / Math.max(1e-6, Math.hypot(rx, ry / flat)) * r;
+        for (var b = 0; b < bands.length; b++) {
+          var B = bands[b], mid = (B[0] + B[1]) / 2, hw = Math.max((B[1] - B[0]) / 2 * gsc, 0.55);
+          if (Math.abs(rho - mid) * gsc <= hw) { var rc = RC[B[2] + ((rho > mid && lk.r !== 1 && r > 9) ? 1 : 0)]; if (inDisc || ry > 0) rc = mix(rc, [255, 255, 255], 0.12); else rc = mix(rc, NIGHT, 0.25); put(x, y, [rc[0] * tint[0], rc[1] * tint[1], rc[2] * tint[2]]); break; }
+        }
+      }
+    }
+    /* 달: 기울어진 궤도를 돈다. 뒤쪽을 지날 때는 행성에 가린다 */
+    for (var mi = 0; mi < lk.m; mi++) {
+      var Rm = (mi ? 1.72 : 1.42) * r, th = still ? (mi ? 2.55 : 0.7) : (mi ? 2.55 + time * 0.23 : 0.7 + time * 0.4), mt = mi ? 0.42 : -0.3, mf = 0.34;
+      var ex = Math.cos(th) * Rm, ey = Math.sin(th) * Rm * mf, mx = cx + ex * Math.cos(mt) - ey * Math.sin(mt), my = cy + ex * Math.sin(mt) + ey * Math.cos(mt);
+      var mr = Math.max(mi ? 0.75 : 1, r * (mi ? 0.12 : 0.17)), back = Math.sin(th) < 0, MC = mi ? [hex('#f0c098'), hex('#8a5444')] : [hex('#e8e2f2'), hex('#7a7090')];
+      for (y = Math.floor(my - mr - 1); y <= my + mr + 1; y++) for (x = Math.floor(mx - mr - 1); x <= mx + mr + 1; x++) {
+        var ax = x + 0.5 - mx, ay = y + 0.5 - my; if (ax * ax + ay * ay > mr * mr + 0.2) continue;
+        if (back && (x + 0.5 - cx) * (x + 0.5 - cx) + (y + 0.5 - cy) * (y + 0.5 - cy) < (r + halo) * (r + halo)) continue;
+        var mc = (ax * lx + ay * ly) / mr > -0.25 || mr < 1.2 ? MC[0] : MC[1]; put(x, y, [mc[0] * tint[0], mc[1] * tint[1], mc[2] * tint[2]]);
+      }
+    }
+    /* 장식: 행성 꼭대기에 선 작은 그림 */
+    if (lk.f && lk.f < 7) {
+      var sp = FSPR[lk.f], fs = Math.max(1, Math.min(4, Math.floor(r / 14))), bx = Math.round(cx + r * 0.26), by = Math.round(cy - r * 0.74);
+      if (r < 10) { var tc = hex(FPAL[FTOP[lk.f]]); put(bx, by, hex(FPAL.w)); put(bx, by - 1, hex(FPAL.w)); put(bx, by - 2, tc); put(bx + 1, by - 2, tc); if (lk.f === 2 || lk.f === 6) put(bx - 1, by - 2, tc); }
+      else for (var sy = 0; sy < 6; sy++) for (var sx = 0; sx < 5; sx++) { var ch = sp[sy][sx]; if (ch === '.') continue; var fc = hex(FPAL[ch]); for (var a = 0; a < fs; a++) for (var b2 = 0; b2 < fs; b2++) put(bx + (sx - 2) * fs + a, by + (sy - 5) * fs + b2, fc); }
+      if (lk.f === 3 && !still && r >= 10 && Math.sin(time * 2.2) > 0) for (var bi = 1; bi < 5 * fs; bi++) if (bi % 2) put(bx + bi + fs, by - 5 * fs + (fs >> 1) - (bi >> 2), hex('#fff4c8'));
+    }
     g.putImageData(img, 0, 0);
-    if (!cv.classList.contains('px')) cv.classList.add('px');
-    cv.style.imageRendering = 'pixelated';
+    if (still) { if (STATN++ > 400) { STAT = {}; STATN = 0; } STAT[key] = img; }
   }
 
-  window.CosmicWorld = { draw: draw, describe: describe, calc: calc, norm: norm, STARS: STARS, TWINS: TWINS, starColor: starColor, skyColor: skyColor, visFrac: visFrac, hzOf: hzOf, lum: lum, yearText: yearText, fmt: fmtNum, STATE_NAMES: SN, ATM_NAMES: AN };
+  window.CosmicWorld = { draw: draw, look: look, lookInfo: lookInfo, randomLook: randomLook, palette: palette, featureIcon: featureIcon, kindOf: function (w) { return kindOf(calc(w)); }, LOOK_N: LOOK_N, LOOK_KEYS: LOOK_KEYS, describe: describe, calc: calc, norm: norm, STARS: STARS, TWINS: TWINS, starColor: starColor, skyColor: skyColor, visFrac: visFrac, hzOf: hzOf, lum: lum, yearText: yearText, fmt: fmtNum, STATE_NAMES: SN, ATM_NAMES: AN };
 })();

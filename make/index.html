@@ -1,16 +1,17 @@
 <!DOCTYPE html>
-<html lang="ko" data-title-ko="내 행성 만들기 — COSMIC ATLAS" data-title-en="Make a Planet — COSMIC ATLAS">
+<html lang="ko" data-title-ko="내 행성 — COSMIC ATLAS" data-title-en="My Planet — COSMIC ATLAS">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>내 행성 만들기 — COSMIC ATLAS</title>
-  <meta name="description" content="별과 거리와 대기를 고르면 행성의 온도·바다·1년 길이가 실제 물리로 계산됩니다. 이름과 한 줄 상상을 붙여 방명록 하늘에 띄워 보세요.">
+  <title>내 행성 — COSMIC ATLAS</title>
+  <meta name="description" content="별과 거리와 대기를 고르면 온도와 표면이 물리로 계산됩니다. 색과 무늬, 고리와 달을 골라 내 행성을 만들고 방명록 하늘에 띄웁니다.">
   <link rel="stylesheet" href="../pixel.css">
   <script src="../pixel.js"></script>
   <script src="../games/meta.js"></script>
   <script src="world.js"></script>
   <link rel="stylesheet" href="../pages.css">
   <link rel="stylesheet" href="make.css">
+  <link rel="stylesheet" href="home.css">
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script><script defer src="/_vercel/insights/script.js"></script>
 <script src="/track.js"></script>
 <link rel="manifest" href="/manifest.webmanifest">
@@ -22,13 +23,14 @@
 <meta name="theme-color" content="#120d33">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="COSMIC ATLAS">
-<meta property="og:title" content="내 행성 만들기 — COSMIC ATLAS">
+<meta property="og:title" content="내 행성 — COSMIC ATLAS">
 <meta property="og:description" content="우주의 상상과 지식을 나누는 픽셀 아틀라스 · 연구에서 출발한 작은 우주 게임들">
 <meta property="og:url" content="https://cosmic-atlas-alpha.vercel.app/make/">
 <meta property="og:image" content="https://cosmic-atlas-alpha.vercel.app/assets/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<script src="/fun/fun.js" defer></script>
 </head>
 <body data-planet="make">
 <canvas id="sky" class="px" aria-hidden="true"></canvas>
@@ -36,82 +38,107 @@
   <a class="site-brand" href="../index.html"><canvas data-logo aria-hidden="true"></canvas>COSMIC ATLAS</a>
   <nav class="site-nav" data-i18n-attr="aria-label" data-ko-aria-label="주요 메뉴" data-en-aria-label="Main menu" aria-label="주요 메뉴">
     <a href="../index.html#archive"><span lang="ko">행성 노트</span><span lang="en">Notes</span></a>
-    <a href="../play/index.html" aria-current="page"><span lang="ko">게임</span><span lang="en">Play</span></a>
-    <a href="../practice/index.html"><span lang="ko">소개</span><span lang="en">About</span></a><a href="../guestbook/index.html"><span lang="ko">방명록</span><span lang="en">Guestbook</span></a>
+    <a href="../play/index.html"><span lang="ko">게임</span><span lang="en">Play</span></a>
+    <a href="../make/index.html" aria-current="page"><span lang="ko">내 행성</span><span lang="en">My Planet</span></a><a href="../guestbook/index.html"><span lang="ko">방명록</span><span lang="en">Guestbook</span></a>
   </nav>
   <div class="lang-toggle" role="group" aria-label="Language / 언어"><button type="button" data-set-lang="ko" aria-pressed="true">KO</button><button type="button" data-set-lang="en" aria-pressed="false">EN</button></div>
 </div></header>
 
 <div class="px-page">
-<main id="main" class="px-wrap mk">
-  <h1 class="mk-sr"><span lang="ko">내 행성 만들기</span><span lang="en">Make a planet</span></h1>
+<main id="main" class="px-wrap mk" data-mode="load">
+  <h1 class="mk-sr"><span lang="ko">내 행성</span><span lang="en">My planet</span></h1>
+  <div class="mk-bar" id="mkBar"></div>
+  <div id="homeRoot" hidden></div>
+  <div class="mk-gone" id="mkGone" hidden>
+    <p><span lang="ko">이 행성은 방명록에서 내려갔습니다.</span><span lang="en">This planet has left the guestbook.</span></p>
+    <a class="px-btn" id="mkGoneA" href="./index.html"></a>
+  </div>
 
-  <div class="mk-stage">
-    <section class="mk-view" aria-label="행성 장면 / Planet scene">
+  <div class="mk-stage" id="mkStage">
+    <section class="mk-view" id="mkView" aria-label="행성 / Planet">
       <canvas id="mkScene" class="px" role="img" aria-label=""></canvas>
+      <div class="mk-big" id="mkBigBox" hidden><span class="mk-bigstar" id="mkBigStar" aria-hidden="true"></span><canvas id="mkBig" class="px" role="img" data-i18n-attr="aria-label" data-ko-aria-label="내 행성 미리보기" data-en-aria-label="Planet preview" aria-label="내 행성 미리보기"></canvas></div>
       <div class="mk-hud">
-        <span class="mk-globe"><canvas id="mkGlobe" class="px" aria-hidden="true"></canvas><b id="mkName"></b></span>
+        <span class="mk-globe"><canvas id="mkGlobe" class="px" aria-hidden="true"></canvas><span><b id="mkName"></b><small id="mkKind"></small></span></span>
         <span class="mk-temp" id="mkTemp" aria-live="polite"></span>
       </div>
-      <div class="mk-browse" id="mkBrowse" hidden></div>
       <div class="mk-pop" id="mkPop" hidden></div>
     </section>
 
     <div class="mk-ctrl">
       <div class="mk-stats" id="mkStats"></div>
 
-      <div class="mk-stars" id="mkStars" role="radiogroup" data-i18n-attr="aria-label" data-ko-aria-label="별 고르기" data-en-aria-label="Choose a star" aria-label="별 고르기"></div>
-
-      <div class="mk-dist">
-        <div class="mk-dhead"><span><span lang="ko">별까지 거리</span><span lang="en">Distance to star</span></span><output id="mkDistV" for="mkA"></output></div>
-        <div class="mk-track"><canvas id="mkTrack" class="px" aria-hidden="true"></canvas>
-          <input id="mkA" type="range" min="0" max="1000" step="1" value="541" data-i18n-attr="aria-label" data-ko-aria-label="별에서 떨어진 거리" data-en-aria-label="Distance from the star" aria-label="별에서 떨어진 거리">
+      <div class="mk-phys" id="mkPhys">
+        <div class="mk-stars" id="mkStars" role="radiogroup" data-i18n-attr="aria-label" data-ko-aria-label="별" data-en-aria-label="Star" aria-label="별"></div>
+        <div class="mk-dist">
+          <div class="mk-dhead"><span><span lang="ko">별까지 거리</span><span lang="en">Distance to star</span></span><output id="mkDistV" for="mkA"></output></div>
+          <div class="mk-track"><canvas id="mkTrack" class="px" aria-hidden="true"></canvas>
+            <input id="mkA" type="range" min="0" max="1000" step="1" value="541" data-i18n-attr="aria-label" data-ko-aria-label="별까지 거리" data-en-aria-label="Distance to star" aria-label="별까지 거리">
+          </div>
+          <div class="mk-ticks" aria-hidden="true"><span>0.01</span><span>0.1</span><span>1 AU</span><span>10</span><span>50</span></div>
         </div>
-        <div class="mk-ticks" aria-hidden="true"><span>0.01</span><span>0.1</span><span>1 AU</span><span>10</span><span>50</span></div>
+        <div class="mk-atm" id="mkAtm" role="radiogroup" data-i18n-attr="aria-label" data-ko-aria-label="대기" data-en-aria-label="Atmosphere" aria-label="대기"></div>
       </div>
 
-      <div class="mk-atm" id="mkAtm" role="radiogroup" data-i18n-attr="aria-label" data-ko-aria-label="대기" data-en-aria-label="Atmosphere" aria-label="대기"></div>
-    <button type="button" class="mk-twin" id="mkTwin" aria-expanded="false" aria-controls="mkWhy"></button>
-    <div class="mk-why" id="mkWhy" hidden></div>
+      <div class="mk-look" id="mkLook" hidden>
+        <div class="mk-lookhead"><span class="px-tag is-ember"><span lang="ko">상상</span><span lang="en">Imagined</span></span>
+          <button type="button" class="mk-dice" id="mkLookDice" data-i18n-attr="aria-label,title" data-ko-aria-label="무작위 생김새" data-en-aria-label="Random look" data-ko-title="무작위 생김새" data-en-title="Random look" aria-label="무작위 생김새"></button></div>
+        <div class="mk-tabs" id="mkTabs" role="tablist"></div>
+        <div class="mk-chips" id="mkChips" role="radiogroup"></div>
+        <p class="mk-lockwhy" id="mkLockWhy" role="status" aria-live="polite"></p>
+      </div>
 
-    <form class="mk-post" id="mkForm" autocomplete="off" novalidate>
-      <div class="mk-row">
-        <input id="mkNm" type="text" maxlength="16" data-i18n-attr="aria-label,placeholder" data-ko-aria-label="행성 이름" data-en-aria-label="Planet name" data-ko-placeholder="행성 이름" data-en-placeholder="Planet name" aria-label="행성 이름" placeholder="행성 이름">
-        <button type="button" class="mk-dice" id="mkDice" data-i18n-attr="aria-label,title" data-ko-aria-label="이름 뽑기" data-en-aria-label="Roll a name" data-ko-title="이름 뽑기" data-en-title="Roll a name" aria-label="이름 뽑기"></button>
+      <div class="mk-namebox" id="mkNameBox" hidden>
+        <div class="mk-row">
+          <input id="mkNm" type="text" maxlength="16" data-i18n-attr="aria-label,placeholder" data-ko-aria-label="행성 이름" data-en-aria-label="Planet name" data-ko-placeholder="행성 이름" data-en-placeholder="Planet name" aria-label="행성 이름" placeholder="행성 이름">
+          <button type="button" class="mk-dice" id="mkDice" data-i18n-attr="aria-label,title" data-ko-aria-label="이름 뽑기" data-en-aria-label="Roll a name" data-ko-title="이름 뽑기" data-en-title="Roll a name" aria-label="이름 뽑기"></button>
+        </div>
       </div>
-      <div class="mk-row mk-line">
-        <span class="px-tag is-ember mk-imag"><span lang="ko">상상</span><span lang="en">Imagined</span></span>
-        <input id="mkLine" type="text" maxlength="140" data-i18n-attr="aria-label" data-ko-aria-label="이 행성에 대한 한 줄 상상" data-en-aria-label="One imagined line about this planet" aria-label="이 행성에 대한 한 줄 상상">
-      </div>
-      <div class="mk-row">
-        <button type="button" class="mk-av" id="mkAv" aria-expanded="false" aria-controls="mkIcons" data-i18n-attr="aria-label" data-ko-aria-label="모양 바꾸기" data-en-aria-label="Change shape" aria-label="모양 바꾸기"></button>
-        <input id="mkWho" type="text" maxlength="16" data-i18n-attr="aria-label,placeholder" data-ko-aria-label="내 이름" data-en-aria-label="Your name" data-ko-placeholder="내 이름" data-en-placeholder="Your name" aria-label="내 이름" placeholder="내 이름">
-      </div>
-      <div class="mk-icons" id="mkIcons" role="radiogroup" hidden></div>
-      <input class="mk-hp" type="text" name="hp" tabindex="-1" aria-hidden="true" autocomplete="off">
-      <button class="px-btn mk-go" type="submit" id="mkGo"><span lang="ko">하늘에 띄우기</span><span lang="en">Launch to the sky</span></button>
-      <p class="mk-status" id="mkStatus" role="status" aria-live="polite"></p>
-    </form>
 
+      <div class="mk-nav" id="mkNav" hidden></div>
+
+      <button type="button" class="mk-twin" id="mkTwin" aria-expanded="false" aria-controls="mkWhy"></button>
+      <div class="mk-why" id="mkWhy" hidden></div>
+
+      <div class="mk-visit" id="mkVisit" hidden>
+        <small id="mkVisitBy"></small>
+        <p><span class="px-tag is-ember"><span lang="ko">상상</span><span lang="en">Imagined</span></span><span id="mkVisitLine"></span></p>
+        <div class="mk-visit-a">
+          <a class="px-btn is-small" id="mkVisitRe" href="../guestbook/index.html"><span lang="ko">방명록에서 답하기</span><span lang="en">Reply in the guestbook</span></a>
+          <a class="px-btn is-ghost is-small" id="mkVisitMake" href="./index.html"><span lang="ko">행성 만들기</span><span lang="en">Make a planet</span></a>
+        </div>
+      </div>
+
+      <form class="mk-post" id="mkForm" autocomplete="off" novalidate hidden>
+        <h2 class="mk-posth"><span lang="ko">방명록 소개</span><span lang="en">Guestbook entry</span></h2>
+        <div class="mk-row mk-line">
+          <span class="px-tag is-ember mk-imag"><span lang="ko">상상</span><span lang="en">Imagined</span></span>
+          <input id="mkLine" type="text" maxlength="140" data-i18n-attr="aria-label" data-ko-aria-label="이 행성에 대한 한 줄 상상" data-en-aria-label="One imagined line about this planet" aria-label="이 행성에 대한 한 줄 상상">
+        </div>
+        <div class="mk-row">
+          <input id="mkWho" type="text" maxlength="16" data-i18n-attr="aria-label,placeholder" data-ko-aria-label="내 이름" data-en-aria-label="Your name" data-ko-placeholder="내 이름" data-en-placeholder="Your name" aria-label="내 이름" placeholder="내 이름">
+          <button class="px-btn mk-go" type="submit" id="mkGo"><span lang="ko">올리기</span><span lang="en">Post</span></button>
+        </div>
+        <input class="mk-hp" type="text" name="hp" tabindex="-1" aria-hidden="true" autocomplete="off">
+        <p class="mk-status" id="mkStatus" role="status" aria-live="polite"></p>
+      </form>
+      <p class="mk-posted" id="mkPosted" hidden><a id="mkPostedA" href="../guestbook/index.html"><span lang="ko">방명록의 내 행성 글</span><span lang="en">My planet in the guestbook</span></a></p>
     </div>
   </div>
 
-  <section class="mk-shelf" aria-labelledby="mkBadgeH">
+  <section class="mk-shelf" aria-labelledby="mkBadgeH" id="mkBadgeBox">
     <h2 id="mkBadgeH"><span lang="ko">발견</span><span lang="en">Discoveries</span> <small id="mkBadgeN"></small></h2>
     <ul class="mk-badges" id="mkBadges"></ul>
   </section>
-  <section class="mk-shelf" aria-labelledby="mkMineH" id="mkMineBox" hidden>
-    <h2 id="mkMineH"><span lang="ko">내 행성</span><span lang="en">My planets</span></h2>
-    <ul class="mk-reel" id="mkMine"></ul>
-  </section>
   <section class="mk-shelf" aria-labelledby="mkOthH" id="mkOthBox" hidden>
-    <h2 id="mkOthH"><span lang="ko">다른 사람들이 만든 행성</span><span lang="en">Planets others made</span></h2>
+    <h2 id="mkOthH"><span lang="ko">다른 행성</span><span lang="en">Other planets</span></h2>
     <ul class="mk-reel" id="mkOthers"></ul>
   </section>
 </main>
 </div>
 
-<footer class="site-footer"><div class="px-wrap"><span class="wordmark">COSMIC ATLAS</span><span><span lang="ko">Sole의 우주 리서치 아카이브 · 관측에서 상상으로, 상상에서 플레이로.</span><span lang="en">Sole's cosmic research archive · from observation to imagination to play.</span></span><a href="https://solethemoonwatcher.vercel.app/?lang=ko#work" target="_blank" rel="noopener noreferrer"><span lang="ko">Sole 포트폴리오 ↗</span><span lang="en">Sole portfolio ↗</span></a></div></footer>
+<footer class="site-footer"><div class="px-wrap"><span class="wordmark">COSMIC ATLAS</span><span><span lang="ko">Sole의 우주 리서치 아카이브 · 관측에서 상상으로, 상상에서 플레이로.</span><span lang="en">Sole's cosmic research archive · from observation to imagination to play.</span></span><a href="/practice/index.html"><span lang="ko">소개</span><span lang="en">About</span></a><a href="https://solethemoonwatcher.vercel.app/?lang=ko#work" target="_blank" rel="noopener noreferrer"><span lang="ko">Sole 포트폴리오 ↗</span><span lang="en">Sole portfolio ↗</span></a></div></footer>
+<script src="home.js"></script>
 <script src="make.js"></script>
 </body>
 </html>
