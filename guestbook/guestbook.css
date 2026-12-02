@@ -80,3 +80,9 @@ body[data-planet="guestbook"]{--accent:#ffd36e;--accent-2:#ff9ec4}
 .gb-lock{position:absolute;right:2px;bottom:2px;width:46%!important;height:auto;aspect-ratio:1}
 .gb-tag canvas{width:22px!important;height:22px!important}
 .gb-fav canvas{width:30px!important;height:30px!important}
+
+.gb-item p{white-space:pre-line}
+.gb-c-msg textarea{min-height:52px;max-height:320px;overflow-y:auto}
+.gb-item p.clamp{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer;position:relative}
+.gb-item p[role=button]{cursor:pointer}
+.gb-item p.clamp::after{content:'…';position:absolute;right:0;bottom:0;padding-left:16px;background:linear-gradient(90deg,transparent,var(--night) 40%);color:var(--accent);font-weight:700}

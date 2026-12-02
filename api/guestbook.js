@@ -8,8 +8,8 @@ function envEnd(ends) { const e = process.env; for (const w of ends) { if (e[w])
 const URL_ = envEnd(['KV_REST_API_URL', 'UPSTASH_REDIS_REST_URL']);
 const TOKEN = envEnd(['KV_REST_API_TOKEN', 'UPSTASH_REDIS_REST_TOKEN']);
 const LIST = 'ca:guestbook:v1', COUNT = 'ca:guestbook:count', LIKES = 'ca:guestbook:likes', KEEP = 500, SHOW = 200;
-const ICONS = 8, PLANETS = 8, MAX_N = 16, MAX_M = 60;
-const BAD = [/https?:\/\//i, /www\./i, /\.(com|net|kr|io|ru|cn|xyz|top)\b/i, /<[a-z!/]/i, /(.)\1{9,}/,
+const ICONS = 8, PLANETS = 8, MAX_N = 16, MAX_M = 1000;
+const BAD = [/https?:\/\//i, /www\./i, /\.(com|net|kr|io|ru|cn|xyz|top)\b/i, /<[a-z!/]/i, /(.)\1{39,}/,
   /씨발|시발|ㅅㅂ|병신|ㅄ|좆|지랄|개새|니애미|섹스|fuck|shit|bitch|nigg|porn|casino|카지노|토토|대출|viagra/i];
 
 async function redis(cmds) {
@@ -17,7 +17,11 @@ async function redis(cmds) {
   if (!r.ok) throw new Error('store ' + r.status);
   return (await r.json()).map(x => x.result);
 }
-const clean = (s, max) => Array.from(String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f​-‏‪-‮⁦-⁩]/g, ' ').replace(/\s+/g, ' ').trim()).slice(0, max).join('');
+const ZW = /[\u200b-\u200f\u202a-\u202e\u2066-\u2069\u007f]/g;
+const clean = (s, max, lines) => { let t = String(s == null ? '' : s).replace(/\r\n?/g, '\n').replace(ZW, '');
+  t = lines ? t.replace(/[\u0000-\u0009\u000b-\u001f]/g, ' ').replace(/[ \t]+/g, ' ').replace(/ *\n */g, '\n').replace(/\n{3,}/g, '\n\n')
+            : t.replace(/[\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ');
+  return Array.from(t.trim()).slice(0, max).join(''); };
 const parse = a => (a || []).map(x => { try { return typeof x === 'string' ? JSON.parse(x) : x; } catch (e) { return null; } }).filter(Boolean);
 
 module.exports = async (req, res) => {
@@ -43,8 +47,8 @@ module.exports = async (req, res) => {
         return send(200, { ok: true, l: Number(n2) || 1 });
       }
       if (b.hp) return send(200, { ok: true, item: null });                       // honeypot: bots fill it
-      const n = clean(b.n, MAX_N), m = clean(b.m, MAX_M);
-      if (!m || Array.from(m).length < 2) return send(400, { ok: false, error: 'empty' });
+      const n = clean(b.n, MAX_N), m = clean(b.m, MAX_M, true);
+      if (!m) return send(400, { ok: false, error: 'empty' });
       if (BAD.some(r => r.test(m) || r.test(n))) return send(400, { ok: false, error: 'blocked' });
       const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'x';
       const h = require('crypto').createHash('sha256').update(ip + '|ca').digest('hex').slice(0, 16);
