@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ko" data-title-ko="방명록 — COSMIC ATLAS" data-title-en="Guestbook — COSMIC ATLAS">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>방명록 — COSMIC ATLAS</title>
+  <meta name="description" content="한마디 남기면 COSMIC ATLAS의 밤하늘에 별이 하나 켜집니다.">
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../pixel.css">
+  <script src="../pixel.js"></script>
+  <script src="../planets.js"></script>
+  <script src="../games/meta.js"></script>
+  <link rel="stylesheet" href="../pages.css">
+  <link rel="stylesheet" href="guestbook.css">
+</head>
+<body data-planet="guestbook">
+<canvas id="sky" class="px" aria-hidden="true"></canvas>
+<header class="site-header"><div class="px-wrap">
+  <a class="site-brand" href="../index.html"><canvas data-logo aria-hidden="true"></canvas>COSMIC ATLAS</a>
+  <nav class="site-nav" data-i18n-attr="aria-label" data-ko-aria-label="주요 메뉴" data-en-aria-label="Main menu" aria-label="주요 메뉴">
+    <a href="../index.html#archive"><span lang="ko">행성 노트</span><span lang="en">Notes</span></a>
+    <a href="../play/index.html"><span lang="ko">게임</span><span lang="en">Play</span></a>
+    <a href="../practice/index.html"><span lang="ko">소개</span><span lang="en">About</span></a>
+    <a href="index.html" aria-current="page"><span lang="ko">방명록</span><span lang="en">Guestbook</span></a>
+  </nav>
+  <div class="lang-toggle" role="group" aria-label="Language / 언어"><button type="button" data-set-lang="ko" aria-pressed="true">KO</button><button type="button" data-set-lang="en" aria-pressed="false">EN</button></div>
+</div></header>
+
+<div class="px-page">
+<main id="main" class="px-wrap doc gb">
+
+  <section class="gb-hero">
+    <p class="px-label"><span lang="ko">방명록</span><span lang="en">Guestbook</span></p>
+    <h1 class="px-title"><span lang="ko">다녀간 별들</span><span lang="en">Stars that passed by</span></h1>
+    <p class="lede"><span lang="ko">한마디 남기면 이 하늘에 별이 하나 켜집니다.</span><span lang="en">Leave a line and one more star lights up in this sky.</span></p>
+  </section>
+
+  <section class="gb-skybox" aria-labelledby="gbCount">
+    <div class="gb-sky">
+      <canvas id="gbSky" class="px" width="176" height="96" role="img" aria-label="방문자들이 남긴 별이 떠 있는 밤하늘 / A night sky of stars left by visitors"></canvas>
+      <div class="gb-bubble" id="gbBubble" hidden></div>
+    </div>
+    <p class="gb-count" id="gbCount" aria-live="polite"></p>
+  </section>
+
+  <section class="px-frame gb-formbox" aria-labelledby="gbFormT">
+    <form class="px-pad gb-form" id="gbForm" autocomplete="off" novalidate>
+      <h2 id="gbFormT"><span lang="ko">별 하나 남기기</span><span lang="en">Leave a star</span></h2>
+
+      <fieldset class="gb-icons">
+        <legend><span lang="ko">1. 모양 고르기</span><span lang="en">1. Pick a shape</span></legend>
+        <div id="gbIcons" role="radiogroup"></div>
+      </fieldset>
+
+      <div class="gb-row">
+        <label for="gbName"><span lang="ko">2. 이름 (비워도 돼요)</span><span lang="en">2. Name (optional)</span></label>
+        <div class="gb-name">
+          <input id="gbName" name="n" type="text" maxlength="16" inputmode="text">
+          <button type="button" class="gb-dice" id="gbDice"><span lang="ko">이름 뽑기</span><span lang="en">Roll a name</span></button>
+        </div>
+      </div>
+
+      <div class="gb-row">
+        <label for="gbMsg"><span lang="ko">3. 한마디</span><span lang="en">3. One line</span></label>
+        <textarea id="gbMsg" name="m" rows="2" maxlength="60" required></textarea>
+        <div class="gb-meta"><div class="gb-chips" id="gbChips"></div><span class="gb-left" id="gbLeft">0 / 60</span></div>
+      </div>
+
+      <div class="gb-row">
+        <label for="gbFav"><span lang="ko">4. 마음에 든 행성</span><span lang="en">4. Favourite planet</span></label>
+        <div class="gb-favs" id="gbFavs" role="radiogroup"></div>
+      </div>
+
+      <input class="gb-hp" type="text" name="hp" tabindex="-1" aria-hidden="true">
+      <div class="gb-send">
+        <button class="px-btn" type="submit" id="gbSend"><span lang="ko">별 띄우기</span><span lang="en">Launch my star</span></button>
+        <p class="gb-status" id="gbStatus" role="status" aria-live="polite"></p>
+      </div>
+    </form>
+  </section>
+
+  <section class="gb-listbox" aria-labelledby="gbListT">
+    <h2 id="gbListT" class="px-label"><span lang="ko">최근에 켜진 별</span><span lang="en">Latest stars</span></h2>
+    <ul class="gb-list" id="gbList"></ul>
+    <button type="button" class="px-btn is-ghost gb-more" id="gbMore" hidden><span lang="ko">더 보기</span><span lang="en">Show more</span></button>
+    <p class="gb-note"><span lang="ko">이름과 한마디만 저장됩니다. 링크와 거친 말은 올라가지 않아요.</span><span lang="en">Only your name and line are stored. Links and rough words do not go through.</span></p>
+  </section>
+
+  <nav class="gb-next">
+    <a class="px-btn" href="../play/index.html"><span lang="ko">게임 하러 가기</span><span lang="en">Go play</span></a>
+    <a class="px-btn is-ghost" href="../index.html#archive"><span lang="ko">행성 노트 읽기</span><span lang="en">Read the notes</span></a>
+  </nav>
+</main>
+</div>
+
+<footer class="site-footer"><div class="px-wrap"><span class="wordmark">COSMIC ATLAS</span><span><span lang="ko">Sole의 우주 리서치 아카이브 · 관측에서 상상으로, 상상에서 플레이로.</span><span lang="en">Sole's cosmic research archive · from observation to imagination to play.</span></span><a href="https://solethemoonwatcher.vercel.app/?lang=ko#work" target="_blank" rel="noopener noreferrer"><span lang="ko">Sole 포트폴리오 ↗</span><span lang="en">Sole portfolio ↗</span></a></div></footer>
+<script src="guestbook.js"></script>
+</body>
+</html>

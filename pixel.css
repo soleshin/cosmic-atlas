@@ -107,3 +107,14 @@ html[data-lang="en"] body [lang="ko"]{display:none!important}
 [data-planet="long-pulse"]{--accent:#8dffb8;--accent-d:#3fae6e;--accent-l:#dcffe9;--accent-2:#b98cff;--accent-2-d:#6e4bc8;--accent-2-l:#e6d8ff}
 [data-planet="iron-rain"]{--accent:#b8c8ff;--accent-d:#6f80c4;--accent-l:#eef2ff;--accent-2:#ff7a3d;--accent-2-d:#b0451a;--accent-2-l:#ffbf9a}
 [data-planet="carbon-world"]{--accent:#fff27a;--accent-d:#bfb030;--accent-l:#fffbd0;--accent-2:#d0d0e0;--accent-2-d:#8a8aa6;--accent-2-l:#ffffff}
+
+/* 방명록으로 가는 띠 (홈 · 게임 목록) */
+.gb-banner{display:flex;align-items:center;gap:14px;margin-top:calc(var(--u)*8);padding:16px 18px;text-decoration:none;color:var(--c-title);background:var(--night);box-shadow:inset 0 0 0 var(--u) #3f3192}
+.gb-banner:hover{box-shadow:inset 0 0 0 var(--u) var(--gold)}
+.gb-b-star{flex:none;width:18px;height:18px;background:var(--gold);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:gbTw 1.6s steps(3) infinite}
+@keyframes gbTw{50%{opacity:.45;transform:scale(.8)}}
+.gb-b-text{display:grid;gap:2px;min-width:0;flex:1}
+.gb-b-text b{font-size:16.5px;font-weight:800}
+.gb-b-text small{font-size:13.5px;color:var(--c-sub)}
+.gb-b-go{font-family:var(--f-pix);font-size:18px;color:var(--gold)}
+@media (prefers-reduced-motion:reduce){.gb-b-star{animation:none}}
