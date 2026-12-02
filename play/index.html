@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ko" data-title-ko="게임 · 행성 8개 — COSMIC ATLAS" data-title-en="Play · 8 planets — COSMIC ATLAS">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>게임 · 행성 8개 — COSMIC ATLAS</title>
+  <meta name="description" content="여덟 행성, 여덟 개의 짧은 퍼즐. 실제 관측에서 나온 규칙으로 세계를 다시 만든다.">
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../pixel.css">
+  <script src="../pixel.js"></script>
+  <link rel="stylesheet" href="../pages.css">
+  <link rel="stylesheet" href="play.css">
+  <script src="../planets.js" defer></script>
+  <script src="../games/meta.js" defer></script>
+</head>
+<body>
+<canvas id="sky" class="px" aria-hidden="true"></canvas>
+<header class="site-header"><div class="px-wrap">
+  <a class="site-brand" href="../index.html"><canvas data-logo aria-hidden="true"></canvas>COSMIC ATLAS</a>
+  <nav class="site-nav" data-i18n-attr="aria-label" data-ko-aria-label="주요 메뉴" data-en-aria-label="Main menu">
+    <a href="../index.html#archive"><span lang="ko">노트</span><span lang="en">Notes</span></a>
+    <a href="index.html" aria-current="page"><span lang="ko">게임</span><span lang="en">Play</span></a>
+    <a href="green-star/index.html"><span lang="ko">우주 연금술</span><span lang="en">Cosmic Alchemy</span></a>
+    <a href="../practice/index.html"><span lang="ko">소개</span><span lang="en">About</span></a>
+  </nav>
+  <div class="lang-toggle" role="group" aria-label="Language / 언어"><button type="button" data-set-lang="ko" aria-pressed="true">KO</button><button type="button" data-set-lang="en" aria-pressed="false">EN</button></div>
+</div></header>
+
+<div class="px-page">
+<main class="px-wrap doc play-hub">
+  <section class="hub-hero" aria-labelledby="hubTitle">
+    <p class="px-label">PLAY · 8 PLANETS</p>
+    <h1 id="hubTitle" class="px-title"><span lang="ko">여덟 행성, 여덟 개의 짧은 퍼즐.</span><span lang="en">Eight planets, eight short puzzles.</span></h1>
+    <p class="lede"><span lang="ko">규칙은 전부 실제 관측에서 나왔습니다. 한 판은 1분 안팎, 행성 하나를 완성하면 다음 행성이 이어집니다. 어디서든 시작해도 됩니다.</span><span lang="en">Every rule comes from a real observation. A run takes about a minute; finish a planet and the next one follows. Start anywhere.</span></p>
+    <p class="hub-rec" id="hubRec" aria-live="polite"></p>
+  </section>
+  <ol class="planet-list" id="planetList" aria-label="행성 목록"></ol>
+  <p class="hub-foot"><span lang="ko">기록은 이 브라우저에만 남습니다. 퍼즐 글은 아직 한국어입니다.</span><span lang="en">Progress is kept in this browser only. Puzzle text is in Korean for now.</span></p>
+</main>
+</div>
+
+<footer class="site-footer"><div class="px-wrap"><span class="wordmark">COSMIC ATLAS</span><span><span lang="ko">Sole의 우주 리서치 아카이브 · 관측에서 상상으로, 상상에서 플레이로.</span><span lang="en">Sole's cosmic research archive · from observation to imagination to play.</span></span><a href="https://solethemoonwatcher.vercel.app/?lang=ko#work" target="_blank" rel="noopener noreferrer"><span lang="ko">Sole 포트폴리오 ↗</span><span lang="en">Sole portfolio ↗</span></a></div></footer>
+
+<script>
+(function(){
+  const T = o => (window.CosmicLang ? CosmicLang.t(o) : (o.ko || ''));
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function render(){
+    const ST = window.COSMIC_STAGES || [], P = window.cosmicProgress ? cosmicProgress() : {};
+    const list = document.getElementById('planetList'); if (!list) return;
+    let cleared = 0;
+    list.innerHTML = ST.map(st => {
+      const p = P[st.dir] || {}; if (p.cleared) cleared++;
+      const state = p.cleared ? 'done' : (p.visited ? 'seen' : 'new');
+      const tag = p.cleared ? T({ ko: '★ 완성', en: '★ Solved' }) : (p.visited ? T({ ko: '하는 중', en: 'In progress' }) : T({ ko: '아직', en: 'Not yet' }));
+      return `<li class="planet is-${state}" data-planet="${st.id}">
+        <a class="planet-link" href="${st.dir}/index.html" aria-label="${esc(T({ ko: st.ko, en: st.en }))}">
+          <span class="pl-art-wrap"><span class="pl-no">${String(st.no).padStart(2, '0')}</span><canvas class="pl-art" data-thumb="${st.id}" aria-hidden="true"></canvas></span>
+          <span class="pl-text">
+            <span class="pl-planet">${esc(st.planet)} · ${esc(T(st.verb))}</span>
+            <span class="pl-title">${esc(T({ ko: st.ko, en: st.en }))}</span>
+            <span class="pl-line">${esc(T(st.line))}</span>
+            <span class="pl-how">${esc(T(st.how))}</span>
+          </span>
+          <span class="pl-state">${tag}</span>
+        </a>
+        <a class="pl-note" href="../notes/${st.id}/index.html">${T({ ko: '노트', en: 'Note' })}</a>
+      </li>`;
+    }).join('');
+    const next = ST.find(st => !(P[st.dir] || {}).cleared);
+    const rec = document.getElementById('hubRec');
+    rec.innerHTML = cleared === 0
+      ? `<a class="px-btn" href="${ST[0].dir}/index.html">${T({ ko: '첫 행성부터 시작', en: 'Start with the first planet' })}</a>`
+      : next ? `<span>${T({ ko: `완성 ${cleared} / ${ST.length}`, en: `${cleared} / ${ST.length} solved` })}</span><a class="px-btn" href="${next.dir}/index.html">${T({ ko: `이어서: ${String(next.no).padStart(2, '0')} ${next.ko}`, en: `Continue: ${String(next.no).padStart(2, '0')} ${next.en}` })}</a>`
+      : `<span>${T({ ko: '여덟 행성을 모두 완성했습니다.', en: 'All eight planets solved.' })}</span>`;
+    list.querySelectorAll('canvas[data-thumb]').forEach(cv => { try { window.CosmicPlanets && CosmicPlanets.thumb(cv, cv.getAttribute('data-thumb'), 40); } catch (e) {} });
+  }
+  document.addEventListener('DOMContentLoaded', render);
+  addEventListener('cosmic:lang', render); addEventListener('pageshow', e => { if (e.persisted) render(); });
+  addEventListener('storage', e => { if (e.key === (window.COSMIC_PROGRESS_KEY || 'cosmic-atlas-progress-v1')) render(); });
+})();
+</script>
+</body>
+</html>

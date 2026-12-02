@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="ko" data-site="1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>껍질 장부 · STAGE 03 — COSMIC ATLAS</title>
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<style>
+@font-face { font-family: 'Pretendard'; src: url("../../assets/fonts/PretendardVariable.woff2") format('woff2'); font-weight: 100 900; font-display: swap; }
+:root {
+  --bg: #0c0826; --bg2: #140d38; --panel: #1a1244; --line: #2d2460;
+  --txt: #e9e3ff; --dim: #8a84a8; --yel: #ffd36e; --ora: #f08a45; --pink: #ff5fa2; --gray: #8a84a8; --ice: #9fe6ff;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--txt); font-family: 'Pretendard', system-ui, sans-serif; overflow: hidden; }
+body { display: flex; flex-direction: column; }
+#top { display: flex; align-items: center; justify-content: space-between; padding: 8px 14px; font-size: 14px; color: var(--dim); }
+#top b { color: var(--txt); font-weight: 600; letter-spacing: .02em; }
+#top .star { color: #3b3270; margin-left: 8px; }
+#top .star.on { color: var(--yel); text-shadow: 0 0 8px var(--yel); }
+#main { flex: 1; display: flex; align-items: center; justify-content: center; gap: 24px; padding: 0 14px 10px; min-height: 0; }
+#skywrap { position: relative; flex: none; }
+#sky { display: block; image-rendering: pixelated; image-rendering: crisp-edges; background: var(--bg); touch-action: none; cursor: crosshair; border-radius: 4px; }
+#over { position: absolute; left: 0; top: 0; pointer-events: none; }
+.rl { position: absolute; transform: translate(-50%, -50%); background: rgba(12,8,38,.85); color: var(--yel); font-size: 13px; font-weight: 600; padding: 2px 7px; border-radius: 3px; white-space: nowrap; pointer-events: none; }
+.rl small { color: var(--dim); font-weight: 500; margin-right: 4px; }
+.rl.old { color: #b7a46a; opacity: .7; }
+.rl.ghost { color: var(--ora); border: 1px dashed var(--ora); background: rgba(12,8,38,.7); }
+#ledger { flex: none; width: 380px; display: flex; flex-direction: column; gap: 6px; }
+.row { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 6px; background: var(--panel); position: relative; }
+.row canvas { image-rendering: pixelated; flex: none; width: 28px; height: 28px; }
+.row .lab { width: 54px; flex: none; font-size: 13px; color: var(--dim); line-height: 1.15; }
+.row .chips { display: flex; flex-wrap: wrap; gap: 5px; flex: 1; }
+.row.blink { animation: blink .5s steps(2) 3; }
+@keyframes blink { 50% { background: #3a2a6a; } }
+.row.mark::before { content: ''; position: absolute; left: -6px; top: 8px; bottom: 8px; width: 3px; background: var(--ora); border-radius: 2px; animation: pulse 1s infinite; }
+@keyframes pulse { 50% { opacity: .25; } }
+.chip { border: 1px solid var(--line); background: var(--bg2); color: var(--txt); border-radius: 5px; padding: 6px 9px; font: inherit; font-size: 14px; cursor: pointer; min-width: 38px; min-height: 34px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+.chip canvas { image-rendering: pixelated; width: 22px; height: 22px; }
+.chip.on { background: var(--yel); color: #241a05; border-color: var(--yel); font-weight: 700; }
+.chip.on canvas { filter: brightness(.35); }
+.chip:active { transform: translateY(1px); }
+.compass { display: grid; grid-template-columns: repeat(3, 36px); grid-template-rows: repeat(3, 36px); gap: 3px; }
+.compass .chip { min-width: 0; min-height: 0; padding: 0; width: 36px; height: 36px; font-size: 12px; }
+#bar { display: flex; gap: 8px; align-items: center; margin-top: 4px; }
+#run { flex: 1; height: 48px; border-radius: 8px; border: none; background: var(--ora); color: #2a1304; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; letter-spacing: .02em; }
+#run.ready { animation: breathe 1.6s ease-in-out infinite; }
+#run:disabled { background: #3a3160; color: #7f78a0; cursor: default; animation: none; }
+@keyframes breathe { 50% { box-shadow: 0 0 0 6px rgba(240,138,69,.25); } }
+#run.ok { background: var(--yel); color: #241a05; box-shadow: 0 0 18px var(--yel); animation: none; }
+#result { position: absolute; left: 6px; right: 6px; bottom: 6px; background: rgba(18,12,52,.94); border-radius: 8px; padding: 10px 12px; font-size: 13px; }
+#result[hidden] { display: none; }
+#result h3 { margin: 0 0 4px; font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+#result h3 .tag { font-size: 11px; color: var(--dim); font-weight: 500; }
+#result h3.ok { color: var(--yel); }
+#result h3.bad { color: var(--pink); }
+#result p { margin: 0 0 8px; color: var(--txt); line-height: 1.4; }
+#dist { display: flex; gap: 3px; align-items: flex-end; height: 34px; margin-bottom: 8px; }
+#dist .b { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; font-size: 9px; color: var(--dim); gap: 2px; }
+#dist .b i { display: block; width: 100%; background: #3f3577; border-radius: 2px 2px 0 0; min-height: 2px; }
+#dist .b.me i { background: var(--yel); }
+#dist .b.me { color: var(--yel); }
+#dist .b.unseen { opacity: .55; }
+#again { width: 100%; height: 40px; border-radius: 7px; border: none; background: var(--ora); color: #2a1304; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+#again.ok { background: var(--yel); color: #241a05; box-shadow: 0 0 14px var(--yel); }
+#toast { position: fixed; left: 50%; top: 10px; transform: translateX(-50%); background: rgba(255,211,110,.95); color: #241a05; padding: 6px 12px; border-radius: 6px; font-size: 13px; font-weight: 600; opacity: 0; transition: opacity .25s; pointer-events: none; }
+#toast.on { opacity: 1; }
+@media (max-width: 760px) {
+  #main { flex-direction: column; gap: 8px; justify-content: flex-start; padding: 0 8px 8px; overflow-y: auto; }
+  #ledger { width: 100%; max-width: 374px; }
+  .row { padding: 4px 6px; }
+  .row .lab { width: 48px; font-size: 12px; }
+  .chip { padding: 5px 7px; font-size: 13px; min-height: 32px; }
+  #result { padding: 8px 10px; font-size: 12px; }
+  #result h3 { font-size: 15px; }
+  #dist { height: 28px; margin-bottom: 6px; }
+  #again { height: 36px; font-size: 14px; }
+}
+
+/* ---------- 사이트 공통 머리띠 + 행성 줄 ---------- */
+header.site-header{display:block;position:relative;z-index:60;background:rgba(7,5,26,.94);border-bottom:3px solid #2f2475;height:auto;min-height:0;padding:0;margin:0;gap:0;box-shadow:none;border-radius:0;width:auto;max-width:none}
+nav.stage-bar{display:block;height:auto;min-height:0;padding:0;margin:0}
+.site-header .px-wrap{max-width:1140px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:18px;min-height:56px;flex-wrap:wrap}
+.site-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fffbea;font-family:"Pretendard Variable",Pretendard,sans-serif;font-weight:800;font-size:16px;letter-spacing:.14em}
+.site-brand canvas{width:30px;height:30px;image-rendering:pixelated}
+.site-nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+.site-nav a{font-family:"Pretendard Variable",Pretendard,sans-serif;font-size:14px;font-weight:600;color:#e4e0ff;text-decoration:none;padding:6px 10px;line-height:1.4}
+.site-nav a:hover,.site-nav a[aria-current="page"]{color:#07051a;background:#ffd36e}
+.lang-toggle{display:inline-flex;box-shadow:inset 0 0 0 3px #8a7fd6;background:#07051a}
+.lang-toggle button{border:0;background:none;cursor:pointer;font-family:"Pretendard Variable",Pretendard,sans-serif;font-weight:700;font-size:12px;letter-spacing:.08em;color:#b9b0f0;padding:6px 10px;box-shadow:none;min-height:0;line-height:1.4;border-radius:0}
+.lang-toggle button[aria-pressed="true"]{background:#ff8a4c;color:#07051a}
+.stage-bar{position:relative;z-index:59;background:#0e0a2a;border-bottom:2px solid #221a5e}
+.stage-bar .px-wrap{max-width:1140px;margin:0 auto;padding:5px 16px;display:flex;align-items:center;gap:14px;font-family:"Pretendard Variable",Pretendard,sans-serif;font-size:13px;color:#b9b0f0}
+.stage-bar a{color:#e4e0ff;text-decoration:none;padding:3px 8px;font-weight:600}
+.stage-bar a:hover{background:#ffd36e;color:#07051a}
+.stage-bar .sb-mid{margin:0 auto;display:flex;gap:8px;align-items:center}
+.stage-bar b{color:#ffd36e;font-weight:800}
+.stage-bar .dots{display:inline-flex;gap:3px;margin-left:6px}.stage-bar .dots i{width:7px;height:7px;background:#2f2475;display:block}.stage-bar .dots i.on{background:#ffd36e}.stage-bar .dots i.cur{box-shadow:0 0 0 2px #ff8a4c}
+@media (max-width:760px){.site-header .px-wrap{gap:8px;padding-top:6px;padding-bottom:6px}.site-nav{order:3;width:100%;margin-left:0}.site-nav a{padding:4px 8px;font-size:13px}.lang-toggle{margin-left:auto;box-shadow:inset 0 0 0 2px #8a7fd6}
+ .stage-bar .px-wrap{flex-wrap:wrap;gap:4px 10px;font-size:12px}.stage-bar .sb-mid{width:100%;order:3;margin:0}.stage-bar .sb-title{display:none}}
+html[data-lang="ko"] body [lang="en"]{display:none!important}
+html[data-lang="en"] body [lang="ko"]{display:none!important}
+.en-note{position:relative;z-index:2;max-width:1140px;margin:8px auto 0;padding:0 16px;font-size:13px;color:#a9a1e0}
+
+/* ---------- 게임 설명 (모래 하늘의 시작 설명과 같은 틀) ---------- */
+.ca-guide{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(7,5,26,.86)}
+.ca-guide.on{display:flex}
+.ca-guide .box{position:relative;width:min(640px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#0e0a2a;box-shadow:0 0 0 3px #2f2475,0 0 0 6px #07051a;padding:26px 28px 22px;font-family:"Pretendard Variable",Pretendard,sans-serif;color:#fffbea;line-height:1.6}
+.ca-guide .k{font-size:12px;letter-spacing:.14em;color:#ffd36e;font-weight:700;margin:0 0 4px;text-transform:uppercase}
+.ca-guide h2{font-size:24px;margin:0 0 12px;line-height:1.2}
+.ca-guide .pm{font-size:15px;color:#e4e0ff;margin:0 0 16px}
+.ca-guide h3{font-size:13px;letter-spacing:.08em;color:#b9b0f0;margin:14px 0 6px;font-weight:700}
+.ca-guide ul{margin:0;padding:0 0 0 18px;font-size:14.5px;color:#fffbea}
+.ca-guide ul li{margin:3px 0}
+.ca-guide ul.win li::marker{color:#ffd36e}.ca-guide ul.how{list-style:decimal}.ca-guide ul.how li::marker{color:#ff8a4c;font-weight:700}
+.ca-guide ul.facts{list-style:none;padding:0}.ca-guide ul.facts li{padding-left:16px;position:relative;color:#e4e0ff;font-size:14px}.ca-guide ul.facts li::before{content:"";position:absolute;left:0;top:9px;width:7px;height:7px;background:#ffd36e;transform:rotate(45deg)}
+.ca-guide .src{font-size:12px;color:#a9a1e0;margin:14px 0 0}
+.ca-guide .go{display:block;width:100%;margin:18px 0 0;padding:12px;border:0;cursor:pointer;background:#ffd36e;color:#07051a;font:800 16px "Pretendard Variable",Pretendard,sans-serif;box-shadow:inset -3px -3px 0 #c98a2e}
+.ca-guide .go:hover{filter:brightness(1.06)}
+.ca-guide .x{position:absolute;top:10px;right:12px;border:0;background:none;color:#b9b0f0;font-size:20px;cursor:pointer;line-height:1}
+.stage-bar a.sb-guide{color:#ffd36e}.stage-bar a.sb-guide:hover{color:#07051a}
+@media (max-width:760px){.ca-guide .box{padding:20px 18px 16px}.ca-guide h2{font-size:21px}}
+</style>
+</head>
+<body>
+<header class="site-header"><div class="px-wrap"><a class="site-brand" href="../../index.html"><canvas data-logo aria-hidden="true"></canvas>COSMIC ATLAS</a><nav class="site-nav" aria-label="주요 메뉴"><a href="../../index.html#archive"><span lang="ko">노트</span><span lang="en">Notes</span></a><a href="../index.html" aria-current="page"><span lang="ko">게임</span><span lang="en">Play</span></a><a href="../green-star/index.html"><span lang="ko">우주 연금술</span><span lang="en">Cosmic Alchemy</span></a><a href="../../practice/index.html"><span lang="ko">소개</span><span lang="en">About</span></a></nav><div class="lang-toggle" role="group" aria-label="Language / 언어"><button type="button" data-set-lang="ko" aria-pressed="true">KO</button><button type="button" data-set-lang="en" aria-pressed="false">EN</button></div></div></header>
+<nav class="stage-bar" aria-label="행성 이동"><div class="px-wrap"><a href="../index.html"><span lang="ko">← 행성 목록</span><span lang="en">← All planets</span></a><span class="sb-mid"><b>STAGE 03</b><span>/ 08</span><span class="sb-title">· 껍질 장부</span><span class="dots"><i data-d="sand-sky"></i><i data-d="green-star"></i><i data-d="apep" class=cur></i><i data-d="iron-rain"></i><i data-d="carbon-world"></i><i data-d="salt-clouds"></i><i data-d="janus"></i><i data-d="long-pulse"></i></span></span><a href="#" class="sb-guide" data-guide-open><span lang="ko">게임 설명</span><span lang="en">How to play</span></a><a href="../../notes/apep/index.html"><span lang="ko">이 행성의 노트</span><span lang="en">Planet note</span></a><a href="../iron-rain/index.html" data-next><span lang="ko">다음 행성 →</span><span lang="en">Next planet →</span></a></div></nav>
+<p class="en-note" lang="en">This puzzle’s text is in Korean for now; goals and cards are drawn as pictures.</p>
+<script>
+(function(){
+  var K='cosmic-atlas-lang', r=document.documentElement, l=null;
+  try { l=localStorage.getItem(K); } catch(e){}
+  if (l!=='ko' && l!=='en') l=(navigator.language||'ko').toLowerCase().indexOf('ko')===0?'ko':'en';
+  function ap(){ r.setAttribute('data-lang', l); document.querySelectorAll('.lang-toggle [data-set-lang]').forEach(function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-set-lang')===l)); }); }
+  ap();
+  document.addEventListener('click', function(e){ var b=e.target.closest && e.target.closest('.lang-toggle [data-set-lang]'); if(!b) return; l=b.getAttribute('data-set-lang'); try { localStorage.setItem(K, l); } catch(err){} ap(); });
+  var B=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(function(v){return (v+.5)/16;}), bay=function(x,y){return B[((y&3)<<2)|(x&3)];};
+  document.querySelectorAll('canvas[data-logo]').forEach(function(cv){
+    cv.width=cv.height=12; var g=cv.getContext('2d');
+    for (var y=0;y<12;y++) for (var x=0;x<12;x++){ var d=Math.hypot(x+.5-6,y+.5-6); if (d<4.2){ g.fillStyle=(x+y<9)?'#fff4c8':(d<3&&bay(x,y)<.5?'#ffd36e':'#c98a2e'); g.fillRect(x,y,1,1); } }
+    g.fillStyle='#8a7fd6'; for (var x2=0;x2<12;x2++){ var y2=Math.round(7-(x2-6)*.35); if (Math.hypot(x2+.5-6,y2+.5-6)>3.6) g.fillRect(x2,y2,1,1); }
+  });
+  /* 진행 기록 */
+  var PK='cosmic-atlas-progress-v1', ME="apep", NEXT="../iron-rain/index.html";
+  function rd(){ try { return JSON.parse(localStorage.getItem(PK)||'{}')||{}; } catch(e){ return {}; } }
+  function wr(p){ try { localStorage.setItem(PK, JSON.stringify(p)); } catch(e){} }
+  var p=rd(); p[ME]=p[ME]||{}; p[ME].visited=true; wr(p); paint();
+  function paint(){ var q=rd(); document.querySelectorAll('.stage-bar .dots i').forEach(function(i){ var d=i.getAttribute('data-d'); i.classList.toggle('on', !!(q[d]&&q[d].cleared)); }); }
+  function cleared(){ var q=rd(); if(q[ME]&&q[ME].cleared) return; q[ME].cleared=true; q[ME].at=Date.now(); wr(q); paint(); }
+  function scan(){ var n=document.getElementById('next'); if(n && n.offsetParent!==null) return cleared();
+    var els=document.querySelectorAll('button,a,div,span,h2,h3,p'); for (var i=0;i<els.length;i++){ var t=els[i].textContent||''; if(t.length<40 && /성공\s*·\s*다음 행성/.test(t) && els[i].offsetParent!==null) return cleared(); } }
+  var mo=new MutationObserver(function(){ clearTimeout(mo._t); mo._t=setTimeout(scan,120); });
+  document.addEventListener('DOMContentLoaded', function(){ mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden','style']}); scan(); });
+  document.addEventListener('click', function(e){ var b=e.target.closest&&e.target.closest('button,a'); if(!b||b.closest('.stage-bar')||b.closest('.site-header'))return; var t=(b.textContent||'').trim(); if(t.length<30 && /다음 행성/.test(t)){ e.preventDefault(); e.stopPropagation(); cleared(); location.href=NEXT; } }, true);
+})();
+</script>
+<div class="ca-guide" id="caGuide" role="dialog" aria-modal="true" aria-labelledby="caGuideTitle"><div class="box"><button class="x" type="button" data-guide-close aria-label="닫기">✕</button><p class="k">Apep · 게임 설명</p><h2 id="caGuideTitle">껍질 장부</h2><p class="pm">Apep은 두 개의 거대한 별이 약 193년에 한 번 가까워지는 쌍성입니다. 가까워진 약 25년 동안만 두 별의 바람이 부딪쳐 탄소 먼지를 만들고, 그 먼지가 바깥으로 퍼져 껍질이 됩니다. 2025년 제임스웹이 그 껍질 네 겹을 찍었습니다. 연구진은 이 무늬에서 궤도를 거꾸로 읽어 냈습니다.</p><h3>이기는 법</h3><ul class="win"><li>장부 다섯 칸(한 바퀴·먼지 기간·궤도 모양·마지막 만남·이웃 별)을 채우고 돌렸을 때, 관측 사진과 겹친다</li></ul><h3>하는 법</h3><ul class="how"><li>먼저 하늘을 끌어 자로 잽니다. 겹 사이 간격이 곧 시간입니다.</li><li>칩을 눌러 장부 다섯 칸을 채우고 ▶를 누르면 천 년이 흐릅니다.</li><li>내 하늘(노랑)과 관측(핑크·회색)이 겹쳐 보입니다. 가장 크게 다른 점이 다음 단서입니다.</li></ul><h3>알아 두면 풀립니다</h3><ul class="facts"><li>먼지는 1년에 약 0.09″씩 바깥으로 갑니다. 겹 간격 17″ ≈ 192년 = 한 바퀴.</li><li>안쪽 겹이 가장 최근의 만남입니다. 6″ 안쪽이면 약 69년 전, 그러니까 1956년 무렵. 다음 만남은 2149년.</li><li>네 겹 모두 같은 자리에 틈이 있다면, 틈을 내는 세 번째 별은 거의 움직이지 않는 먼 별입니다.</li></ul><p class="src">출처 · White 외 2025 (제임스웹 MIRI) · Callingham 외 2019</p><button class="go" type="button" data-guide-close>시작 ◆</button></div></div><script>(function(){var K="cosmic-atlas-guide-seen",ME="apep";function seen(){try{return JSON.parse(localStorage.getItem(K)||"{}")||{};}catch(e){return {};}}function open(){document.getElementById("caGuide").classList.add("on");}function close(){document.getElementById("caGuide").classList.remove("on");var s=seen();s[ME]=1;try{localStorage.setItem(K,JSON.stringify(s));}catch(e){}}document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("[data-guide-close]"))return close();if(e.target.closest&&e.target.closest("[data-guide-open]")){e.preventDefault();open();}if(e.target.id==="caGuide")close();});document.addEventListener("keydown",function(e){if(e.key==="Escape")close();});document.addEventListener("DOMContentLoaded",function(){if(!seen()[ME])open();});})();</script>
+
+<div id="top"><b>03 Apep · 껍질 장부</b><span><span id="seen">결말 0/10</span><span class="star" id="star">★</span></span></div>
+<div id="main">
+  <div id="skywrap">
+    <canvas id="sky" width="180" height="180"></canvas>
+    <canvas id="over"></canvas>
+    <div id="labels"></div>
+    <div id="result" hidden>
+      <h3><span id="rname"></span><span class="tag" id="rtag"></span></h3>
+      <p id="rline"></p>
+      <div id="dist"></div>
+      <button id="again">다시</button>
+    </div>
+  </div>
+  <div id="ledger">
+    <div class="row" data-slot="P"><canvas width="14" height="14"></canvas><div class="lab">한 바퀴</div><div class="chips"></div></div>
+    <div class="row" data-slot="D"><canvas width="14" height="14"></canvas><div class="lab">먼지<br>기간</div><div class="chips"></div></div>
+    <div class="row" data-slot="E"><canvas width="14" height="14"></canvas><div class="lab">궤도</div><div class="chips"></div></div>
+    <div class="row" data-slot="Y"><canvas width="14" height="14"></canvas><div class="lab">마지막<br>만남</div><div class="chips"></div></div>
+    <div class="row" data-slot="G"><canvas width="14" height="14"></canvas><div class="lab">이웃 별</div><div class="chips"></div></div>
+    <div id="bar"><button id="run" disabled>▶</button></div>
+  </div>
+</div>
+<div id="toast"></div>
+<script>
+'use strict';
+/* =====================================================================
+   04 Apep · 껍질 장부 — 2차판
+   플레이어 = 연구자. 지금 보이는 먼지 껍질(관측)을 자로 재고 읽어서, 장부 5칸
+   (주기·먼지 기간·궤도 모양·마지막 만남·이웃 별)을 채운다. ▶를 누르면 그 가설로
+   1000년을 돌려 관측과 겹쳐 본다(연구진의 차이 영상). 칸별 정답은 알려 주지 않는다.
+   ===================================================================== */
+const TAU = Math.PI * 2, DEG = Math.PI / 180;
+const C = {
+  P_STAR: 193, E_STAR: 0.82, D_REAL: 25, Y_STAR: 1956, NOW: 2025,     // White+2025
+  FAN: 63, CAV: 45,                                                   // 충격파 원뿔 반각, 지워지는 쐐기 반각(열린 각 90°)
+  SPACING_AS: 17.3, PM: 0.090,                                        // 껍질 간격(″), 퍼지는 속도(″/년) Han+2025
+  SKY: 180, SC: 90, SPACING: 23, FADE0: 68, FADE1: 88, T_SIM: 1000, DT: 0.25, K: 9,
+  GAP_DIR: 5, RUN_MS: 4500, R3: 4,
+};
+C.V = C.SPACING / C.P_STAR;                       // 논리 px / 년
+C.AS_PER_PX = C.SPACING_AS / C.SPACING;           // ″ / px
+C.YR_PER_PX = C.AS_PER_PX / C.PM;                 // 년 / px  (= 자의 눈금: 거리 ÷ 속도 = 시간)
+const GAP_ANG = C.GAP_DIR * 45 * DEG;
+
+/* 장부 후보 (solve.py 와 같다) */
+const CAND = {
+  P: [25, 60, 120, 190, 400],
+  D: [2, 25, 100, 'always'],
+  E: [0, 0.5, 0.82],
+  Y: [1760, 1860, 1956, 2010],
+  G: [0, 1, 2, 3, 4, 5, 6, 7, 'none'],
+};
+const TRUE_H = { P: 190, D: 25, E: 0.82, Y: 1956, G: 5 };
+function phys(h) {
+  const P = h.P === 190 ? C.P_STAR : h.P;
+  const D = h.D === 'always' ? P : Math.min(h.D, P);
+  return { P, D, e: h.E, g: h.G, Y: h.Y };
+}
+/* 결말 = 관측과 가장 크게 다른 점 하나 (solve.py ending 과 같다). 비율은 2160 가설 중 (solve_result.json) */
+const ENDS = [
+  { id: 'pinwheel', name: '바람개비',    share: 40.0,  slot: 'D', line: '먼지가 끊이지 않아 나선이 됐다 — WR 104의 바람개비처럼.' },
+  { id: 'dense',    name: '촘촘한 껍질', share: 30.0,  slot: 'P', line: '너무 자주 만나 껍질이 빽빽하다 — 8년마다 만나는 WR 140처럼.' },
+  { id: 'sparse',   name: '듬성한 껍질', share: 15.0,  slot: 'P', line: '너무 드물게 만나 껍질 사이가 멀다.' },
+  { id: 'shifted',  name: '어긋난 겹',   share: 11.25, slot: 'Y', line: '간격은 맞는데 겹이 제자리에 없다 — 마지막 만남이 다른 해다.' },
+  { id: 'thread',   name: '실 껍질',     share: 1.25,  slot: 'D', line: '너무 잠깐 만나 껍질이 실처럼 얇다.' },
+  { id: 'thick',    name: '두꺼운 껍질', share: 1.25,  slot: 'D', line: '너무 오래 만나 껍질이 두껍다.' },
+  { id: 'crescent', name: '덜 찬 고리',  share: 0.83,  slot: 'E', line: '만나는 동안 덜 돌아서 고리 한쪽이 비었다.' },
+  { id: 'wronggap', name: '엉뚱한 틈',   share: 0.32,  slot: 'G', line: '이웃 별이 다른 쪽 먼지를 지웠다.' },
+  { id: 'nogap',    name: '틈 없는 고리', share: 0.05, slot: 'G', line: '먼지를 지우는 이웃이 없어 고리가 다 찼다.' },
+  { id: 'apep',     name: 'Apep',        share: 0.05,  slot: null, line: '193년에 한 번, 25년만 먼지 — 네 겹의 틈이 한자리라 이웃 별은 거의 멈춰 있다. 다음 만남은 2149년.' },
+];
+const END_BY = Object.fromEntries(ENDS.map(e => [e.id, e]));
+function endingOf(h) {
+  const P = h.P === 190 ? C.P_STAR : h.P;
+  if (h.D === 'always' || h.D >= P) return 'pinwheel';
+  if (h.P < 190) return 'dense';
+  if (h.P > 190) return 'sparse';
+  if (h.Y !== 1956) return 'shifted';
+  if (h.D === 2) return 'thread';
+  if (h.D === 100) return 'thick';
+  if (h.E !== 0.82) return 'crescent';
+  if (h.G === 'none') return 'nogap';
+  if (h.G !== C.GAP_DIR) return 'wronggap';
+  return 'apep';
+}
+
+/* ---------------- 궤도 ---------------- */
+function kepler(M, e) {
+  M = ((M % TAU) + TAU) % TAU;
+  let E = e < 0.8 ? M : Math.PI;
+  for (let i = 0; i < 50; i++) { const d = (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E)); E -= d; if (Math.abs(d) < 1e-11) break; }
+  return E;
+}
+function trueAnom(dt, P, e) {                       // 근성점에서 dt 년 뒤의 참근점이각
+  const E = kepler(TAU * dt / P, e);
+  return 2 * Math.atan2(Math.sqrt(1 + e) * Math.sin(E / 2), Math.sqrt(1 - e) * Math.cos(E / 2));
+}
+function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const angDist = (a, b) => { let d = (a - b) % TAU; if (d < -Math.PI) d += TAU; if (d > Math.PI) d -= TAU; return Math.abs(d); };
+const norm = a => ((a % TAU) + TAU) % TAU;
+const OMEGA = -30 * DEG;                           // 근성점 방향(그림용 고정값, 판정과 무관)
+
+/* 가설로 1000년치 먼지 알갱이를 만든다.
+   먼지는 근성점 앞뒤 D/2 년 동안만 [단순화: 논문은 φ 0.97→0.10 비대칭].
+   먼지 양은 두 별을 잇는 선이 '돈 각도'에 비례해서 낸다 = 생성률 ∝ 1/r² (가까울수록 바람이 짙다)이고
+   각속도도 ∝ 1/r² 이므로 각도당 먼지는 일정 [단순화]. 그래서 껍질은 한 바퀴 고르게 찬다. */
+const K_TURN = 1500;                               // 한 바퀴(360°)당 알갱이 수
+function simulate(ph, seed) {
+  const R = rng(seed || 7);
+  const n0 = Math.ceil(C.T_SIM / C.DT), cap = 160000;
+  const te = new Float32Array(cap), al = new Float32Array(cap), dead = new Uint8Array(cap), ang0 = new Float32Array(n0);
+  let n = 0;
+  const tp = ph.Y - C.NOW, gapA = ph.g === 'none' ? null : ph.g * 45 * DEG;
+  let prevA = null;
+  for (let i = 0; i < n0; i++) {
+    const t = -C.T_SIM + (i + 0.5) * C.DT;
+    const k = Math.round((t - tp) / ph.P), dtp = t - (tp + k * ph.P);
+    ang0[i] = NaN;
+    if (Math.abs(dtp) > ph.D / 2) { prevA = null; continue; }
+    const a0 = OMEGA + trueAnom(dtp, ph.P, ph.e);
+    ang0[i] = a0;
+    if (prevA === null) prevA = OMEGA + trueAnom(dtp - C.DT, ph.P, ph.e);
+    let dA = a0 - prevA; while (dA > Math.PI) dA -= TAU; while (dA < -Math.PI) dA += TAU;
+    if (Math.abs(dA) > Math.PI * 0.9) dA = Math.PI * 0.9;         // 아주 짧은 주기에서 한 걸음에 반 바퀴 넘게 도는 경우 보호
+    const cnt = Math.min(cap - n - 1, Math.round(Math.abs(dA) / TAU * K_TURN + 3 + R()));   // +3: 아주 잠깐 만나도 실처럼 보이게(시각 바닥값)
+    for (let j = 0; j < cnt; j++) {
+      const f = R();
+      const a = prevA + dA * f + (R() * 2 - 1) * C.FAN * DEG;
+      te[n] = t - C.DT / 2 + f * C.DT; al[n] = norm(a);
+      dead[n] = gapA !== null && angDist(a, gapA) < C.CAV * DEG ? 1 : 0;
+      n++;
+    }
+    prevA = a0;
+  }
+  return { n, te, al, dead, ang0, ph };
+}
+function posAt(ph, t) {                             // 궤도 인셋용: 짝별 위치(상대 궤도, 크기 정규화)
+  const tp = ph.Y - C.NOW, k = Math.round((t - tp) / ph.P), dtp = t - (tp + k * ph.P);
+  const E = kepler(TAU * dtp / ph.P, ph.e);
+  const r = 1 - ph.e * Math.cos(E);
+  const nu = 2 * Math.atan2(Math.sqrt(1 + ph.e) * Math.sin(E / 2), Math.sqrt(1 - ph.e) * Math.cos(E / 2));
+  return { r, ang: OMEGA + nu, dust: Math.abs(dtp) <= ph.D / 2 };
+}
+
+/* ---------------- 관측(정답) ---------------- */
+const OBS = simulate(phys(TRUE_H), 11);
+const SKYW = C.SKY;
+const obsMask = new Uint8Array(SKYW * SKYW), obsDil = new Uint8Array(SKYW * SKYW);
+(function buildObs() {
+  for (let i = 0; i < OBS.n; i++) {
+    if (OBS.dead[i]) continue;
+    const r = C.V * (0 - OBS.te[i]); if (r > C.FADE1) continue;
+    const x = Math.floor(C.SC + Math.cos(OBS.al[i]) * r), y = Math.floor(C.SC + Math.sin(OBS.al[i]) * r);
+    if (x >= 0 && y >= 0 && x < SKYW && y < SKYW) obsMask[y * SKYW + x] = 1;
+  }
+  for (let y = 0; y < SKYW; y++) for (let x = 0; x < SKYW; x++) {
+    const j = y * SKYW + x; if (!obsMask[j]) continue;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const xx = x + dx, yy = y + dy; if (xx >= 0 && yy >= 0 && xx < SKYW && yy < SKYW) obsDil[yy * SKYW + xx] = 1; }
+  }
+})();
+
+/* ---------------- 상태 ---------------- */
+const S = {
+  h: { P: null, D: null, E: null, Y: null, G: null },
+  mode: 'edit',                  // edit | run | result
+  t: -C.T_SIM, speed: 1, sim: null, res: null, last: null,
+  fails: 0, usedRuler: false, lastInput: performance.now(), lastEnd: null,
+  rulers: [], drag: null, ghost: null, seen: new Set(), solved: false, fx: null,
+};
+try { JSON.parse(localStorage.getItem('cosmic-apep2-endings') || '[]').forEach(x => END_BY[x] && S.seen.add(x)); } catch (e) {}
+try { S.solved = localStorage.getItem('cosmic-apep2-solved') === '1'; } catch (e) {}
+const filled = () => Object.values(S.h).every(v => v !== null);
+
+/* ---------------- 그리기 ---------------- */
+const $ = id => document.getElementById(id);
+const sky = $('sky'), sx = sky.getContext('2d'), over = $('over'), ox = over.getContext('2d');
+const skyImg = sx.createImageData(SKYW, SKYW), buf = skyImg.data;
+const acc = new Float32Array(SKYW * SKYW), cls = new Uint8Array(SKYW * SKYW), hypDil = new Uint8Array(SKYW * SKYW);
+const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+const PAL = {
+  bg0: hex('#0c0826'), bg1: hex('#140d38'), obs: hex('#b9d8ff'), obsHi: hex('#eef6ff'), obsDim: hex('#52628f'),
+  dust: ['#4a1d3c', '#83313d', '#c9543a', '#f08a45', '#ffbf5c', '#ffe7a8'].map(hex),
+  yel: hex('#ffd36e'), yelHi: hex('#fff1c1'), pink: hex('#ff5fa2'), pinkHi: hex('#ffb0d0'), gray: hex('#8a84a8'),
+  star: hex('#fffbea'), ice: hex('#9fe6ff'), core: hex('#ffe9b8'), ora: hex('#f08a45'), line: hex('#2d2460'),
+};
+const BASE = new Uint8ClampedArray(SKYW * SKYW * 4);
+(function makeBase() {
+  const R = rng(1234);
+  for (let y = 0; y < SKYW; y++) for (let x = 0; x < SKYW; x++) {
+    const i = (y * SKYW + x) * 4, d = Math.hypot(x - C.SC, y - C.SC) / 128;
+    const c = d < 1 ? PAL.bg1.map((v, j) => v + (PAL.bg0[j] - v) * d) : PAL.bg0;
+    BASE[i] = c[0]; BASE[i + 1] = c[1]; BASE[i + 2] = c[2]; BASE[i + 3] = 255;
+  }
+  for (let s = 0; s < 70; s++) { const x = Math.floor(R() * SKYW), y = Math.floor(R() * SKYW), i = (y * SKYW + x) * 4, b = 60 + R() * 90; BASE[i] = b; BASE[i + 1] = b; BASE[i + 2] = b + 40; }
+})();
+function put(x, y, c, a) {
+  x |= 0; y |= 0; if (x < 0 || y < 0 || x >= SKYW || y >= SKYW) return;
+  const i = (y * SKYW + x) * 4;
+  if (a === undefined || a >= 1) { buf[i] = c[0]; buf[i + 1] = c[1]; buf[i + 2] = c[2]; return; }
+  buf[i] += (c[0] - buf[i]) * a; buf[i + 1] += (c[1] - buf[i + 1]) * a; buf[i + 2] += (c[2] - buf[i + 2]) * a;
+}
+const fadeAt = r => r < C.FADE0 ? 1 : Math.max(0, 1 - (r - C.FADE0) / (C.FADE1 - C.FADE0));
+
+/* 관측 먼지: 제임스웹 중적외선 느낌의 희푸른 알갱이. 바깥 겹일수록 식어 옅다 */
+function drawObs(alpha) {
+  acc.fill(0);
+  for (let i = 0; i < OBS.n; i++) {
+    if (OBS.dead[i]) continue;
+    const r = C.V * (0 - OBS.te[i]); if (r > C.FADE1) continue;
+    const x = Math.floor(C.SC + Math.cos(OBS.al[i]) * r), y = Math.floor(C.SC + Math.sin(OBS.al[i]) * r);
+    if (x < 0 || y < 0 || x >= SKYW || y >= SKYW) continue;
+    acc[y * SKYW + x] += fadeAt(r);
+  }
+  for (let y = 0; y < SKYW; y++) for (let x = 0; x < SKYW; x++) {
+    const v = acc[y * SKYW + x]; if (v <= 0) continue;
+    const r = Math.hypot(x + 0.5 - C.SC, y + 0.5 - C.SC);
+    const lv = Math.min(1, 0.35 + v * 0.22) * (0.55 + 0.45 * fadeAt(r));
+    put(x, y, v > 3 ? PAL.obsHi : PAL.obs, lv * alpha);
+  }
+}
+/* 가설 먼지 + (결과면) 차이 영상 */
+function drawHyp(now) {
+  const sim = S.sim; if (!sim) return;
+  const res = S.mode === 'result' || (S.mode === 'edit' && S.last);
+  const tNow = S.mode === 'run' ? S.t : 0;
+  acc.fill(0); cls.fill(0);
+  for (let i = 0; i < sim.n; i++) {
+    const tt = sim.te[i]; if (tt > tNow) continue;
+    const r = C.V * (tNow - tt);
+    if (sim.dead[i]) {
+      if (S.mode === 'run' && r > C.R3 - 1 && r < C.R3 + 4) { const a = sim.al[i]; const ix = Math.floor(C.SC + Math.cos(a) * r), iy = Math.floor(C.SC + Math.sin(a) * r); if (ix >= 0 && iy >= 0 && ix < SKYW && iy < SKYW) cls[iy * SKYW + ix] = 3; }
+      continue;
+    }
+    if (r > C.FADE1) continue;
+    const a = sim.al[i], ix = Math.floor(C.SC + Math.cos(a) * r), iy = Math.floor(C.SC + Math.sin(a) * r);
+    if (ix < 0 || iy < 0 || ix >= SKYW || iy >= SKYW) continue;
+    acc[iy * SKYW + ix] += fadeAt(r);
+  }
+  const dimLast = S.mode === 'edit';
+  if (res) {
+    hypDil.fill(0);
+    for (let y = 0; y < SKYW; y++) for (let x = 0; x < SKYW; x++) {
+      const j = y * SKYW + x; if (acc[j] <= 0) continue;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const xx = x + dx, yy = y + dy; if (xx >= 0 && yy >= 0 && xx < SKYW && yy < SKYW) hypDil[yy * SKYW + xx] = 1; }
+    }
+    const fx = S.fx && S.fx.kind === 'apep' ? (now - S.fx.t0) / 160 : -1;
+    const cnt = { pink: 0, gray: 0, yel: 0 };
+    for (let y = 0; y < SKYW; y++) for (let x = 0; x < SKYW; x++) {
+      const j = y * SKYW + x;
+      const r = Math.hypot(x + 0.5 - C.SC, y + 0.5 - C.SC);
+      if (acc[j] > 0) {
+        const v = acc[j];
+        if (!obsDil[j]) { cnt.pink++; put(x, y, v > 2 ? PAL.pinkHi : PAL.pink, dimLast ? 0.55 : 1); }             // 관측에 없는 먼지
+        else { cnt.yel++; let hi = v > 3 || (fx >= 0 && Math.abs(r - fx) < 3); put(x, y, hi ? PAL.yelHi : PAL.yel, (dimLast ? 0.5 : 1) * Math.min(1, 0.5 + v * 0.25)); }
+      } else if (obsMask[j] && !hypDil[j]) { cnt.gray++; if ((x + y) & 1) put(x, y, PAL.gray, dimLast ? 0.6 : 0.9); }   // 관측에 있는데 빠진 곳
+    }
+    S.diffCount = cnt;
+    return;
+  }
+  // 돌리는 중: 밀도·거리로 색
+  for (let y = 1; y < SKYW - 1; y++) for (let x = 1; x < SKYW - 1; x++) {
+    const j = y * SKYW + x; if (acc[j] > 0) continue;
+    const n4 = acc[j - 1] + acc[j + 1] + acc[j - SKYW] + acc[j + SKYW];
+    if (n4 > 1.5) put(x, y, PAL.dust[1], 0.5);
+  }
+  for (let y = 0; y < SKYW; y++) for (let x = 0; x < SKYW; x++) {
+    const j = y * SKYW + x;
+    if (cls[j] === 3) { put(x, y, PAL.pink); continue; }
+    const v = acc[j]; if (v <= 0) continue;
+    const r = Math.hypot(x + 0.5 - C.SC, y + 0.5 - C.SC);
+    const lv = Math.log2(1 + v) * 1.25 - r / 70;
+    if (lv < 0.15) continue;
+    put(x, y, PAL.dust[Math.max(0, Math.min(5, Math.floor(lv)))]);
+  }
+}
+function drawCore(now) {
+  const dustNow = S.mode === 'run' && S.dustNow;
+  for (let y = -4; y <= 4; y++) for (let x = -4; x <= 4; x++) { const d = Math.hypot(x, y); if (d > 4) continue; put(C.SC + x, C.SC + y, dustNow ? PAL.yelHi : PAL.core, Math.max(0, 1 - d / (3 + (dustNow ? 1.5 : 0))) * 0.9); }
+  put(C.SC, C.SC, PAL.star); put(C.SC - 1, C.SC, PAL.star);
+  if (dustNow && S.dustAng !== undefined) for (let d = -C.FAN; d <= C.FAN; d += 9) for (let r = 4; r <= 8; r++) { const a = S.dustAng + d * DEG; put(C.SC + Math.cos(a) * r, C.SC + Math.sin(a) * r, PAL.yelHi, 0.75 - (r - 4) * 0.13); }
+  // 가설의 이웃 별 (돌리기·결과 때만)
+  if (S.mode !== 'edit' && S.sim && S.sim.ph.g !== 'none') {
+    const gA = S.sim.ph.g * 45 * DEG, tx = Math.round(C.SC + Math.cos(gA) * (C.R3 + 3)), ty = Math.round(C.SC + Math.sin(gA) * (C.R3 + 3));
+    for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) { const d = Math.abs(x) + Math.abs(y); if (d <= 1) put(tx + x, ty + y, PAL.ice); else if (d <= 2) put(tx + x, ty + y, PAL.ice, 0.35); }
+  }
+}
+/* 궤도 인셋(오른쪽 아래): 가설 궤도 위의 짝별. 먼지를 만드는 동안 노랗게 */
+function drawInset(now) {
+  if (S.mode !== 'run' || !S.sim) return;
+  const ph = S.sim.ph, cx = SKYW - 26, cy = SKYW - 26, R = 20;
+  for (let y = -24; y <= 24; y++) for (let x = -24; x <= 24; x++) put(cx + x, cy + y, PAL.bg0, 0.75);
+  const a = R / (1 + ph.e), scale = a;                          // 먼 점이 인셋 안에 들어오게
+  for (let k = 0; k < 72; k++) {
+    const nu = k / 72 * TAU, r = scale * (1 - ph.e * ph.e) / (1 + ph.e * Math.cos(nu));
+    const inDust = (() => { const E = 2 * Math.atan2(Math.sqrt(1 - ph.e) * Math.sin(nu / 2), Math.sqrt(1 + ph.e) * Math.cos(nu / 2)); const M = E - ph.e * Math.sin(E); const dt = Math.abs(((M / TAU) * ph.P + ph.P / 2) % ph.P - ph.P / 2); return dt <= ph.D / 2; })();
+    put(cx + Math.cos(OMEGA + nu) * r, cy + Math.sin(OMEGA + nu) * r, inDust ? PAL.yel : PAL.obsDim, inDust ? 0.95 : 0.8);
+  }
+  put(cx, cy, PAL.star);
+  const p = posAt(ph, Math.min(0, S.t));
+  const r = scale * p.r;
+  const bx = cx + Math.cos(p.ang) * r, by = cy + Math.sin(p.ang) * r;
+  for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) put(bx + x, by + y, p.dust ? PAL.yelHi : PAL.ice, Math.abs(x) + Math.abs(y) <= 1 ? 1 : 0.4);
+}
+function drawSky(now) {
+  buf.set(BASE);
+  drawObs(S.mode === 'run' ? 0.45 : (S.mode === 'result' ? 0.0 : (S.last ? 0.75 : 1)));
+  drawHyp(now);
+  drawCore(now);
+  drawInset(now);
+  sx.putImageData(skyImg, 0, 0);
+}
+
+/* ---------------- 자(ruler) 오버레이 ---------------- */
+const labels = $('labels');
+function rulerLabel(len) {
+  const yr = Math.round(len * C.YR_PER_PX), as = (len * C.AS_PER_PX).toFixed(0);
+  return `<small>${as}″</small>${yr}년`;
+}
+function drawOver(now) {
+  const k = S.k || 2;
+  ox.clearRect(0, 0, over.width, over.height);
+  labels.innerHTML = '';
+  if (S.mode === 'run') return;
+  const items = S.rulers.slice(-3).map((r, i, arr) => ({ ...r, old: i < arr.length - 1 }));
+  if (S.drag && S.drag.kind === 'ruler') items.push({ ...S.drag, old: false, live: true });
+  if (S.ghost) {
+    const ph = Math.min(1, (now - S.ghost.t0) / 1200);
+    const r = S.ghost;
+    items.push({ x0: r.x0, y0: r.y0, x1: r.x0 + (r.x1 - r.x0) * ph, y1: r.y0 + (r.y1 - r.y0) * ph, ghost: true });
+    if (now - r.t0 > 3200) S.ghost = null;
+  }
+  for (const r of items) {
+    ox.strokeStyle = r.ghost ? '#f08a45' : (r.old ? 'rgba(255,211,110,.45)' : '#ffd36e');
+    ox.lineWidth = Math.max(2, k * 0.8);
+    ox.setLineDash(r.ghost ? [k * 2, k * 2] : []);
+    ox.beginPath(); ox.moveTo(r.x0 * k, r.y0 * k); ox.lineTo(r.x1 * k, r.y1 * k); ox.stroke();
+    // 끝 눈금
+    for (const [x, y] of [[r.x0, r.y0], [r.x1, r.y1]]) { ox.beginPath(); ox.arc(x * k, y * k, k * 1.2, 0, TAU); ox.fillStyle = ox.strokeStyle; ox.fill(); }
+    const len = Math.hypot(r.x1 - r.x0, r.y1 - r.y0);
+    if (len < 1.5) continue;
+    const el = document.createElement('div');
+    el.className = 'rl' + (r.old ? ' old' : '') + (r.ghost ? ' ghost' : '');
+    el.innerHTML = rulerLabel(len);
+    const mx = (r.x0 + r.x1) / 2 * k, my = (r.y0 + r.y1) / 2 * k;
+    const nx = -(r.y1 - r.y0), ny = (r.x1 - r.x0), nl = Math.hypot(nx, ny) || 1;
+    el.style.left = (mx + nx / nl * 14) + 'px'; el.style.top = (my + ny / nl * 14) + 'px';
+    labels.appendChild(el);
+  }
+}
+
+/* ---------------- 장부 UI ---------------- */
+const SLOT_ICON = {
+  P: g => { ring(g, 5); g.fillRect(6, 1, 2, 2); },
+  D: g => { ring(g, 5, a => angDist(a, Math.PI * 0.5) > 1.2); g.fillRect(11, 6, 2, 2); },
+  E: g => { for (let a = 0; a < TAU; a += 0.15) g.fillRect(Math.round(7 + Math.cos(a) * 6), Math.round(7 + Math.sin(a) * 3.5), 1, 1); },
+  Y: g => { ring(g, 2.5); ring(g, 6); },
+  G: g => { ring(g, 5, a => angDist(a, GAP_ANG) < 0.8); g.fillRect(3, 3, 2, 2); },
+};
+function ring(g, r, skip) { for (let a = 0; a < TAU; a += 0.1) { if (skip && skip(a)) continue; g.fillRect(Math.round(6.5 + Math.cos(a) * r), Math.round(6.5 + Math.sin(a) * r), 1, 1); } }
+function chipCanvas(draw) { const cv = document.createElement('canvas'); cv.width = cv.height = 11; const g = cv.getContext('2d'); g.fillStyle = '#e9e3ff'; draw(g); return cv; }
+const chipEls = {};
+function buildLedger() {
+  document.querySelectorAll('.row').forEach(row => {
+    const slot = row.dataset.slot, g = row.querySelector('canvas').getContext('2d');
+    g.fillStyle = '#ffd36e'; SLOT_ICON[slot](g);
+    const box = row.querySelector('.chips');
+    chipEls[slot] = [];
+    if (slot === 'G') {
+      box.classList.add('compass');
+      // 3×3: 둘레 8칸은 방향(화면 각 = d×45°, 0 = 오른쪽), 가운데 = 없음
+      const order = [[7, 6, 5], [0, 'none', 4], [1, 2, 3]];
+      for (const rowv of order) for (const v of rowv) {
+        const b = document.createElement('button'); b.className = 'chip'; b.dataset.v = String(v);
+        if (v === 'none') b.appendChild(chipCanvas(gg => { for (let t = 0; t < TAU; t += 0.1) gg.fillRect(Math.round(5 + Math.cos(t) * 4.2), Math.round(5 + Math.sin(t) * 4.2), 1, 1); }));
+        else b.appendChild(chipCanvas(gg => { const a = v * 45 * DEG; for (let t = 0; t < TAU; t += 0.1) { if (angDist(t, a) < C.CAV * DEG) continue; gg.fillRect(Math.round(5 + Math.cos(t) * 4.2), Math.round(5 + Math.sin(t) * 4.2), 1, 1); } gg.fillStyle = '#9fe6ff'; gg.fillRect(Math.round(5 + Math.cos(a) * 2), Math.round(5 + Math.sin(a) * 2), 1, 1); }));
+        b.addEventListener('click', () => pick(slot, v));
+        box.appendChild(b); chipEls[slot].push(b);
+      }
+      return;
+    }
+    for (const v of CAND[slot]) {
+      const b = document.createElement('button'); b.className = 'chip'; b.dataset.v = String(v);
+      if (slot === 'E') b.appendChild(chipCanvas(gg => { const e = v, a = 5, bb = a * Math.sqrt(1 - e * e), cx = 5.5 + a * e; for (let t = 0; t < TAU; t += 0.12) gg.fillRect(Math.round(cx - a * e + Math.cos(t) * a), Math.round(5.5 + Math.sin(t) * bb), 1, 1); gg.fillStyle = '#ffd36e'; gg.fillRect(Math.round(cx - a * e + a * e), 5, 1, 1); }));
+      else if (slot === 'D' && v === 'always') b.textContent = '늘';
+      else if (slot === 'Y') b.textContent = String(v);
+      else b.textContent = v + '년';
+      b.addEventListener('click', () => pick(slot, v));
+      box.appendChild(b); chipEls[slot].push(b);
+    }
+  });
+}
+function pick(slot, v) {
+  if (S.mode !== 'edit') return;
+  S.h[slot] = S.h[slot] === v ? null : v;
+  S.lastInput = performance.now();
+  S.last = null; S.sim = null;                     // 장부를 고치면 지난 차이 영상은 치운다
+  document.querySelector(`.row[data-slot="${slot}"]`).classList.remove('mark');
+  refreshLedger();
+}
+function refreshLedger() {
+  for (const slot in chipEls) for (const b of chipEls[slot]) b.classList.toggle('on', String(S.h[slot]) === b.dataset.v);
+  const run = $('run');
+  run.disabled = S.mode === 'result';
+  run.classList.toggle('ready', S.mode === 'edit' && filled());
+  run.classList.remove('ok');
+  run.textContent = S.mode === 'run' ? '▶▶' : '▶';
+}
+function updateSeen() { $('seen').textContent = `결말 ${S.seen.size}/${ENDS.length}`; $('star').classList.toggle('on', S.solved); }
+
+/* ---------------- 돌리기 · 판정 ---------------- */
+function startRun() {
+  if (S.mode !== 'edit') return;
+  if (!filled()) {
+    document.querySelectorAll('.row').forEach(r => { if (S.h[r.dataset.slot] === null) { r.classList.remove('blink'); void r.offsetWidth; r.classList.add('blink'); } });
+    return;
+  }
+  S.sim = simulate(phys(S.h), 11);                // 관측과 같은 씨앗: 가설이 맞으면 그림도 정확히 같다
+  S.mode = 'run'; S.t = -C.T_SIM; S.speed = 1; S.last = null; S.runStart = performance.now(); S.lastFrame = S.runStart;
+  hideResult(); refreshLedger();
+  document.querySelectorAll('.row').forEach(r => r.classList.remove('mark'));
+}
+function finishRun() {
+  S.mode = 'result'; S.t = 0;
+  const end = endingOf(S.h);
+  const isNew = !S.seen.has(end);
+  S.seen.add(end);
+  try { localStorage.setItem('cosmic-apep2-endings', JSON.stringify([...S.seen])); } catch (e) {}
+  S.lastEnd = end;
+  if (end === 'apep') { S.solved = true; S.fx = { kind: 'apep', t0: performance.now() }; try { localStorage.setItem('cosmic-apep2-solved', '1'); } catch (e) {} }
+  else S.fails++;
+  updateSeen(); refreshLedger();
+  showResult(end, isNew);
+}
+function showResult(end, isNew) {
+  const E = END_BY[end];
+  $('rname').textContent = E.name;
+  $('rname').parentElement.className = end === 'apep' ? 'ok' : 'bad';
+  $('rtag').textContent = isNew ? '새 결말' : '';
+  $('rline').textContent = E.line;
+  const dist = $('dist'); dist.innerHTML = '';
+  const mx = Math.max(...ENDS.map(e => Math.log10(1 + e.share * 20)));
+  for (const e of ENDS) {
+    const b = document.createElement('div'); b.className = 'b' + (e.id === end ? ' me' : '') + (S.seen.has(e.id) ? '' : ' unseen');
+    const hgt = Math.max(6, Math.round(Math.log10(1 + e.share * 20) / mx * 100));
+    b.innerHTML = `<i style="height:${hgt}%"></i><span>${S.seen.has(e.id) ? (e.name.length > 4 ? e.name.slice(0, 3) : e.name) : '???'}</span>`;
+    b.title = `${e.name} · 2160가지 중 ${e.share}%`;
+    dist.appendChild(b);
+  }
+  const again = $('again');
+  again.className = end === 'apep' ? 'ok' : '';
+  again.textContent = end === 'apep' ? '성공 · 다음 행성' : '다시';
+  $('result').hidden = false;
+  if (isNew && end !== 'apep') toast('새 결말 ' + S.seen.size + '/' + ENDS.length);
+}
+function hideResult() { $('result').hidden = true; }
+function backToEdit() {
+  if (S.lastEnd === 'apep') { toast('다음 행성으로'); return; }
+  S.mode = 'edit'; S.last = S.sim ? { end: S.lastEnd } : null; S.lastInput = performance.now();
+  hideResult(); refreshLedger();
+  // 계단식 힌트: 2번 실패 뒤 자 시범, 4번 뒤 틀린 칸 표시 (P6)
+  if (S.fails >= 2 && !S.usedRuler) ghostRuler();
+  if (S.fails >= 4 && S.lastEnd && END_BY[S.lastEnd].slot) document.querySelector(`.row[data-slot="${END_BY[S.lastEnd].slot}"]`).classList.add('mark');
+}
+function toast(t) { const el = $('toast'); el.textContent = t; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 1600); }
+function ghostRuler() {
+  // 가운데 별 → 안쪽 겹: '거리 = 시간' 을 보여 준다 (69년 ≈ 1956년의 만남)
+  const r = C.V * (C.NOW - C.Y_STAR), a = -20 * DEG;
+  S.ghost = { t0: performance.now(), x0: C.SC, y0: C.SC, x1: C.SC + Math.cos(a) * r, y1: C.SC + Math.sin(a) * r };
+}
+
+/* ---------------- 입력 ---------------- */
+function toLocal(e) { const b = sky.getBoundingClientRect(); return { x: (e.clientX - b.left) / b.width * SKYW, y: (e.clientY - b.top) / b.height * SKYW }; }
+sky.addEventListener('pointerdown', e => {
+  S.lastInput = performance.now();
+  if (S.mode === 'run') { S.speed = 3; return; }
+  if (S.mode !== 'edit') return;
+  const p = toLocal(e);
+  S.drag = { kind: 'ruler', x0: p.x, y0: p.y, x1: p.x, y1: p.y, id: e.pointerId };
+  sky.setPointerCapture(e.pointerId);
+  S.ghost = null;
+});
+sky.addEventListener('pointermove', e => { if (S.drag && S.drag.id === e.pointerId) { const p = toLocal(e); S.drag.x1 = p.x; S.drag.y1 = p.y; } });
+const endDrag = e => {
+  if (!S.drag) return;
+  const r = S.drag; S.drag = null; S.lastInput = performance.now();
+  if (Math.hypot(r.x1 - r.x0, r.y1 - r.y0) >= 1.5) { S.rulers.push({ x0: r.x0, y0: r.y0, x1: r.x1, y1: r.y1 }); S.usedRuler = true; }
+};
+sky.addEventListener('pointerup', endDrag); sky.addEventListener('pointercancel', endDrag);
+$('run').addEventListener('click', () => { if (S.mode === 'run') S.speed = 3; else startRun(); });
+$('again').addEventListener('click', backToEdit);
+window.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { if (S.mode === 'edit') startRun(); else if (S.mode === 'result') backToEdit(); else S.speed = 3; } });
+
+/* ---------------- 크기 ---------------- */
+function fit() {
+  const w = window.innerWidth, h = window.innerHeight, mobile = w <= 760;
+  const topH = $('top').offsetHeight;
+  let k;
+  if (mobile) k = Math.max(1, Math.min(Math.floor((w - 16) / SKYW), Math.floor((h - topH - 300) / SKYW)));
+  else k = Math.max(2, Math.min(Math.floor((h - topH - 24) / SKYW), Math.floor((w - 380 - 80) / SKYW)));
+  S.k = k;
+  sky.style.width = sky.style.height = (SKYW * k) + 'px';
+  over.width = over.height = SKYW * k; over.style.width = over.style.height = (SKYW * k) + 'px';
+}
+window.addEventListener('resize', fit);
+
+/* ---------------- 프레임 ---------------- */
+function frame(now) {
+  if (S.mode === 'run') {
+    const dt = now - (S.lastFrame || now); S.lastFrame = now;
+    S.t += dt / C.RUN_MS * C.T_SIM * S.speed;
+    if (S.t >= 0) { S.t = 0; finishRun(); }
+    else {
+      const i = Math.floor((S.t + C.T_SIM) / C.DT);
+      const a0 = S.sim.ang0[Math.min(S.sim.ang0.length - 1, Math.max(0, i))];
+      S.dustNow = !Number.isNaN(a0); S.dustAng = a0;
+    }
+  } else if (S.mode === 'edit' && !S.usedRuler && !S.ghost && now - S.lastInput > 5000 && S.fails === 0 && !S.ghostShown) { ghostRuler(); S.ghostShown = true; }
+  drawSky(now);
+  drawOver(now);
+  requestAnimationFrame(frame);
+}
+buildLedger(); refreshLedger(); updateSeen(); fit();
+requestAnimationFrame(frame);
+
+/* 테스트용 */
+window.__apep = {
+  S, C, CAND, ENDS, endingOf, phys, simulate,
+  set(h) { Object.assign(S.h, h); refreshLedger(); },
+  run: startRun, again: backToEdit,
+  ending: () => S.lastEnd,
+  skyRect: () => { const b = sky.getBoundingClientRect(); return { left: b.left, top: b.top, k: b.width / SKYW }; },
+  diff: () => S.diffCount || { pink: 0, gray: 0, yel: 0 },   // 결과 화면의 핑크·회색·노랑 픽셀 수(차이 영상 분류 그대로)
+};
+</script>
+</body>
+</html>

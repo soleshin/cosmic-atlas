@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="ko" data-site="1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>다음 신호는 언제? · STAGE 08 — COSMIC ATLAS</title>
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:"Pretendard Variable";font-weight:45 920;font-style:normal;font-display:swap;src:url("../../assets/fonts/PretendardVariable.woff2") format("woff2-variations"),url("../../assets/fonts/PretendardVariable.woff2") format("woff2")}
+:root{--ink:#0b0822;--night:#120d33;--deep:#1a1446;--violet:#2f2475;--violet2:#4b3196;--lav:#8a7fd6;--lav2:#b9b0f0;--paper:#fffbea;
+  --gold:#ffd36e;--ember:#ff8a4c;--rose:#ff5fa2;--mint:#8dffb8;--grey:#6b6488;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(120% 70% at 75% 0%,#22175a 0%,#120d33 50%,#0b0822 100%) fixed;color:var(--paper);
+  font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-font-smoothing:antialiased;font-size:15px;line-height:1.5}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
+.app{max-width:1180px;margin:0 auto;padding:10px 12px 14px;display:grid;gap:10px}
+.hud{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:var(--lav2);min-height:28px}
+.hl{display:flex;align-items:baseline;gap:8px;min-width:0;flex:1 1 auto}
+.pid{font-weight:800;color:var(--gold);letter-spacing:.04em}
+.pname{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hr{display:flex;align-items:center;gap:12px;flex:none}
+@media (max-width:520px){.hr{gap:7px}.pname{font-size:12px}}
+.steps{display:flex;gap:5px}.steps i{width:9px;height:9px;background:#2b2170;display:block}.steps i.cur{background:var(--ember)}.steps i.done{background:var(--gold)}
+.ends{display:flex;align-items:center;gap:5px;white-space:nowrap}.ends b{color:var(--gold);font-weight:700}
+.eslots{display:flex;gap:3px}.eslots i{width:8px;height:8px;background:#2b2170;display:block}.eslots i.on{background:var(--gold)}.eslots i.on.f{background:var(--rose)}
+.hbtn{background:transparent;border:0;padding:2px 6px;color:var(--lav2);font-size:16px;line-height:1}
+
+.game{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:22px;align-items:center}
+@media (max-width:820px){.game{grid-template-columns:minmax(0,1fr);gap:8px;align-items:start}}
+.left{display:grid;gap:10px;min-width:0}
+.scenebox{position:relative;max-width:560px}
+@media (max-width:820px){.scenebox{max-width:none}#scene{max-height:34svh;margin:0 auto}}
+#scene{width:100%;aspect-ratio:200/112;background:var(--ink)}
+.tel{position:absolute;left:8px;top:6px;font-size:12px;font-weight:600;color:var(--mint);background:rgba(11,8,34,.6);padding:1px 6px;pointer-events:none}
+.tel.gap{color:var(--grey)}
+.line{margin:0;min-height:2.7em;font-size:19px;font-weight:650;line-height:1.35;display:flex;align-items:center}
+@media (max-width:820px){.line{font-size:16px;min-height:2.4em}}
+.line.ok{color:var(--gold)}.line.bad{color:#ffb0d0}
+
+.work{display:grid;gap:8px;min-width:0}
+.boardwrap{position:relative;width:100%;touch-action:none;user-select:none;-webkit-user-select:none}
+#board{width:100%;aspect-ratio:360/120;cursor:grab;box-shadow:0 0 0 2px var(--violet);transition:box-shadow .15s;background:var(--ink)}
+.boardwrap.drag #board{cursor:grabbing}
+.boardwrap.ok #board{box-shadow:0 0 0 2px var(--gold),0 0 24px rgba(255,211,110,.45)}
+.boardwrap.bad #board{box-shadow:0 0 0 2px var(--rose),0 0 18px rgba(255,95,162,.3)}
+.boardwrap.thud #board{animation:thud .22s ease-out}
+@keyframes thud{40%{transform:scale(1.012,.97)}}
+.lab{position:absolute;top:0;transform:translateX(-50%);font-size:11px;color:var(--lav);pointer-events:none;font-variant-numeric:tabular-nums;line-height:1}
+.lab.gap{color:var(--lav2);font-weight:700;font-size:12px}
+@media (max-width:520px){.lab{font-size:9px}.lab.gap{font-size:10px}}
+.tag{position:absolute;transform:translateX(-50%);font-size:13px;font-weight:800;padding:1px 6px;background:rgba(11,8,34,.85);pointer-events:none;white-space:nowrap;font-variant-numeric:tabular-nums;line-height:1.3}
+.tag.o{color:var(--ember)}.tag.p{color:var(--rose)}.tag.g{color:var(--gold)}
+.tag.hide{display:none}
+.row{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.strikes{display:flex;gap:5px;align-items:center;font-size:12px;color:var(--lav2)}
+.strikes i{width:10px;height:10px;background:#2b2170;display:block}.strikes i.x{background:var(--rose)}
+.go{min-width:150px;min-height:48px;border:0;font-weight:800;font-size:18px;background:var(--ember);color:#2a0f00;box-shadow:0 0 0 2px #7a3a1e;display:flex;align-items:center;justify-content:center;gap:8px}
+.go:disabled{opacity:.35;cursor:default;box-shadow:none}
+.go.pulse{animation:gopulse 1.1s ease-in-out infinite}
+@keyframes gopulse{50%{box-shadow:0 0 0 2px #7a3a1e,0 0 18px rgba(255,138,76,.55)}}
+.go svg{width:14px;height:14px}
+
+.res{padding:10px;background:rgba(26,20,70,.75);display:grid;gap:8px;box-shadow:0 0 0 2px var(--violet)}
+.res[hidden]{display:none}
+.row[hidden]{display:none}
+.rtop{display:flex;align-items:center;gap:10px}
+#rIcon{width:44px;height:44px;flex:none}
+.rtx{flex:1;min-width:0}.rname{font-size:13px;color:var(--lav2)}.rname b{font-size:17px;color:var(--paper);margin-left:4px}
+.rline{margin:2px 0 0;font-size:14px;line-height:1.4}
+.rshelf{display:grid;grid-template-columns:repeat(3,20px);gap:3px;flex:none;align-self:flex-start}.rshelf canvas{width:20px;height:20px}
+.rbtns{display:flex;gap:8px}
+.big{flex:1;min-height:46px;border:0;font-weight:800;font-size:17px;background:#2f2475;color:var(--paper)}
+.big.gold{background:var(--gold);color:#2a1a00;box-shadow:0 0 22px rgba(255,211,110,.45);animation:glow 1.4s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 6px rgba(255,211,110,.2)}}
+.big.pri{background:var(--ember);color:#2a0f00}.big.sub{flex:.55;font-size:15px;font-weight:700}
+
+/* ---------- 사이트 공통 머리띠 + 행성 줄 ---------- */
+header.site-header{display:block;position:relative;z-index:60;background:rgba(7,5,26,.94);border-bottom:3px solid #2f2475;height:auto;min-height:0;padding:0;margin:0;gap:0;box-shadow:none;border-radius:0;width:auto;max-width:none}
+nav.stage-bar{display:block;height:auto;min-height:0;padding:0;margin:0}
+.site-header .px-wrap{max-width:1140px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:18px;min-height:56px;flex-wrap:wrap}
+.site-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fffbea;font-family:"Pretendard Variable",Pretendard,sans-serif;font-weight:800;font-size:16px;letter-spacing:.14em}
+.site-brand canvas{width:30px;height:30px;image-rendering:pixelated}
+.site-nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+.site-nav a{font-family:"Pretendard Variable",Pretendard,sans-serif;font-size:14px;font-weight:600;color:#e4e0ff;text-decoration:none;padding:6px 10px;line-height:1.4}
+.site-nav a:hover,.site-nav a[aria-current="page"]{color:#07051a;background:#ffd36e}
+.lang-toggle{display:inline-flex;box-shadow:inset 0 0 0 3px #8a7fd6;background:#07051a}
+.lang-toggle button{border:0;background:none;cursor:pointer;font-family:"Pretendard Variable",Pretendard,sans-serif;font-weight:700;font-size:12px;letter-spacing:.08em;color:#b9b0f0;padding:6px 10px;box-shadow:none;min-height:0;line-height:1.4;border-radius:0}
+.lang-toggle button[aria-pressed="true"]{background:#ff8a4c;color:#07051a}
+.stage-bar{position:relative;z-index:59;background:#0e0a2a;border-bottom:2px solid #221a5e}
+.stage-bar .px-wrap{max-width:1140px;margin:0 auto;padding:5px 16px;display:flex;align-items:center;gap:14px;font-family:"Pretendard Variable",Pretendard,sans-serif;font-size:13px;color:#b9b0f0}
+.stage-bar a{color:#e4e0ff;text-decoration:none;padding:3px 8px;font-weight:600}
+.stage-bar a:hover{background:#ffd36e;color:#07051a}
+.stage-bar .sb-mid{margin:0 auto;display:flex;gap:8px;align-items:center}
+.stage-bar b{color:#ffd36e;font-weight:800}
+.stage-bar .dots{display:inline-flex;gap:3px;margin-left:6px}.stage-bar .dots i{width:7px;height:7px;background:#2f2475;display:block}.stage-bar .dots i.on{background:#ffd36e}.stage-bar .dots i.cur{box-shadow:0 0 0 2px #ff8a4c}
+@media (max-width:760px){.site-header .px-wrap{gap:8px;padding-top:6px;padding-bottom:6px}.site-nav{order:3;width:100%;margin-left:0}.site-nav a{padding:4px 8px;font-size:13px}.lang-toggle{margin-left:auto;box-shadow:inset 0 0 0 2px #8a7fd6}
+ .stage-bar .px-wrap{flex-wrap:wrap;gap:4px 10px;font-size:12px}.stage-bar .sb-mid{width:100%;order:3;margin:0}.stage-bar .sb-title{display:none}}
+html[data-lang="ko"] body [lang="en"]{display:none!important}
+html[data-lang="en"] body [lang="ko"]{display:none!important}
+.en-note{position:relative;z-index:2;max-width:1140px;margin:8px auto 0;padding:0 16px;font-size:13px;color:#a9a1e0}
+
+/* ---------- 게임 설명 (모래 하늘의 시작 설명과 같은 틀) ---------- */
+.ca-guide{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(7,5,26,.86)}
+.ca-guide.on{display:flex}
+.ca-guide .box{position:relative;width:min(640px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#0e0a2a;box-shadow:0 0 0 3px #2f2475,0 0 0 6px #07051a;padding:26px 28px 22px;font-family:"Pretendard Variable",Pretendard,sans-serif;color:#fffbea;line-height:1.6}
+.ca-guide .k{font-size:12px;letter-spacing:.14em;color:#ffd36e;font-weight:700;margin:0 0 4px;text-transform:uppercase}
+.ca-guide h2{font-size:24px;margin:0 0 12px;line-height:1.2}
+.ca-guide .pm{font-size:15px;color:#e4e0ff;margin:0 0 16px}
+.ca-guide h3{font-size:13px;letter-spacing:.08em;color:#b9b0f0;margin:14px 0 6px;font-weight:700}
+.ca-guide ul{margin:0;padding:0 0 0 18px;font-size:14.5px;color:#fffbea}
+.ca-guide ul li{margin:3px 0}
+.ca-guide ul.win li::marker{color:#ffd36e}.ca-guide ul.how{list-style:decimal}.ca-guide ul.how li::marker{color:#ff8a4c;font-weight:700}
+.ca-guide ul.facts{list-style:none;padding:0}.ca-guide ul.facts li{padding-left:16px;position:relative;color:#e4e0ff;font-size:14px}.ca-guide ul.facts li::before{content:"";position:absolute;left:0;top:9px;width:7px;height:7px;background:#ffd36e;transform:rotate(45deg)}
+.ca-guide .src{font-size:12px;color:#a9a1e0;margin:14px 0 0}
+.ca-guide .go{display:block;width:100%;margin:18px 0 0;padding:12px;border:0;cursor:pointer;background:#ffd36e;color:#07051a;font:800 16px "Pretendard Variable",Pretendard,sans-serif;box-shadow:inset -3px -3px 0 #c98a2e}
+.ca-guide .go:hover{filter:brightness(1.06)}
+.ca-guide .x{position:absolute;top:10px;right:12px;border:0;background:none;color:#b9b0f0;font-size:20px;cursor:pointer;line-height:1}
+.stage-bar a.sb-guide{color:#ffd36e}.stage-bar a.sb-guide:hover{color:#07051a}
+@media (max-width:760px){.ca-guide .box{padding:20px 18px 16px}.ca-guide h2{font-size:21px}}
+</style>
+</head>
+<body>
+<header class="site-header"><div class="px-wrap"><a class="site-brand" href="../../index.html"><canvas data-logo aria-hidden="true"></canvas>COSMIC ATLAS</a><nav class="site-nav" aria-label="주요 메뉴"><a href="../../index.html#archive"><span lang="ko">노트</span><span lang="en">Notes</span></a><a href="../index.html" aria-current="page"><span lang="ko">게임</span><span lang="en">Play</span></a><a href="../green-star/index.html"><span lang="ko">우주 연금술</span><span lang="en">Cosmic Alchemy</span></a><a href="../../practice/index.html"><span lang="ko">소개</span><span lang="en">About</span></a></nav><div class="lang-toggle" role="group" aria-label="Language / 언어"><button type="button" data-set-lang="ko" aria-pressed="true">KO</button><button type="button" data-set-lang="en" aria-pressed="false">EN</button></div></div></header>
+<nav class="stage-bar" aria-label="행성 이동"><div class="px-wrap"><a href="../index.html"><span lang="ko">← 행성 목록</span><span lang="en">← All planets</span></a><span class="sb-mid"><b>STAGE 08</b><span>/ 08</span><span class="sb-title">· 다음 신호는 언제?</span><span class="dots"><i data-d="sand-sky"></i><i data-d="green-star"></i><i data-d="apep"></i><i data-d="iron-rain"></i><i data-d="carbon-world"></i><i data-d="salt-clouds"></i><i data-d="janus"></i><i data-d="long-pulse" class=cur></i></span></span><a href="#" class="sb-guide" data-guide-open><span lang="ko">게임 설명</span><span lang="en">How to play</span></a><a href="../../notes/long-pulse/index.html"><span lang="ko">이 행성의 노트</span><span lang="en">Planet note</span></a><a href="../index.html" data-next><span lang="ko">목록으로 →</span><span lang="en">Back to list →</span></a></div></nav>
+<p class="en-note" lang="en">This puzzle’s text is in Korean for now; goals and cards are drawn as pictures.</p>
+<script>
+(function(){
+  var K='cosmic-atlas-lang', r=document.documentElement, l=null;
+  try { l=localStorage.getItem(K); } catch(e){}
+  if (l!=='ko' && l!=='en') l=(navigator.language||'ko').toLowerCase().indexOf('ko')===0?'ko':'en';
+  function ap(){ r.setAttribute('data-lang', l); document.querySelectorAll('.lang-toggle [data-set-lang]').forEach(function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-set-lang')===l)); }); }
+  ap();
+  document.addEventListener('click', function(e){ var b=e.target.closest && e.target.closest('.lang-toggle [data-set-lang]'); if(!b) return; l=b.getAttribute('data-set-lang'); try { localStorage.setItem(K, l); } catch(err){} ap(); });
+  var B=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(function(v){return (v+.5)/16;}), bay=function(x,y){return B[((y&3)<<2)|(x&3)];};
+  document.querySelectorAll('canvas[data-logo]').forEach(function(cv){
+    cv.width=cv.height=12; var g=cv.getContext('2d');
+    for (var y=0;y<12;y++) for (var x=0;x<12;x++){ var d=Math.hypot(x+.5-6,y+.5-6); if (d<4.2){ g.fillStyle=(x+y<9)?'#fff4c8':(d<3&&bay(x,y)<.5?'#ffd36e':'#c98a2e'); g.fillRect(x,y,1,1); } }
+    g.fillStyle='#8a7fd6'; for (var x2=0;x2<12;x2++){ var y2=Math.round(7-(x2-6)*.35); if (Math.hypot(x2+.5-6,y2+.5-6)>3.6) g.fillRect(x2,y2,1,1); }
+  });
+  /* 진행 기록 */
+  var PK='cosmic-atlas-progress-v1', ME="long-pulse", NEXT="../index.html";
+  function rd(){ try { return JSON.parse(localStorage.getItem(PK)||'{}')||{}; } catch(e){ return {}; } }
+  function wr(p){ try { localStorage.setItem(PK, JSON.stringify(p)); } catch(e){} }
+  var p=rd(); p[ME]=p[ME]||{}; p[ME].visited=true; wr(p); paint();
+  function paint(){ var q=rd(); document.querySelectorAll('.stage-bar .dots i').forEach(function(i){ var d=i.getAttribute('data-d'); i.classList.toggle('on', !!(q[d]&&q[d].cleared)); }); }
+  function cleared(){ var q=rd(); if(q[ME]&&q[ME].cleared) return; q[ME].cleared=true; q[ME].at=Date.now(); wr(q); paint(); }
+  function scan(){ var n=document.getElementById('next'); if(n && n.offsetParent!==null) return cleared();
+    var els=document.querySelectorAll('button,a,div,span,h2,h3,p'); for (var i=0;i<els.length;i++){ var t=els[i].textContent||''; if(t.length<40 && /성공\s*·\s*다음 행성/.test(t) && els[i].offsetParent!==null) return cleared(); } }
+  var mo=new MutationObserver(function(){ clearTimeout(mo._t); mo._t=setTimeout(scan,120); });
+  document.addEventListener('DOMContentLoaded', function(){ mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden','style']}); scan(); });
+  document.addEventListener('click', function(e){ var b=e.target.closest&&e.target.closest('button,a'); if(!b||b.closest('.stage-bar')||b.closest('.site-header'))return; var t=(b.textContent||'').trim(); if(t.length<30 && /다음 행성/.test(t)){ e.preventDefault(); e.stopPropagation(); cleared(); location.href=NEXT; } }, true);
+})();
+</script>
+<div class="ca-guide" id="caGuide" role="dialog" aria-modal="true" aria-labelledby="caGuideTitle"><div class="box"><button class="x" type="button" data-guide-close aria-label="닫기">✕</button><p class="k">GPM J1839−10 · 게임 설명</p><h2 id="caGuideTitle">다음 신호는 언제?</h2><p class="pm">GPM J1839−10은 약 22분마다 전파 신호를 보내는 천체입니다. 2026년 세 전파망원경이 지구 자전을 따라 바통을 넘기며 하루 반 넘게 끊김 없이 들었더니, 신호가 몇 개씩 묶여 오고 묶음 사이에 더 긴 주기가 있었습니다. 연구진은 백색왜성의 자전과 짝별의 공전이 맞물린 쌍성으로 설명합니다.</p><h3>이기는 법</h3><ul class="win"><li>다음 신호 셋이 올 자리를 찍어 맞힌다</li><li>기록 끝 너머 &quot;다음 밤&quot;까지 맞히면 성공 — 연구진이 실제로 한 검증</li></ul><h3>하는 법</h3><ul class="how"><li>기록 띠에 신호 세 개를 봅니다. 간격이 수열처럼 아래에 붙습니다.</li><li>다음 셋이 올 자리에 상자 셋을 놓고 &quot;듣기&quot;. ✓/✕와 빗나간 거리가 나옵니다.</li><li>22분 박자가 끊기면 축소해서 더 큰 박자(묶음)를 찾습니다. 띠를 다 쓰면 끝이니 멀리 찍지 마세요.</li></ul><h3>알아 두면 풀립니다</h3><ul class="facts"><li>약 22분 박자는 별 자체의 자전(21분 5초)이 아니라, 빔이 짝별을 따라잡는 박자입니다. 두 주기가 살짝 다를 때 생기는 맥놀이입니다.</li><li>묶음은 2.6시간과 6.2시간이 번갈아 — 합치면 8.75시간, 짝별의 공전 주기입니다.</li><li>반주기(11분)·배주기(44분)·두 바퀴(17.5시간)도 기록 안에서는 그럴듯해 보입니다. 예측이 맞아야 진짜 주기입니다.</li></ul><p class="src">출처 · Horváth 외 2026, Nature Astronomy · ICRAR 보도자료</p><button class="go" type="button" data-guide-close>시작 ◆</button></div></div><script>(function(){var K="cosmic-atlas-guide-seen",ME="long-pulse";function seen(){try{return JSON.parse(localStorage.getItem(K)||"{}")||{};}catch(e){return {};}}function open(){document.getElementById("caGuide").classList.add("on");}function close(){document.getElementById("caGuide").classList.remove("on");var s=seen();s[ME]=1;try{localStorage.setItem(K,JSON.stringify(s));}catch(e){}}document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("[data-guide-close]"))return close();if(e.target.closest&&e.target.closest("[data-guide-open]")){e.preventDefault();open();}if(e.target.id==="caGuide")close();});document.addEventListener("keydown",function(e){if(e.key==="Escape")close();});document.addEventListener("DOMContentLoaded",function(){if(!seen()[ME])open();});})();</script>
+
+<div class="app">
+  <header class="hud">
+    <div class="hl"><span class="pid">08</span><span class="pname">GPM J1839−10 · 다음 신호는 언제?</span></div>
+    <div class="hr">
+      <div class="steps" id="steps" aria-label="단계"><i></i><i></i></div>
+      <div class="ends" aria-label="찾은 결말"><span>결말</span><b id="endN">0</b><span>/5</span><span class="eslots" id="eslots"><i></i><i></i><i></i><i></i><i></i></span></div>
+      <button class="hbtn" id="bRestart" aria-label="이 행성 처음부터" title="처음부터">↺</button>
+    </div>
+  </header>
+  <main class="game">
+    <section class="left">
+      <div class="scenebox"><canvas id="scene" class="px" width="200" height="112" aria-label="지구의 세 전파망원경과 GPM J1839−10"></canvas><div class="tel" id="tel"></div></div>
+      <p class="line" id="line" aria-live="polite"></p>
+    </section>
+    <section class="work">
+      <div class="boardwrap" id="wrap">
+        <canvas id="board" class="px" width="360" height="120" aria-label="관측 기록 띠와 예측 상자 셋"></canvas>
+        <div id="labels"></div>
+        <div class="tag o hide" id="tag"></div>
+        <div id="ftags"></div>
+      </div>
+      <div class="row" id="row">
+        <div class="strikes" id="strikes" aria-label="헛들은 횟수"><i></i><i></i><i></i></div>
+        <button class="go" id="bGo" aria-label="듣기"><svg viewBox="0 0 8 8" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M1 0h2v8H1zM3 1h1v6H3zM4 2h1v4H4zM5 3h1v2H5zM6 3h1v2H6z"/></svg><span id="goTxt">듣기</span></button>
+      </div>
+      <div class="res" id="res" hidden>
+        <div class="rtop"><canvas id="rIcon" class="px" width="24" height="24"></canvas>
+          <div class="rtx"><div class="rname">결말<b id="rName"></b></div><p class="rline" id="rLine"></p></div>
+          <div class="rshelf" id="rShelf"></div></div>
+        <div class="rbtns"><button class="big" id="bMain"></button><button class="big sub" id="bSub"></button></div>
+      </div>
+    </section>
+  </main>
+</div>
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+
+/* ================= 과학 상수 (Horváth et al. 2026, arXiv:2507.15352v2) ================= */
+const H = 3600;
+const PA = 1318.1957;   // 관측 펄스 간격 = 자전·공전 맥놀이 (21분 58초)
+const PB = 1265.2197;   // 백색왜성 자전 (21분 05초)
+const T  = 31482.4;     // 공전 8.745시간
+const SCHED = [['ASKAP',0,9],['MeerKAT',5.9167,10.4],['MeerKAT',11.9,16.0167],['VLA',15.6667,23.4167],['ASKAP',23.5,31.5],['MeerKAT',30.1,35.7333],['MeerKAT',36.7,40.05]];
+const TELNAME = {ASKAP:'ASKAP · 호주', MeerKAT:'MeerKAT · 남아프리카', VLA:'VLA · 미국'};
+const TELLON = {ASKAP:116.637, MeerKAT:21.443, VLA:-107.618};
+const GMST0 = 6.26475, RA = 18.6506;
+const TAPE_END = 40.05 * H, WORLD_END = 51.5 * H;
+const TC = 16.35 * H;                       // 궤도 위상 0 [상상: 기준점]
+const T0 = TC - Math.floor(TC / PA) * PA;
+const WIN = [0.05, 0.215];                  // 묶음이 보이는 궤도 위상 [단순화: 논문 그림 1 상자]
+const NULL_PCT = 4;
+const STRIKES = 3;
+const STAGES = {   // verify.py 의 STAGES 와 같아야 한다
+  A: {win:[5.4 * H, 10.2 * H], start:8.40 * H, tol:4 * 60, grid:30, step:60, d0:30 * 60, name:'신호'},
+  B: {win:[0, WORLD_END], start:10.2 * H, tol:1.5 * H, grid:0.05 * H, step:0.1 * H, d0:3 * H, name:'묶음', needFuture:true},
+};
+
+const orb = t => { const x = (t - TC) / T; return x - Math.floor(x + 0.5); };
+const inWin = ph => { const a = Math.abs(ph); return a >= WIN[0] && a <= WIN[1]; };
+const nulled = k => ((Math.imul(k, 2654435761) >>> 0) % 100) < NULL_PCT;
+const covered = t => t >= TAPE_END ? t <= WORLD_END : SCHED.some(s => t >= s[1] * H && t < s[2] * H);
+function makePulses(){ const out = []; for (let k = 0; ; k++){ const t = T0 + k * PA; if (t > WORLD_END) break; if (inWin(orb(t)) && !nulled(k) && covered(t)) out.push({k, t}); } return out; }
+const PULSES = makePulses(), TIMES = PULSES.map(p => p.t);
+const COV = (() => { const s = SCHED.map(x => [x[1] * H, x[2] * H]).sort((a, b) => a[0] - b[0]); const m = [];
+  for (const iv of s){ if (m.length && iv[0] <= m[m.length - 1][1]) m[m.length - 1][1] = Math.max(m[m.length - 1][1], iv[1]); else m.push(iv.slice()); } return m; })();
+const isCov = t => t >= TAPE_END ? t <= WORLD_END : COV.some(iv => t >= iv[0] && t < iv[1]);
+const telAt = t => { if (t >= TAPE_END) return bestDish(t); let best = null; for (const s of SCHED) if (t >= s[1] * H && t < s[2] * H && (!best || s[1] > best[1])) best = s; return best ? best[0] : null; };
+
+/* 판정 (verify.py judge 와 동일): 상자마다 신호 하나 이상, 드러난 구간의 신호는 모두 어떤 상자 안 */
+function judge(boxes, start, tol){
+  const bs = boxes.slice().sort((a, b) => a - b), revealTo = bs[bs.length - 1] + tol;
+  const seen = TIMES.filter(t => t >= start && t <= revealTo);
+  const empty = bs.map((b, i) => seen.some(t => Math.abs(t - b) <= tol) ? -1 : i).filter(i => i >= 0);
+  const stray = seen.filter(t => !bs.some(b => Math.abs(t - b) <= tol));
+  return {pass: !empty.length && !stray.length, empty, stray, revealTo, seen, bs};
+}
+function classify(stage, boxes){
+  const bs = boxes.slice().sort((a, b) => a - b), d = [bs[1] - bs[0], bs[2] - bs[1]];
+  const near = (ref, f) => d.every(x => Math.abs(x - ref) <= ref * f);
+  if (stage === 'A'){ if (near(PA / 2, 0.25)) return 'half'; if (near(2 * PA, 0.25)) return 'double'; return 'off'; }
+  if (near(2 * T, 0.2)) return 'orbit2'; return 'off';
+}
+
+const fmtMin = s => `${Math.round(s / 60)}분`;
+const fmtH = s => { const h = s / H; return (Math.abs(h - Math.round(h)) < 0.05 ? String(Math.round(h)) : h.toFixed(1)) + '시간'; };
+const LINES = {
+  intro:'지구가 도는 동안 세 망원경이 이어서 들었다.',
+  A:'다음 신호 셋이 올 자리에 상자를 놓으세요.',
+  Aok:'신호는 22분마다 왔다.',
+  quiet:'…그리고 조용해졌다.',
+  B:'다음 묶음 셋이 올 자리에 상자를 놓으세요.',
+  Bfuture:'기록 밖은 망원경이 다음 밤에 듣는다.',
+  Bok:'한 쌍은 8시간 45분마다 — 짝별의 공전이다.',
+  missEmpty:'빈 상자가 있다.',
+  missStray:'상자 밖에서 신호가 왔다.',
+  exhausted:'더 들을 기록이 없다.',
+  listen:'듣는 중…',
+};
+const ENDS = {
+  ok:    {name:'쌍성의 춤',  good:true, line:'별은 21분 5초에 돌고, 22분은 빔이 짝별을 따라잡는 박자다.'},
+  half:  {name:'반쪽 박자',  line:'상자 절반이 비었다 — 11분은 박자의 반이다.'},
+  double:{name:'두 배 박자', line:'상자 사이로 신호가 지나갔다 — 44분은 박자의 두 배다.'},
+  orbit2:{name:'두 바퀴 궤도', line:'한 바퀴 건너 찍었다 — 사이에 같은 무늬가 또 있다.'},
+  off:   {name:'엇박자',    line:'규칙 없이 찍으면 신호는 다른 곳에서 온다.'},
+};
+const END_ORDER = ['ok', 'half', 'double', 'orbit2', 'off'];
+
+/* ================= 픽셀 표면 ================= */
+function hex2u(h){ const n = parseInt(h.slice(1), 16); return (0xff000000 | ((n & 255) << 16) | (n & 0xff00) | ((n >> 16) & 255)) >>> 0; }
+class Surf{
+  constructor(cv){ this.cv = cv; this.w = cv.width; this.h = cv.height; this.g = cv.getContext('2d'); this.img = this.g.createImageData(this.w, this.h); this.buf = new Uint32Array(this.img.data.buffer); }
+  put(x, y, c){ x = Math.floor(x); y = Math.floor(y); if (x < 0 || y < 0 || x >= this.w || y >= this.h) return; this.buf[y * this.w + x] = c; }
+  rect(x, y, w, h, c){ const x0 = Math.max(0, Math.round(x)), y0 = Math.max(0, Math.round(y)), x1 = Math.min(this.w, Math.round(x + w)), y1 = Math.min(this.h, Math.round(y + h));
+    for (let yy = y0; yy < y1; yy++){ const o = yy * this.w; for (let xx = x0; xx < x1; xx++) this.buf[o + xx] = c; } }
+  outline(x, y, w, h, c){ x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h); this.rect(x, y, w, 1, c); this.rect(x, y + h - 1, w, 1, c); this.rect(x, y, 1, h, c); this.rect(x + w - 1, y, 1, h, c); }
+  flush(){ this.g.putImageData(this.img, 0, 0); }
+}
+const C = {
+  ink:hex2u('#0b0822'), night:hex2u('#120d33'), night2:hex2u('#1a1240'), deep:hex2u('#1a1446'), deep2:hex2u('#221a58'), gap1:hex2u('#3a3456'), gap2:hex2u('#17132f'),
+  cover:hex2u('#0d0a26'), cover2:hex2u('#261d60'),
+  lav:hex2u('#8a7fd6'), lav2:hex2u('#b9b0f0'), lavD:hex2u('#4b3196'), paper:hex2u('#fffbea'),
+  gold:hex2u('#ffd36e'), goldD:hex2u('#c98a2e'), goldDD:hex2u('#4a3714'), goldL:hex2u('#fff2c0'), ember:hex2u('#ff8a4c'), emberD:hex2u('#7a3a1e'),
+  rose:hex2u('#ff5fa2'), roseD:hex2u('#6a1c48'), mint:hex2u('#8dffb8'), mintD:hex2u('#2f8f68'), mintL:hex2u('#dcffe9'),
+  grey:hex2u('#6b6488'), greyD:hex2u('#3a3456'), wd:hex2u('#f3edff'), beam:hex2u('#c9a8ff'), beamD:hex2u('#6a4bb0'),
+  md:['#3a0e14','#7a1f24','#c0402e','#ff6a4c','#ffb8a6'].map(hex2u), oc:['#0d1b44','#163066','#22468f','#3363b5'].map(hex2u), ld:['#1f4a34','#3f7a4a','#6fa850','#a8d47a'].map(hex2u),
+};
+const BAY = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v => (v + 0.5) / 16);
+const bay = (x, y) => BAY[((y & 3) << 2) | (x & 3)];
+function hsh(x, y){ let h = (Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
+function vnoise(x, y){ const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, s = q => q * q * (3 - 2 * q);
+  const a = hsh(xi, yi), b = hsh(xi + 1, yi), c = hsh(xi, yi + 1), d = hsh(xi + 1, yi + 1), u = s(xf), v = s(yf); return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; }
+function pick(pal, v, x, y){ v = Math.max(0, Math.min(0.999, v)); const f = v * (pal.length - 1), i = Math.floor(f); return pal[Math.min(pal.length - 1, i + ((f - i) > bay(x, y) ? 1 : 0))]; }
+
+/* ================= 상태 ================= */
+const S = {
+  phase:'intro', stage:'A', win:[STAGES.A.win[0], STAGES.A.win[1]], winTween:null,
+  boundary:0, boxes:[], sel:0, strikes:0, cleared:{}, attempt:null, history:[], listen:null, simT:0, timers:[], ends:new Set(),
+  lastInput:performance.now(), resultId:null, rings:[], lastTick:0, fails:0, fb:null, introT0:performance.now(), fin:0,
+};
+try { const s = JSON.parse(localStorage.getItem('lp2_ends') || '[]'); if (Array.isArray(s)) s.forEach(x => ENDS[x] && S.ends.add(x)); } catch (e) {}
+const wrap = $('#wrap'), lineEl = $('#line'), telEl = $('#tel'), bGo = $('#bGo'), goTxt = $('#goTxt'), tagEl = $('#tag'), labelsEl = $('#labels'), ftagsEl = $('#ftags'), rowEl = $('#row');
+const scS = new Surf($('#scene')), bd = new Surf($('#board'));
+const later = (ms, fn) => S.timers.push({at: performance.now() + ms, fn});
+function setLine(txt, cls){ lineEl.textContent = txt; lineEl.className = 'line' + (cls ? ' ' + cls : ''); }
+const cfg = () => STAGES[S.stage];
+const xOf = t => (t - S.win[0]) / (S.win[1] - S.win[0]) * bd.w;
+const tOf = x => S.win[0] + x / bd.w * (S.win[1] - S.win[0]);
+
+/* ================= 소리 ================= */
+let AC = null;
+function ensureAudio(){ if (AC) return; try { const A = window.AudioContext || window.webkitAudioContext; if (A) AC = new A(); } catch (e) { AC = null; } }
+function tone(f, d, type = 'square', v = 0.035, delay = 0){ if (!AC) return; try { const t = AC.currentTime + delay, o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d + 0.03); } catch (e) {} }
+const sfx = { tick(){ tone(1320, 0.04, 'triangle', 0.02); }, hit(){ tone(784, 0.07, 'square', 0.035); }, lock(){ tone(784, 0.08, 'square', 0.04); tone(1175, 0.14, 'square', 0.035, 0.07); },
+  bad(){ tone(220, 0.18, 'sawtooth', 0.03); tone(196, 0.22, 'sawtooth', 0.03, 0.12); }, win(){ [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.16, 'square', 0.035, i * 0.09)); }, move(){ tone(990, 0.02, 'triangle', 0.012); } };
+
+/* ================= 장면 ================= */
+const E = {x:34, y:46, r:17}, SYS = {x:150, y:44}, ORX = 32, ORY = 14;
+const BG = (() => { const b = new Uint32Array(200 * 112);
+  for (let y = 0; y < 112; y++) for (let x = 0; x < 200; x++){
+    const n = vnoise(x * 0.035 + 3, y * 0.06 + 1) * 0.6 + vnoise(x * 0.09, y * 0.09 + 5) * 0.4, v = n * (0.45 + 0.55 * x / 200);
+    let c = C.ink; if (v > 0.33 && bay(x, y) < (v - 0.33) * 3.2) c = C.night; if (v > 0.5 && bay(x, y) < (v - 0.5) * 2.4) c = C.night2;
+    if (hsh(x * 7 + 1, y * 13 + 3) < 0.012) c = hsh(x, y) > 0.7 ? C.lav2 : C.lavD; b[y * 200 + x] = c; }
+  return b; })();
+const gmst = t => GMST0 + 1.0027379 * t / H;
+const wrapH = h => { h = ((h % 24) + 24) % 24; return h > 12 ? h - 24 : h; };
+function bestDish(t){ const g = gmst(t); let best = null, bv = 99; for (const name of ['ASKAP', 'MeerKAT', 'VLA']){ const ha = Math.abs(wrapH(g + TELLON[name] / 15 - RA)); if (ha < bv){ bv = ha; best = name; } } return best; }
+function drawEarth(t){
+  const g = gmst(t), rot = ((g - RA) / 24) * 2 * Math.PI, {x: cx, y: cy, r} = E;
+  for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++){
+    const d = Math.hypot(dx + 0.5, dy + 0.5); if (d > r) continue;
+    const a = Math.atan2(dy + 0.5, dx + 0.5) - rot, ex = Math.cos(a) * d, ey = Math.sin(a) * d;
+    const n = vnoise(ex * 0.19 + 11, ey * 0.19 + 7) * 0.7 + vnoise(ex * 0.5 + 3, ey * 0.5 + 2) * 0.3;
+    const lit = 0.62 - 0.4 * ((dx + 0.5) * 0.6 + (dy + 0.5) * 0.7) / r - (d > r - 1.5 ? 0.35 : 0);
+    const X = cx + dx, Y = cy + dy; scS.put(X, Y, n > 0.57 ? pick(C.ld, lit, X, Y) : pick(C.oc, lit, X, Y));
+  }
+  for (let k = -9; k <= 9; k++){ const a = k / 9 * 1.35; if ((k & 1) === 0) scS.put(cx + Math.cos(a) * (r + 1.4), cy + Math.sin(a) * (r + 1.4), C.lavD); }
+  const act = telAt(t), listening = S.phase === 'intro' || !!S.listen;
+  for (const name of ['ASKAP', 'MeerKAT', 'VLA']){
+    const ha = wrapH(g + TELLON[name] / 15 - RA), a = ha / 24 * 2 * Math.PI, X = Math.round(cx + Math.cos(a) * (r + 3)), Y = Math.round(cy + Math.sin(a) * (r + 3));
+    const vis = Math.abs(ha) < 5.5, on = act === name;
+    scS.rect(X - 1, Y - 1, 3, 3, on ? C.mint : vis ? C.lav2 : C.grey); scS.put(X, Y, on ? C.mintL : vis ? C.lav : C.greyD);
+    if (on && listening){ const tx = SYS.x - 6, ty = SYS.y, n = Math.hypot(tx - X, ty - Y), ph = (performance.now() / 90) | 0;
+      for (let i = 4; i < n; i++) if (((i + ph) % 6) === 0) scS.put(X + (tx - X) * i / n, Y + (ty - Y) * i / n, C.mint); }
+  }
+  return act;
+}
+function drawMD(x, y, lit, t){
+  for (let j = 0; j < 14; j++){ const age = ((t / H) * 0.9 + j / 14) % 1, a = j * 2.39996 + 0.4, d = 5 + age * 13;
+    const X = x + Math.cos(a) * d, Y = y + Math.sin(a) * d * 0.7; if (bay(Math.floor(X), Math.floor(Y)) < (1 - age) * 0.9) scS.put(X, Y, lit ? C.mint : (j & 1 ? C.md[2] : C.md[1])); }
+  for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++){ const d = Math.hypot(dx + 0.5, dy + 0.5); if (d > 4) continue;
+    const X = Math.floor(x) + dx, Y = Math.floor(y) + dy, l = 0.75 - 0.35 * ((dx + 0.5) * 0.6 + (dy + 0.5) * 0.7) / 4; scS.put(X, Y, pick(C.md, l, X, Y)); }
+}
+function drawBeam(a, flat){ const c = Math.cos(a), s = Math.sin(a) * flat;
+  for (let i = 3; i < 44; i += 0.5){ const X = SYS.x + c * i, Y = SYS.y + s * i; if (bay(Math.floor(X), Math.floor(Y)) < 1.05 - i / 44) scS.put(X, Y, i < 20 ? C.beam : C.beamD); if (i < 14) scS.put(X - s * 0.9, Y + c * 0.9, C.beamD); } }
+function drawWD(flash){ for (let k = 0; k < 16; k++){ const a = k / 16 * 6.283; if (bay(k, 1) < 0.6) scS.put(SYS.x + Math.cos(a) * 3.2, SYS.y + Math.sin(a) * 3.2, C.lavD); }
+  scS.rect(SYS.x - 1, SYS.y - 1, 3, 3, flash ? C.mintL : C.lav2); scS.put(SYS.x, SYS.y, C.wd);
+  if (flash){ scS.put(SYS.x - 2, SYS.y, C.mint); scS.put(SYS.x + 2, SYS.y, C.mint); scS.put(SYS.x, SYS.y - 2, C.mint); scS.put(SYS.x, SYS.y + 2, C.mint); } }
+function drawSystem(t, now){
+  const showBeam = !!S.cleared.A, showMD = !!S.cleared.B;
+  const flash = PULSES.some(p => p.t <= t && t - p.t < 600);
+  let beta = 0, mx = 0, my = 0, mdIn = false;
+  if (showMD){ beta = Math.PI + 2 * Math.PI * ((t - TC) / T); mx = SYS.x + ORX * Math.cos(beta); my = SYS.y + ORY * Math.sin(beta); mdIn = inWin(orb(t));
+    const rv = Math.min(1, (now - S.fin) / 600);
+    for (let k = 0; k < 120; k++){ const b = k / 120 * 2 * Math.PI, x = SYS.x + ORX * Math.cos(b), y = SYS.y + ORY * Math.sin(b); let ph = (b - Math.PI) / (2 * Math.PI); ph -= Math.round(ph);
+      if (inWin(ph) && rv >= 1){ if (k % 2 === 0) scS.put(x, y, mdIn ? C.mint : C.mintD); } else if (k % 4 === 0) scS.put(x, y, C.lavD); }
+  }
+  const behind = showMD && Math.sin(beta) < 0;
+  if (showMD && behind) drawMD(mx, my, mdIn && flash, t);
+  if (showBeam) drawBeam(showMD ? beta + 2 * Math.PI * ((t - TC) / PB) : Math.PI + 2 * Math.PI * ((t - TC) / PA), ORY / ORX);
+  drawWD(flash);
+  if (showMD && !behind) drawMD(mx, my, mdIn && flash, t);
+  if (showMD && now - S.fin < 700){ const k = (now - S.fin) / 700; for (let i = 0; i < 16; i++){ const a = i / 16 * 2 * Math.PI; scS.put(mx + Math.cos(a) * (3 + k * 10), my + Math.sin(a) * (3 + k * 7), C.gold); } }
+}
+function drawRings(now){ S.rings = S.rings.filter(r => now - r.t0 < 760);
+  for (const r of S.rings){ const k = (now - r.t0) / 760, ex = E.x + E.r + 4, x = r.x + (ex - r.x) * k, y = r.y + (E.y - r.y) * k; for (let i = -3; i <= 3; i++) scS.put(x - Math.abs(i) * 0.5, y + i, i === 0 ? C.mintL : C.mint); } }
+function drawStrip(t){ // 아래 띠: 차트 기록계(최근 4.4시간)
+  const y0 = 92, nowX = 172, pxh = 38; scS.rect(0, y0, 200, 20, C.ink); scS.rect(0, y0 + 9, 200, 1, C.night2);
+  for (let x = 0; x < nowX; x++){ const tt = t - (nowX - x) / pxh * H; if (tt < 0) continue; if (!isCov(tt)) for (let y = y0 + 1; y < y0 + 9; y++) scS.put(x, y, ((x + y) & 3) === 0 ? C.gap1 : C.gap2); else scS.put(x, y0 + 8, C.night2); }
+  for (const p of PULSES){ if (p.t > t || p.t < t - nowX / pxh * H) continue; scS.rect(nowX - (t - p.t) / H * pxh - 1, y0 + 2, 2, 6, C.mint); }
+  if (S.cleared.A){ const P = PA; let n = Math.ceil((t - nowX / pxh * H - TC) / P); for (let i = 0; i < 400; i++, n++){ const e = TC + n * P; if (e > t) break; if (S.cleared.B && !inWin(orb(e))) continue; scS.rect(nowX - (t - e) / H * pxh - 1, y0 + 11, 2, 6, C.gold); } }
+  scS.rect(nowX, y0, 1, 20, C.lav); scS.rect(2, y0 + 3, 3, 3, C.mintD); scS.rect(2, y0 + 13, 3, 3, C.goldD);
+}
+let prevSimT = 0, lastTel = '';
+function sceneEvents(t, now){
+  if (t < prevSimT || t - prevSimT > 3 * H){ prevSimT = t; return; }
+  for (const p of PULSES) if (p.t > prevSimT && p.t <= t){ if (S.rings.length < 30) S.rings.push({x:SYS.x - 2, y:SYS.y, t0:now}); if (now - S.lastTick > 50){ sfx.tick(); S.lastTick = now; } }
+  prevSimT = t;
+}
+function drawScene(now){
+  const t = S.simT; scS.buf.set(BG); const act = drawEarth(t); drawSystem(t, now); drawRings(now); drawStrip(t); scS.flush();
+  const lab = act ? TELNAME[act] : '관측 공백';
+  if (lab !== lastTel){ lastTel = lab; telEl.textContent = lab; telEl.className = 'tel' + (act ? '' : ' gap'); }
+}
+
+/* ================= 판: 기록 띠 + 예측 상자 ================= */
+const TAPE = {y:26, h:58};
+function drawBoard(now){
+  const W = bd.w, c = cfg(), tol = c.tol;
+  bd.rect(0, 0, W, bd.h, C.ink);
+  const reveal = S.listen ? S.listen.cur : S.boundary;
+  // 눈금
+  const stepH = (S.win[1] - S.win[0]) > 12 * H ? 6 : 1;
+  for (let h = Math.ceil(S.win[0] / H); h * H <= S.win[1]; h++){ const x = Math.round(xOf(h * H)); if (x < 0 || x >= W) continue; const big = (h % stepH) === 0; bd.rect(x, TAPE.y - (big ? 8 : 4), 1, big ? 8 : 4, big ? C.lav : C.lavD); }
+  // 띠
+  for (let x = 0; x < W; x++){
+    const t = tOf(x + 0.5), cov = isCov(t);
+    for (let y = TAPE.y; y < TAPE.y + TAPE.h; y++){
+      let col = C.night;
+      if (t > reveal) col = (((x + y) & 7) === 0) ? C.cover2 : C.cover;             // 아직 안 들음 (빗금)
+      else if (!cov) col = (((x + y) & 3) === 0) ? C.gap1 : C.gap2;                  // 관측 공백
+      else if (t >= TAPE_END) col = C.deep;                                          // 다음 밤
+      bd.put(x, y, col);
+    }
+    if (t <= reveal && (x % 2 === 0)) bd.put(x, TAPE.y + TAPE.h - 1, C.night2);
+  }
+  // 기록 끝 표시
+  if (TAPE_END > S.win[0] && TAPE_END < S.win[1]){ const x = Math.round(xOf(TAPE_END)); for (let y = TAPE.y; y < TAPE.y + TAPE.h; y += 2) bd.put(x, y, C.lavD); }
+  // 신호
+  const pw = Math.max(1, Math.round(xOf(S.win[0] + 240) - xOf(S.win[0])));   // 펄스 길이 ≈ 4분 (보도: 최대 약 5분)
+  const stray = S.fb ? S.fb.stray : [];
+  for (const p of PULSES){ if (p.t < S.win[0] || p.t > S.win[1]) continue;
+    const x = Math.round(xOf(p.t) - pw / 2);
+    if (p.t > reveal) continue;
+    const isStray = stray.some(s => Math.abs(s - p.t) < 1) || (S.listen && S.listen.strayNow.has(p.t));
+    const fresh = S.listen && p.t > S.boundary;
+    const col = isStray ? C.rose : fresh ? C.mintL : C.mint;
+    bd.rect(x, TAPE.y + 10, pw, TAPE.h - 20, col);
+    if (isStray){ bd.rect(x + (pw >> 1), TAPE.y + 3, 1, 4, C.rose); bd.rect(x + (pw >> 1), TAPE.y + 2, 1, 1, C.rose); }
+  }
+  // 듣는 선(경계)
+  { const x = Math.round(xOf(reveal)); if (x >= 0 && x < W){ for (let y = TAPE.y - 4; y < TAPE.y + TAPE.h + 4; y++) bd.put(x, y, S.listen ? C.mintL : C.lav); bd.rect(x - 1, TAPE.y - 6, 3, 2, S.listen ? C.mint : C.lav2); } }
+  // 지난 시도의 상자(마스터마인드의 지난 줄): 흐리게 남는다
+  for (const h of S.history){ h.boxes.forEach((b, i) => { const x0 = Math.round(xOf(b - tol)), x1 = Math.round(xOf(b + tol)), w = Math.max(3, x1 - x0), st = h.boxState[i];
+    const col = st === 'hit' ? C.goldDD : C.roseD; bd.outline(x0, TAPE.y + 4, w, TAPE.h - 8, col); if (st === 'empty'){ const cx = x0 + (w >> 1); for (let k = -2; k <= 2; k++){ bd.put(cx + k, TAPE.y + TAPE.h / 2 + k, col); bd.put(cx + k, TAPE.y + TAPE.h / 2 - k, col); } } }); }
+  // 상자
+  if (S.phase === 'play' || S.phase === 'listen' || S.phase === 'feedback' || S.phase === 'result'){
+    const bob = S.phase === 'play' && now - S.lastInput > 6000 ? Math.round(Math.sin(now / 160) * 1.5) : 0;
+    S.boxes.forEach((b, i) => {
+      const x0 = Math.round(xOf(b - tol)), x1 = Math.round(xOf(b + tol)), w = Math.max(3, x1 - x0);
+      let col = C.ember, fill = null;
+      const st = S.listen ? S.listen.boxState[i] : S.fb ? S.fb.boxState[i] : null;
+      if (st === 'hit'){ col = C.gold; fill = C.goldDD; } else if (st === 'empty'){ col = C.rose; fill = C.roseD; }
+      if (fill) for (let y = TAPE.y + 2; y < TAPE.y + TAPE.h - 2; y++) for (let x = x0 + 1; x < x0 + w - 1; x++) if (((x + y) & 1) === 0) bd.put(x, y, fill);
+      bd.outline(x0, TAPE.y + 1 + bob, w, TAPE.h - 2, col);
+      if (S.phase === 'play' && i === S.sel){ bd.outline(x0 - 1, TAPE.y + bob, w + 2, TAPE.h, C.emberD); }
+      // 손잡이 (아래 점 두 개)
+      const cx = x0 + (w >> 1); bd.rect(cx - 1, TAPE.y + TAPE.h + 3 + bob, 3, 2, col); bd.rect(cx - 3, TAPE.y + TAPE.h + 6 + bob, 7, 1, col);
+      if (st === 'empty'){ // 빈 상자 ✕
+        for (let k = -3; k <= 3; k++){ bd.put(cx + k, TAPE.y + TAPE.h / 2 + k, C.rose); bd.put(cx + k, TAPE.y + TAPE.h / 2 - k, C.rose); } }
+    });
+  }
+  bd.flush();
+  updateLabels();
+}
+const fmtClock = s => { const h = Math.floor(s / H), m = Math.round((s - h * H) / 60); return `${h}:${String(m).padStart(2, '0')}`; };
+let labelKey = '';
+function groupsOf(ts){ const gs = []; for (const t of ts){ if (gs.length && t - gs[gs.length - 1][gs[gs.length - 1].length - 1] < 2.5 * PA) gs[gs.length - 1].push(t); else gs.push([t]); } return gs; }
+function updateLabels(){
+  const reveal = S.listen ? S.listen.cur : S.boundary;
+  const key = S.stage + '|' + S.win.join(',') + '|' + Math.round(reveal / 60);
+  if (key === labelKey) return; labelKey = key;
+  const wide = (S.win[1] - S.win[0]) > 12 * H, stepH = wide ? 6 : 1, frag = [];
+  for (let h = Math.ceil(S.win[0] / H); h * H <= S.win[1]; h++){ if (h % stepH) continue; const x = xOf(h * H) / bd.w * 100; if (x < 2 || x > 98) continue; frag.push(`<span class="lab" style="left:${x.toFixed(2)}%;top:2px">${h}시</span>`); }
+  // 멘사식 수열: 드러난 신호(A) / 묶음(B) 사이 간격 숫자
+  const seen = TIMES.filter(t => t >= S.win[0] && t <= Math.min(reveal, S.win[1]));
+  const pts = wide ? groupsOf(seen).map(g => (g[0] + g[g.length - 1]) / 2) : seen;
+  const yTop = (TAPE.y + TAPE.h + 14) / bd.h * 100;
+  for (let i = 1; i < pts.length; i++){ const d = pts[i] - pts[i - 1], xm = xOf((pts[i] + pts[i - 1]) / 2) / bd.w * 100; if (xm < 1 || xm > 99) continue;
+    if (!wide && d > 3 * H) continue;
+    const txt = wide ? (d / H).toFixed(1) : String(Math.round(d / 60));
+    frag.push(`<span class="lab gap" style="left:${xm.toFixed(2)}%;top:${yTop.toFixed(1)}%">${txt}</span>`); }
+  labelsEl.innerHTML = frag.join('');
+}
+function showTag(){
+  if (S.phase !== 'play' || S.sel == null){ tagEl.classList.add('hide'); return; }
+  const b = S.boxes[S.sel], c = cfg(); let ref = null;
+  const prev = S.boxes.filter(x => x < b - 1); if (prev.length) ref = Math.max(...prev);
+  else { const seen = TIMES.filter(t => t <= S.boundary && t >= S.win[0]); if (seen.length) ref = seen[seen.length - 1]; }
+  const txt = ref == null ? fmtClock(b) : (S.stage === 'A' ? '+' + fmtMin(b - ref) : '+' + fmtH(b - ref));
+  tagEl.textContent = txt; tagEl.classList.remove('hide');
+  const wr = wrap.getBoundingClientRect(), x = xOf(b) / bd.w * wr.width, y = (TAPE.y + TAPE.h + 26) / bd.h * wr.height;
+  tagEl.style.left = x + 'px'; tagEl.style.top = y + 'px';
+}
+function showFeedbackTags(fb){
+  ftagsEl.innerHTML = '';
+  if (!fb) return;
+  const wr = wrap.getBoundingClientRect(), c = cfg();
+  const mk = (t, txt, cls, yFrac) => { const d = document.createElement('div'); d.className = 'tag ' + cls; d.textContent = txt; d.style.left = (xOf(t) / bd.w * wr.width) + 'px'; d.style.top = (yFrac * wr.height) + 'px'; ftagsEl.appendChild(d); };
+  // 빈 상자: 가장 가까운 실제 신호까지의 거리 (멘사식 숫자 힌트)
+  let lastX = -1e9;
+  for (const i of fb.empty){ const b = fb.bs[i], near = TIMES.filter(t => t <= fb.revealTo && t >= S.win[0]).reduce((a, t) => (a == null || Math.abs(t - b) < Math.abs(a - b)) ? t : a, null);
+    const px = xOf(b) / bd.w * wr.width; if (px - lastX < 56) continue; lastX = px;
+    if (near != null){ const d = near - b; mk(b, (d > 0 ? '+' : '−') + (S.stage === 'A' ? fmtMin(Math.abs(d)) : fmtH(Math.abs(d))), 'p', (TAPE.y + TAPE.h + 26) / bd.h); } }
+  if (fb.stray.length){ const t = fb.stray[0]; mk(t, '!', 'p', 6 / bd.h); }
+  if (fb.pass){ for (const b of fb.bs) mk(b, '✓', 'g', (TAPE.y + TAPE.h + 26) / bd.h); }
+}
+
+/* ================= 진행 ================= */
+function setBoxesDefault(){ const c = cfg(); const d = c.d0; S.boxes = [1, 2, 3].map(i => snap(Math.min(S.boundary + d * i, c.win[1] - c.tol))); S.sel = 0; }
+function snap(t){ const c = cfg(); return Math.round(t / c.grid) * c.grid; }
+function clampBox(t){ const c = cfg(); return Math.max(S.boundary, Math.min(c.win[1] - c.tol * 0.5, t)); }
+function startStage(st){
+  S.stage = st; const c = STAGES[st]; S.phase = 'play'; S.boundary = c.start; S.strikes = 0; S.fb = null; S.listen = null; S.attempt = 0; S.history = [];
+  S.simT = c.start; prevSimT = S.simT;
+  if (st === 'A'){ S.win = c.win.slice(); } else { tweenWin(c.win, 700); }
+  setBoxesDefault(); setLine(LINES[st]); updateHUD(); showFeedbackTags(null); wrap.classList.remove('ok', 'bad'); $('#res').hidden = true; rowEl.hidden = false;
+}
+function tweenWin(to, ms){ S.winTween = {from:S.win.slice(), to:to.slice(), t0:performance.now(), ms, k:0}; }
+function startListen(){
+  if (S.phase !== 'play') return;
+  ensureAudio();
+  const c = cfg(), r = judge(S.boxes, S.boundary, c.tol);
+  S.attempt++;
+  const span = r.revealTo - S.boundary, ms = Math.max(700, Math.min(2200, span / H * (S.stage === 'A' ? 900 : 110)));
+  S.listen = {r, t0:performance.now(), ms, cur:S.boundary, boxState:[null, null, null], strayNow:new Set(), done:false};
+  S.phase = 'listen'; bGo.disabled = true; tagEl.classList.add('hide'); showFeedbackTags(null); goTxt.textContent = '…';
+  setLine(S.stage === 'B' && r.revealTo > TAPE_END && S.boundary < TAPE_END + 1 ? LINES.Bfuture : LINES.listen);
+}
+function stepListen(now){
+  const L = S.listen; if (!L || L.done) return;
+  const k = Math.min(1, (now - L.t0) / L.ms), ease = k < 1 ? 1 - Math.pow(1 - k, 2) : 1;
+  L.cur = S.boundary + (L.r.revealTo - S.boundary) * ease;
+  S.simT = L.cur;
+  const tol = cfg().tol, bs = S.boxes;
+  // 상자 끝을 지나면 판정, 상자 밖 신호가 드러나면 바로 분홍
+  bs.forEach((b, i) => { if (L.boxState[i] == null && L.cur >= b + tol){ const hit = TIMES.some(t => t >= S.boundary && Math.abs(t - b) <= tol); L.boxState[i] = hit ? 'hit' : 'empty'; if (hit) sfx.hit(); else sfx.bad(); } });
+  for (const t of L.r.stray) if (t <= L.cur && !L.strayNow.has(t)){ L.strayNow.add(t); sfx.bad(); }
+  if (k >= 1){ L.done = true; later(250, () => finishListen()); }
+}
+function finishListen(){
+  const L = S.listen, r = L.r, c = cfg();
+  S.boundary = Math.max(S.boundary, r.revealTo);
+  S.fb = {pass:r.pass, empty:r.empty, stray:r.stray, bs:r.bs, revealTo:r.revealTo, boxState:L.boxState.slice()};
+  // 상자 순서와 boxState 순서 맞추기 (bs 는 정렬된 것)
+  S.fb.boxState = S.boxes.map((b, i) => L.boxState[i]);
+  S.listen = null; S.phase = 'feedback'; showFeedbackTags(S.fb);
+  if (!r.pass) S.history.push({boxes:S.boxes.slice(), boxState:S.fb.boxState.slice()});
+  if (r.pass){
+    wrap.classList.remove('bad'); wrap.classList.add('ok', 'thud'); sfx.lock();
+    const future = r.bs.some(b => b > TAPE_END);
+    if (S.stage === 'A'){ S.cleared.A = true; setLine(LINES.Aok, 'ok'); updateHUD();
+      later(900, () => { // 침묵 훑기 → 축소
+        S.phase = 'sweep'; const to = c.win[1]; S.listen = {r:{revealTo:to, stray:[], bs:[]}, t0:performance.now(), ms:900, cur:S.boundary, boxState:[null, null, null], strayNow:new Set(), done:false, sweep:true};
+        setLine(LINES.quiet); });
+    } else if (future){ S.cleared.B = true; S.fin = performance.now(); setLine(LINES.Bok, 'ok'); updateHUD(); later(1500, () => showResult('ok')); }
+    else { later(700, () => { wrap.classList.remove('ok', 'thud'); S.phase = 'play'; S.fb = null; showFeedbackTags(null); setBoxesDefault(); bGo.disabled = false; goTxt.textContent = '듣기'; setLine(LINES.B); }); }
+  } else {
+    S.strikes++; updateHUD(); wrap.classList.remove('ok'); wrap.classList.add('bad');
+    const exhausted = S.boundary >= c.win[1] - c.tol;     // 더 들을 기록이 없다 (멀리 찍어 띠를 다 써 버림)
+    setLine(exhausted ? LINES.exhausted : r.empty.length ? LINES.missEmpty : LINES.missStray, 'bad');
+    if (S.strikes >= STRIKES || exhausted){ later(900, () => showResult(classify(S.stage, r.bs))); }
+    else later(1100, () => { wrap.classList.remove('bad'); S.phase = 'play'; S.fb = null; showFeedbackTags(null); setBoxesDefault(); bGo.disabled = false; goTxt.textContent = '듣기'; setLine(LINES[S.stage]); });
+  }
+}
+function finishSweep(){ S.boundary = cfg().win[1]; S.listen = null; S.fb = null; showFeedbackTags(null); wrap.classList.remove('ok', 'thud'); later(500, () => { startStage('B'); bGo.disabled = false; goTxt.textContent = '듣기'; }); }
+
+function showResult(id){
+  S.phase = 'result'; S.resultId = id; const e = ENDS[id]; const isNew = !S.ends.has(id); S.ends.add(id);
+  try { localStorage.setItem('lp2_ends', JSON.stringify([...S.ends])); } catch (err) {}
+  $('#rName').textContent = e.name; $('#rLine').textContent = e.line;
+  const main = $('#bMain'), sub = $('#bSub');
+  if (e.good){ main.textContent = '성공 · 다음 행성'; main.className = 'big gold'; sub.textContent = '다시'; sfx.win(); }
+  else { main.textContent = '다시'; main.className = 'big pri'; sub.textContent = '처음부터'; S.fails++; }
+  drawIcon(new Surf($('#rIcon')), id, true);
+  const shelf = $('#rShelf'); shelf.innerHTML = ''; for (const k of END_ORDER){ const cv = document.createElement('canvas'); cv.width = 24; cv.height = 24; cv.className = 'px'; cv.title = S.ends.has(k) ? ENDS[k].name : '???'; drawIcon(new Surf(cv), k, S.ends.has(k)); shelf.appendChild(cv); }
+  $('#res').hidden = false; rowEl.hidden = true; updateHUD(); bGo.disabled = true; tagEl.classList.add('hide');
+  later(50, () => main.focus());
+  if (isNew) sfx.lock();
+}
+function drawIcon(s, id, seen){
+  s.rect(0, 0, 24, 24, C.deep);
+  if (!seen){ for (let i = 0; i < 24; i += 3) s.put(i, 12, C.grey); s.flush(); return; }
+  if (id === 'ok'){ for (let k = 0; k < 40; k++){ const a = k / 40 * 6.283; s.put(12 + Math.cos(a) * 9, 13 + Math.sin(a) * 4.5, C.lavD); } s.rect(11, 12, 3, 3, C.wd); s.rect(3, 12, 3, 3, C.md[3]); for (let i = 0; i < 7; i++) s.put(12 + i, 12 - i, C.beam); }
+  else if (id === 'half'){ for (let i = 0; i < 5; i++){ const x = 2 + i * 4; s.outline(x, 6, 3, 12, i % 2 ? C.rose : C.gold); if (i % 2 === 0) s.rect(x + 1, 9, 1, 6, C.mint); } }
+  else if (id === 'double'){ s.outline(2, 6, 5, 12, C.gold); s.rect(4, 9, 1, 6, C.mint); s.rect(11, 8, 1, 8, C.rose); s.outline(17, 6, 5, 12, C.gold); s.rect(19, 9, 1, 6, C.mint); }
+  else if (id === 'orbit2'){ for (let k = 0; k < 48; k++){ const a = k / 48 * 6.283; s.put(12 + Math.cos(a) * 10, 12 + Math.sin(a) * 5, k % 2 ? C.lavD : C.rose); } s.rect(11, 11, 3, 3, C.wd); s.rect(3, 11, 2, 2, C.md[3]); s.rect(19, 11, 2, 2, C.md[3]); }
+  else { [[3, 7], [8, 15], [13, 5], [18, 12]].forEach(([x, y]) => s.outline(x, y - 3, 3, 7, C.rose)); s.rect(6, 9, 1, 6, C.mint); s.rect(15, 9, 1, 6, C.mint); }
+  s.flush();
+}
+function updateHUD(){
+  const st = $('#steps').children; st[0].className = S.cleared.A ? 'done' : S.stage === 'A' ? 'cur' : ''; st[1].className = S.cleared.B ? 'done' : S.stage === 'B' ? 'cur' : '';
+  $('#endN').textContent = S.ends.size; const sl = $('#eslots').children; END_ORDER.forEach((k, i) => { sl[i].className = S.ends.has(k) ? (ENDS[k].good ? 'on' : 'on f') : ''; });
+  const sk = $('#strikes').children; for (let i = 0; i < 3; i++) sk[i].className = i < S.strikes ? 'x' : '';
+}
+function restartPlanet(){ S.cleared = {}; S.fb = null; S.listen = null; S.simT = STAGES.A.start; prevSimT = S.simT; S.win = STAGES.A.win.slice(); S.winTween = null; startStage('A'); bGo.disabled = false; goTxt.textContent = '듣기'; }
+function retryStage(){ const st = S.stage; S.fb = null; S.listen = null; if (st === 'B'){ S.win = STAGES.B.win.slice(); } startStage(st); if (st === 'B') S.winTween = null; bGo.disabled = false; goTxt.textContent = '듣기'; }
+function endIntro(){ if (S.phase !== 'intro') return; S.simT = STAGES.A.start; prevSimT = S.simT; startStage('A'); bGo.disabled = false; goTxt.textContent = '듣기'; }
+
+/* ================= 입력 ================= */
+const board = $('#board');
+let drag = null;
+function ptrT(ev){ const r = board.getBoundingClientRect(); return tOf((ev.clientX - r.left) / r.width * bd.w); }
+function nearestBox(t){ const c = cfg(); let bi = -1, bd0 = Infinity; S.boxes.forEach((b, i) => { const d = Math.abs(b - t); if (d < bd0){ bd0 = d; bi = i; } }); const px = Math.abs(xOf(S.boxes[bi]) - xOf(t)); return px <= Math.max(14, (xOf(c.tol) - xOf(0)) + 6) ? bi : -1; }
+board.addEventListener('pointerdown', ev => {
+  S.lastInput = performance.now(); ensureAudio();
+  if (S.phase === 'intro'){ endIntro(); return; }
+  if (S.phase !== 'play') return;
+  const t = ptrT(ev); let i = nearestBox(t);
+  if (i < 0) i = S.sel;  // 빈 곳을 누르면 선택된 상자가 거기로 온다
+  S.sel = i; if (nearestBox(t) < 0){ S.boxes[i] = snap(clampBox(t)); sfx.move(); }
+  drag = {i, off: S.boxes[i] - t, moved:false};
+  board.setPointerCapture(ev.pointerId); wrap.classList.add('drag'); showTag(); ev.preventDefault();
+});
+board.addEventListener('pointermove', ev => {
+  if (!drag || S.phase !== 'play') return; S.lastInput = performance.now();
+  const t = snap(clampBox(ptrT(ev) + drag.off)); if (t !== S.boxes[drag.i]){ S.boxes[drag.i] = t; drag.moved = true; sfx.move(); } showTag();
+});
+const endDrag = ev => { if (!drag) return; drag = null; wrap.classList.remove('drag'); };
+board.addEventListener('pointerup', endDrag); board.addEventListener('pointercancel', endDrag);
+bGo.addEventListener('click', () => { S.lastInput = performance.now(); if (S.phase === 'intro') endIntro(); else startListen(); });
+$('#bMain').addEventListener('click', () => { const good = ENDS[S.resultId] && ENDS[S.resultId].good; $('#res').hidden = true; if (good) restartPlanet(); else retryStage(); });
+$('#bSub').addEventListener('click', () => { const good = ENDS[S.resultId] && ENDS[S.resultId].good; $('#res').hidden = true; if (good) retryStage(); else restartPlanet(); });
+$('#bRestart').addEventListener('click', () => { $('#res').hidden = true; restartPlanet(); });
+document.addEventListener('keydown', ev => {
+  if (ev.target && ev.target.tagName === 'BUTTON' && (ev.key === 'Enter' || ev.key === ' ')) return;
+  if (S.phase === 'intro'){ endIntro(); return; }
+  if (S.phase !== 'play') return; const c = cfg(); S.lastInput = performance.now();
+  if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight'){ const d = (ev.key === 'ArrowLeft' ? -1 : 1) * c.step * (ev.shiftKey ? 5 : 1); S.boxes[S.sel] = snap(clampBox(S.boxes[S.sel] + d)); sfx.move(); showTag(); ev.preventDefault(); }
+  else if (ev.key === 'Tab' && (document.activeElement === document.body || document.activeElement === board)){ S.sel = (S.sel + (ev.shiftKey ? 2 : 1)) % 3; showTag(); ev.preventDefault(); }
+  else if (ev.key === '1' || ev.key === '2' || ev.key === '3'){ S.sel = +ev.key - 1; showTag(); }
+  else if (ev.key === 'Enter'){ startListen(); }
+});
+window.addEventListener('resize', () => { labelKey = ''; showTag(); if (S.fb) showFeedbackTags(S.fb); });
+
+/* ================= 루프 ================= */
+function frame(now){
+  for (let i = S.timers.length - 1; i >= 0; i--) if (now >= S.timers[i].at){ const f = S.timers[i].fn; S.timers.splice(i, 1); f(); }
+  if (S.phase === 'intro'){ const k = Math.min(1, (now - S.introT0) / 5000); S.simT = STAGES.A.start * k; S.boundary = S.simT; if (k >= 1) endIntro(); }
+  if (S.winTween){ const w = S.winTween, k = Math.min(1, (now - w.t0) / w.ms), e = 1 - Math.pow(1 - k, 3); w.k = k; S.win = [w.from[0] + (w.to[0] - w.from[0]) * e, w.from[1] + (w.to[1] - w.from[1]) * e]; if (k >= 1){ S.win = w.to.slice(); S.winTween = null; } labelKey = ''; if (S.phase === 'play') showTag(); }
+  if (S.listen){ if (S.listen.sweep){ const L = S.listen, k = Math.min(1, (now - L.t0) / L.ms); L.cur = S.boundary + (L.r.revealTo - S.boundary) * k; S.simT = L.cur; if (k >= 1 && !L.done){ L.done = true; finishSweep(); } } else stepListen(now); }
+  sceneEvents(S.simT, now);
+  drawScene(now); drawBoard(now);
+  bGo.classList.toggle('pulse', S.phase === 'play' && now - S.lastInput > 6000);
+  requestAnimationFrame(frame);
+}
+setLine(LINES.intro); updateHUD(); goTxt.textContent = '건너뛰기';
+requestAnimationFrame(frame);
+
+/* 테스트 훅 */
+window.__lp = {
+  state: () => ({phase:S.phase, stage:S.stage, boundary:S.boundary, boxes:S.boxes.slice(), strikes:S.strikes, cleared:{...S.cleared}, resultId:S.resultId, ends:[...S.ends], win:S.win.slice(), attempt:S.attempt}),
+  pulses: PULSES, stages: STAGES, consts: {PA, PB, T, TAPE_END, WORLD_END}, judge, classify,
+  xOf: t => xOf(t) / bd.w, tOf,
+};
+})();
+</script>
+</body>
+</html>
