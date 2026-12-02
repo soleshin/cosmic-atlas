@@ -24,21 +24,13 @@
     var g = ICONS[i % ICONS.length].px;
     for (var r = 0; r < 7; r++) for (var c = 0; c < 7; c++) { var ch = g[r][c]; if (ch === '.') continue; ctx.fillStyle = PAL[ch]; if (dim && ch !== 'w') ctx.globalAlpha = dim; ctx.fillRect(x + c, y + r, 1, 1); ctx.globalAlpha = 1; }
   }
+  function sprite(rows, pal) { var c = document.createElement('canvas'); c.width = c.height = rows.length; c.className = 'px'; c.setAttribute('aria-hidden', 'true'); var x = c.getContext('2d'); rows.forEach(function (r, y) { for (var i = 0; i < r.length; i++) if (r[i] !== '.') { x.fillStyle = pal[r[i]]; x.fillRect(i, y, 1, 1); } }); return c; }
+  var DICE = ['.lllll.', 'lwwwwwl', 'lwkwkwl', 'lwwwwwl', 'lwkwkwl', 'lwwwwwl', '.lllll.'], ARROW = ['...k...', '..kkk..', '.kkkkk.', 'kkkkkkk', '..kkk..', '..kkk..', '..kkk..'];
   function iconCanvas(i) { var c = document.createElement('canvas'); c.width = c.height = 7; c.className = 'px'; c.setAttribute('aria-hidden', 'true'); drawIcon(c.getContext('2d'), i, 0, 0); return c; }
 
   /* ---- 이름 뽑기 · 말 걸기 ---- */
   var ADJ = { ko: ['졸린', '길 잃은', '수줍은', '배고픈', '느긋한', '반짝이는', '지각한', '호기심 많은', '산책 나온', '갓 태어난'], en: ['Sleepy', 'Lost', 'Shy', 'Hungry', 'Lazy', 'Sparkly', 'Late', 'Curious', 'Wandering', 'Newborn'] };
   var NOUN = { ko: ['혜성', '백색왜성', '소행성', '성운', '위성', '펄서', '유성', '망원경', '우주먼지', '외계인'], en: ['Comet', 'Dwarf', 'Asteroid', 'Nebula', 'Moon', 'Pulsar', 'Meteor', 'Telescope', 'Stardust', 'Alien'] };
-  var CHIPS = [
-    { ko: '지구에서 안부 전해요', en: 'Greetings from Earth' },
-    { ko: '모래 비는 우산으로 될까요', en: 'Would an umbrella stop sand rain?' },
-    { ko: '초록 별 만들고 갑니다', en: 'Made a green star, bye' },
-    { ko: '다음 행성 빨리 열어 주세요', en: 'Open the next planet soon' },
-    { ko: '오늘 밤엔 하늘 좀 봐야겠다', en: 'Looking up tonight' },
-    { ko: '지나가던 여행자입니다', en: 'Just a traveller passing by' }
-  ];
-  var HOLD = { ko: ['여기에 한마디. 우주는 넓으니 짧게 써도 괜찮아요', '오늘 알게 된 것 하나?', '외계인에게 인사 한 줄'], en: ['One line here. Space is big, short is fine', 'One thing you learned today?', 'A hello for any aliens reading'] };
-  var DONE = { ko: ['별 하나 추가. 하늘이 조금 밝아졌어요.', '접수 완료. 방금 켜진 별이 당신 거예요.', '발사 성공. 하늘에서 찾아보세요.'], en: ['One more star. The sky just got a little brighter.', 'Received. The star that just lit up is yours.', 'Launch successful. Find it in the sky.'] };
   var pick = function (a) { return a[Math.floor(Math.random() * a.length)]; };
   var k = function () { return en() ? 'en' : 'ko'; };
 
@@ -63,7 +55,7 @@
     cx.fillStyle = '#ffd36e'; cx.fillRect(24, H - 9, 1, 1);
     skyItems().forEach(function (it) {
       var p = pos(it.id), tw = .62 + .38 * Math.sin(t * 1.7 + it.id), yy = p.y, xx = p.x;
-      if (fresh && fresh.id === it.id) { var q = Math.min(1, (t - fresh.t0) / 1.4); if (q < 1) { xx = Math.round(p.x + (1 - q) * 46); yy = Math.round(p.y - (1 - q) * 30); cx.fillStyle = '#fff3d6'; for (var j = 1; j < 9; j++) { cx.globalAlpha = (1 - j / 9) * .8; cx.fillRect(xx + 3 + j * 2, yy + 3 - j, 1, 1); } cx.globalAlpha = 1; tw = 1; } else { tw = 1; if (t - fresh.t0 > 6) fresh = null; } }
+      if (fresh && fresh.id === it.id) { var q0 = Math.min(1, (t - fresh.t0) / 2.6), q = 1 - Math.pow(1 - q0, 2); if (q0 < 1) { xx = Math.round(p.x + (1 - q) * 120 + Math.sin(q * 9) * 3); yy = Math.round(p.y - (1 - q) * 40 + Math.cos(q * 7) * 2); cx.fillStyle = '#fff3d6'; for (var j = 1; j < 9; j++) { cx.globalAlpha = (1 - j / 9) * .8; cx.fillRect(xx + 3 + j * 2, yy + 3 - j, 1, 1); } cx.globalAlpha = 1; tw = 1; } else { tw = 1; if (t - fresh.t0 > 6) fresh = null; } }
       if (mine[it.id] || (active && active.id === it.id)) { cx.globalAlpha = .28 + .12 * Math.sin(t * 3); cx.fillStyle = '#ffd36e'; cx.fillRect(xx - 2, yy + 3, 11, 1); cx.fillRect(xx + 3, yy - 2, 1, 11); cx.globalAlpha = 1; }
       drawIcon(cx, it.i, xx, yy, tw);
     });
@@ -87,62 +79,81 @@
     showBubble(best && (!active || active.id !== best.id) ? best : null);
   });
 
-  /* ---- 목록 ---- */
+  /* ---- 피드 ---- */
+  var liked = {}; try { liked = JSON.parse(localStorage.getItem('cosmic-atlas-guestbook-liked') || '{}') || {}; } catch (e) {}
   function name(it) { return it.n || L('이름 없는 별', 'Unnamed star'); }
   function msg(it) { return typeof it.m === 'object' ? it.m[k()] : it.m; }
   function ago(t) {
     if (!t) return ''; var s = Math.max(0, (Date.now() - t) / 1000);
-    if (s < 60) return L('방금', 'just now'); if (s < 3600) return L(Math.floor(s / 60) + '분 전', Math.floor(s / 60) + ' min ago');
-    if (s < 86400) return L(Math.floor(s / 3600) + '시간 전', Math.floor(s / 3600) + ' h ago'); if (s < 86400 * 30) return L(Math.floor(s / 86400) + '일 전', Math.floor(s / 86400) + ' d ago');
+    if (s < 60) return L('방금', 'now'); if (s < 3600) return Math.floor(s / 60) + L('분', 'm');
+    if (s < 86400) return Math.floor(s / 3600) + L('시간', 'h'); if (s < 86400 * 30) return Math.floor(s / 86400) + L('일', 'd');
     var d = new Date(t); return d.getFullYear() + '.' + (d.getMonth() + 1) + '.' + d.getDate();
+  }
+  function like(it, btn) {
+    if (liked[it.id] || it.local || it.host) return;
+    liked[it.id] = 1; try { localStorage.setItem('cosmic-atlas-guestbook-liked', JSON.stringify(liked)); } catch (e) {}
+    it.l = (it.l || 0) + 1; btn.setAttribute('aria-pressed', 'true'); btn.textContent = String(it.l); btn.classList.add('pop');
+    if (online) fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ like: it.id }) }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.ok && j.l) { it.l = j.l; btn.textContent = String(j.l); } }).catch(function () {});
   }
   function renderList() {
     var ul = $('gbList'); ul.textContent = '';
     var all = items.concat([HOST]);
     all.slice(0, shown).forEach(function (it) {
       var li = document.createElement('li'); li.className = 'gb-item' + (it.host ? ' host' : '') + (fresh && fresh.id === it.id ? ' new' : '');
-      var d = document.createElement('div'), p = document.createElement('p'), s = document.createElement('small'), b = document.createElement('b');
-      p.textContent = msg(it); b.textContent = name(it); s.append(b);
-      var bits = []; if (!it.host && !it.local) bits.push('#' + it.id); if (it.t) bits.push(ago(it.t));
-      if (it.p >= 0 && STAGES[it.p]) bits.push(L('마음에 든 곳 ', 'Likes ') + STAGES[it.p].planet);
-      if (it.local) bits.push(L('이 기기에만 저장됨', 'Saved on this device only'));
-      if (bits.length) s.append(document.createTextNode(' · ' + bits.join(' · ')));
-      d.append(p, s); li.append(iconCanvas(it.i), d); ul.append(li);
+      var d = document.createElement('div'), hd = document.createElement('div'), b = document.createElement('b'), p = document.createElement('p');
+      hd.className = 'gb-head'; b.textContent = name(it); hd.append(b);
+      if (it.t) { var tm = document.createElement('time'); tm.textContent = ago(it.t); hd.append(tm); }
+      p.textContent = msg(it); d.append(hd, p);
+      if (!it.host) {
+        var ft = document.createElement('div'); ft.className = 'gb-foot';
+        if (it.p >= 0 && STAGES[it.p]) { var tg = document.createElement('span'); tg.className = 'gb-tag'; var tc = document.createElement('canvas'); tc.className = 'px'; tc.setAttribute('aria-hidden', 'true'); try { window.CosmicPlanets.thumb(tc, STAGES[it.p].id, 26); } catch (e) {} var ts = document.createElement('span'); ts.textContent = STAGES[it.p].planet; tg.append(tc, ts); ft.append(tg); }
+        if (!it.local) { var lb = document.createElement('button'); lb.type = 'button'; lb.className = 'gb-like'; lb.setAttribute('aria-pressed', String(!!liked[it.id])); lb.setAttribute('aria-label', L('별 주기', 'Give a star')); lb.textContent = String(it.l || 0); lb.addEventListener('click', function () { like(it, lb); }); ft.append(lb); }
+        d.append(ft);
+      }
+      li.append(iconCanvas(it.i), d); ul.append(li);
     });
     $('gbMore').hidden = all.length <= shown;
-    var c = $('gbCount'); c.textContent = '';
-    if (!items.length) c.textContent = L('아직 조용한 하늘이에요. 첫 번째 별이 되어 보세요.', 'A quiet sky so far. Be the first star.');
-    else { c.append(document.createTextNode(L('지금까지 켜진 별 ', 'Stars lit so far: '))); var bb = document.createElement('b'); bb.textContent = String(Math.max(total, items.length)); c.append(bb); c.append(document.createTextNode(L('개 · 별을 누르면 한마디가 보여요', ' · tap a star to read it'))); }
+    $('gbCount').textContent = items.length ? String(Math.max(total, items.length)) : '';
   }
   $('gbMore').addEventListener('click', function () { shown += 12; renderList(); });
 
-  /* ---- 입력 ---- */
+  /* ---- 글쓰기 ---- */
   function buildPickers() {
+    var av = $('gbAvatar'); av.textContent = ''; av.append(iconCanvas(sel.i));
     var box = $('gbIcons'); box.textContent = '';
-    ICONS.forEach(function (ic, i) { var b = document.createElement('button'); b.type = 'button'; b.className = 'gb-ic'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(sel.i === i)); b.setAttribute('aria-label', ic[k()]); b.title = ic[k()]; b.append(iconCanvas(i)); b.addEventListener('click', function () { sel.i = i; buildPickers(); }); box.append(b); });
+    var prog = {}; try { prog = (window.cosmicProgress && window.cosmicProgress()) || {}; } catch (e) {}
+    ICONS.forEach(function (ic, i) {
+      var need = i >= 6 ? 'green-star' : i >= 4 ? 'sand-sky' : null, locked = need && !(prog[need] && prog[need].cleared);
+      var b = document.createElement(locked ? 'a' : 'button'); b.className = 'gb-ic' + (locked ? ' locked' : ''); b.append(iconCanvas(i));
+      if (locked) { b.href = '../play/' + need + '/index.html'; b.setAttribute('aria-label', ic[k()] + L(' · 게임을 깨면 열려요', ' · clear the game to unlock')); b.title = L('게임을 깨면 열려요', 'Clear the game to unlock'); var st = STAGES.filter(function (x) { return x.dir === need; })[0], tc = document.createElement('canvas'); tc.className = 'px gb-lock'; tc.setAttribute('aria-hidden', 'true'); try { window.CosmicPlanets.thumb(tc, st.id, 26); } catch (e) {} b.append(tc); }
+      else { b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(sel.i === i)); b.setAttribute('aria-label', ic[k()]); b.title = ic[k()]; b.addEventListener('click', function () { sel.i = i; box.hidden = true; av.setAttribute('aria-expanded', 'false'); buildPickers(); }); }
+      box.append(b);
+    });
     var fv = $('gbFavs'); fv.textContent = '';
     STAGES.forEach(function (st, i) { var b = document.createElement('button'); b.type = 'button'; b.className = 'gb-fav'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(sel.p === i)); b.setAttribute('aria-label', st.planet); b.title = st.planet; var c = document.createElement('canvas'); c.className = 'px'; c.setAttribute('aria-hidden', 'true'); try { window.CosmicPlanets.thumb(c, st.id, 26); } catch (e) {} b.append(c); b.addEventListener('click', function () { sel.p = sel.p === i ? -1 : i; buildPickers(); }); fv.append(b); });
-    var ch = $('gbChips'); ch.textContent = '';
-    CHIPS.slice(0, 4).forEach(function (cpt) { var b = document.createElement('button'); b.type = 'button'; b.className = 'gb-chip'; b.textContent = cpt[k()]; b.addEventListener('click', function () { $('gbMsg').value = cpt[k()]; count(); $('gbMsg').focus(); }); ch.append(b); });
-    $('gbMsg').placeholder = pick(HOLD[k()]); $('gbName').placeholder = L('이름 없는 별', 'Unnamed star');
+    $('gbMsg').placeholder = L('한마디…', 'Say something…'); $('gbName').placeholder = L('이름', 'Name');
+    if (!$('gbDice').firstChild) $('gbDice').append(sprite(DICE, PAL));
+    if (!$('gbSend').firstChild) $('gbSend').append(sprite(ARROW, PAL));
   }
-  function count() { $('gbLeft').textContent = Array.from($('gbMsg').value).length + ' / 60'; }
-  $('gbMsg').addEventListener('input', count);
+  $('gbAvatar').addEventListener('click', function () { var box = $('gbIcons'); box.hidden = !box.hidden; this.setAttribute('aria-expanded', String(!box.hidden)); });
+  function count() { $('gbLeft').textContent = Array.from($('gbMsg').value).length + '/60'; }
+  $('gbMsg').addEventListener('input', function () { count(); status(''); });
   $('gbMsg').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('gbForm').requestSubmit ? $('gbForm').requestSubmit() : $('gbSend').click(); } });
   $('gbDice').addEventListener('click', function () { var a = pick(ADJ[k()]), n = pick(NOUN[k()]); $('gbName').value = Array.from(a + ' ' + n).slice(0, 16).join('').trim(); });
-  function status(t, err) { var s = $('gbStatus'); s.textContent = t; s.classList.toggle('err', !!err); }
+  function status(t) { $('gbStatus').textContent = t || ''; }
+  function nudge() { var f = $('gbForm'); f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake'); }
 
   function added(it) {
-    items.unshift(it); total = Math.max(total, it.id); mine[it.id] = 1; try { localStorage.setItem(MINE, JSON.stringify(mine)); } catch (e) {}
+    items.unshift(it); if (!it.local) total = Math.max(total, it.id); mine[it.id] = 1; try { localStorage.setItem(MINE, JSON.stringify(mine)); } catch (e) {}
     fresh = { id: it.id, t0: (performance.now() - t0) / 1000 }; shown = Math.max(shown, 12); renderList(); if (reduce) drawSky(1);
-    $('gbMsg').value = ''; count(); status(pick(DONE[k()]) + (it.local ? ' ' + L('(지금은 이 기기에만 보여요.)', '(For now only this device can see it.)') : ''));
-    cv.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }); setTimeout(function () { showBubble(it); }, reduce ? 0 : 1500);
+    $('gbMsg').value = ''; count(); status('');
+    cv.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' }); setTimeout(function () { showBubble(it); }, reduce ? 0 : 2800);
   }
   $('gbForm').addEventListener('submit', function (e) {
     e.preventDefault();
     var m = $('gbMsg').value.replace(/\s+/g, ' ').trim(), n = $('gbName').value.replace(/\s+/g, ' ').trim();
-    if (Array.from(m).length < 2) { status(L('한마디가 비어 있어요. 두 글자만 써도 별이 됩니다.', 'The line is empty. Even two letters make a star.'), true); $('gbMsg').focus(); return; }
-    var btn = $('gbSend'); btn.disabled = true; status(L('별을 올려 보내는 중…', 'Sending your star up…'));
+    if (Array.from(m).length < 2) { nudge(); $('gbMsg').focus(); return; }
+    var btn = $('gbSend'); btn.disabled = true;
     var body = { n: n, m: m, i: sel.i, p: sel.p, hp: $('gbForm').elements.hp.value };
     var localSave = function () { var a = localItems(), it = { id: 900000 + a.length + 1, n: n, m: m, i: sel.i, p: sel.p, t: Date.now(), local: true }; a.unshift(it); try { localStorage.setItem(LOCAL, JSON.stringify(a.slice(0, 50))); } catch (er) {} added(it); };
     if (!online) { btn.disabled = false; return localSave(); }
@@ -151,8 +162,8 @@
       .then(function (r) {
         btn.disabled = false;
         if (r.s === 200 && r.j.ok && r.j.item) return added(r.j.item);
-        if (r.s === 429) return status(r.j.error === 'daily' ? L('오늘은 별을 충분히 띄웠어요. 내일 또 만나요.', 'Enough stars for today. See you tomorrow.') : L('방금 하나 띄웠어요. 30초만 숨 고르고 다시.', 'You just launched one. Take 30 seconds and try again.'), true);
-        if (r.s === 400) return status(r.j.error === 'blocked' ? L('링크나 거친 말은 하늘에 못 올라가요. 조금만 바꿔 주세요.', 'Links and rough words cannot go up. Please tweak it a little.') : L('한마디가 너무 짧아요.', 'That line is too short.'), true);
+        if (r.s === 429) { nudge(); return status(r.j.error === 'daily' ? L('오늘은 여기까지. 내일 또 만나요.', 'That is all for today. See you tomorrow.') : L('30초 뒤에 다시.', 'Try again in 30 seconds.')); }
+        if (r.s === 400) { nudge(); return status(r.j.error === 'blocked' ? L('링크와 거친 말은 올릴 수 없어요.', 'Links and rough words cannot be posted.') : ''); }
         online = false; localSave();
       })
       .catch(function () { btn.disabled = false; online = false; localSave(); });
@@ -164,8 +175,9 @@
       .then(function (j) { if (!j.ok) throw 0; online = true; items = j.items || []; total = j.total || items.length; renderList(); if (reduce) drawSky(1); })
       .catch(function () { online = false; items = localItems(); total = items.length; renderList(); if (reduce) drawSky(1); });
   }
-  function relang() { buildPickers(); renderList(); if (active) showBubble(active); document.title = L('방명록 — COSMIC ATLAS', 'Guestbook — COSMIC ATLAS'); }
+  var lastLang = null;
+  function relang() { if (lastLang === k()) return; lastLang = k(); buildPickers(); renderList(); if (active) showBubble(active); document.title = L('정거장 — COSMIC ATLAS', 'Station — COSMIC ATLAS'); }
   window.addEventListener('cosmic:lang', relang);
   new MutationObserver(relang).observe(document.documentElement, { attributes: true, attributeFilter: ['data-lang'] });
-  buildPickers(); count(); renderList(); load();
+  lastLang = k(); buildPickers(); count(); renderList(); load();
 })();

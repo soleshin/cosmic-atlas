@@ -1,10 +1,11 @@
 // COSMIC ATLAS guestbook — Vercel Function. Storage: Upstash Redis (Vercel Marketplace) over REST.
 // GET  /api/guestbook            -> { ok, total, items:[{id,n,m,i,p,t}] }  (newest first, max 200)
 // POST /api/guestbook {n,m,i,p}  -> { ok, item, total }
+// POST /api/guestbook {like:id}  -> { ok, l }
 // DELETE /api/guestbook?id=..&key=ADMIN  (set env GUESTBOOK_ADMIN_KEY to enable)
 const URL_ = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
 const TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
-const LIST = 'ca:guestbook:v1', COUNT = 'ca:guestbook:count', KEEP = 500, SHOW = 200;
+const LIST = 'ca:guestbook:v1', COUNT = 'ca:guestbook:count', LIKES = 'ca:guestbook:likes', KEEP = 500, SHOW = 200;
 const ICONS = 8, PLANETS = 8, MAX_N = 16, MAX_M = 60;
 const BAD = [/https?:\/\//i, /www\./i, /\.(com|net|kr|io|ru|cn|xyz|top)\b/i, /<[a-z!/]/i, /(.)\1{9,}/,
   /씨발|시발|ㅅㅂ|병신|ㅄ|좆|지랄|개새|니애미|섹스|fuck|shit|bitch|nigg|porn|casino|카지노|토토|대출|viagra/i];
@@ -24,11 +25,21 @@ module.exports = async (req, res) => {
   if (!URL_ || !TOKEN) return send(503, { ok: false, error: 'not_configured' });
   try {
     if (req.method === 'GET') {
-      const [items, total] = await redis([['LRANGE', LIST, 0, SHOW - 1], ['GET', COUNT]]);
-      return send(200, { ok: true, total: Number(total) || 0, items: parse(items) });
+      const [items, total, lk] = await redis([['LRANGE', LIST, 0, SHOW - 1], ['GET', COUNT], ['HGETALL', LIKES]]);
+      const likes = {}; if (Array.isArray(lk)) { for (let i = 0; i + 1 < lk.length; i += 2) likes[lk[i]] = Number(lk[i + 1]) || 0; } else if (lk && typeof lk === 'object') { for (const k in lk) likes[k] = Number(lk[k]) || 0; }
+      return send(200, { ok: true, total: Number(total) || 0, items: parse(items).map(it => Object.assign(it, { l: likes[it.id] || 0 })) });
     }
     if (req.method === 'POST') {
       let b = req.body; if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = {}; } } b = b || {};
+      if (b.like != null) {                                                        // 별 누르기(좋아요): 한 사람이 한 글에 하루 한 번
+        const id = parseInt(b.like, 10); if (!(id > 0)) return send(400, { ok: false });
+        const ip2 = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'x';
+        const h2 = require('crypto').createHash('sha256').update(ip2 + '|ca').digest('hex').slice(0, 16);
+        const [first] = await redis([['SET', 'ca:gb:lk:' + h2 + ':' + id, 1, 'EX', 86400, 'NX']]);
+        if (first === null) { const [cur] = await redis([['HGET', LIKES, String(id)]]); return send(200, { ok: true, l: Number(cur) || 0, dup: true }); }
+        const [n2] = await redis([['HINCRBY', LIKES, String(id), 1]]);
+        return send(200, { ok: true, l: Number(n2) || 1 });
+      }
       if (b.hp) return send(200, { ok: true, item: null });                       // honeypot: bots fill it
       const n = clean(b.n, MAX_N), m = clean(b.m, MAX_M);
       if (!m || Array.from(m).length < 2) return send(400, { ok: false, error: 'empty' });
