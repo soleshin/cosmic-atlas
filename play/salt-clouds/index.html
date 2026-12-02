@@ -1,137 +1,76 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko" data-site="1">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>소금 구름 · STAGE 06 — COSMIC ATLAS</title>
+<title>소금 구름 · 준비 중 — COSMIC ATLAS</title>
 <link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
 <style>
-@font-face{font-family:"Pretendard Variable";font-weight:45 920;font-style:normal;font-display:swap;src:url("../../assets/fonts/PretendardVariable.woff2") format("woff2-variations"),url("../../assets/fonts/PretendardVariable.woff2") format("woff2")}
-:root{
-  --ink:#0b0820; --night:#120d30; --deep:#1a1442; --violet:#2f2475; --lav:#8a7fd6; --lav2:#b9b0f0; --lav3:#e4e0ff; --paper:#fffbea;
-  --gold:#ffd36e; --ember:#ff8a4c; --rose:#ff5fa2; --gray:#8b8798; --blue:#8fb8ff;
-  --f:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
-  color-scheme:dark;
-}
-*{box-sizing:border-box}
-html,body{margin:0;min-height:100%}
-body{background:radial-gradient(120% 80% at 50% 0%,#241650 0%,var(--night) 55%,var(--ink) 100%) fixed;color:var(--paper);font-family:var(--f);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
-canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
-button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
-button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.app{max-width:1180px;margin:0 auto;padding:10px 12px 24px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:34px}
-.ttl{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
-.ttl b{color:var(--ember);font-weight:800;font-size:13px;letter-spacing:.06em}
-.ttl h1{margin:0;font-size:17px;font-weight:800}
-.ttl .p{color:var(--lav2);font-size:13px}
-.chips{display:flex;align-items:center;gap:6px}
-.chip{font-size:13px;padding:4px 9px;border-radius:999px;background:rgba(138,127,214,.16);color:var(--lav3);white-space:nowrap}
-.chip b{color:var(--gold)}
-.chip.gonext{background:var(--gold);color:#2a1400;font-weight:800;display:none}
-.chip.gonext.on{display:inline-block;animation:glow 1.2s ease-in-out infinite alternate}
-@keyframes glow{from{box-shadow:0 0 0 0 rgba(255,211,110,0)}to{box-shadow:0 0 18px 2px rgba(255,211,110,.55)}}
-@media (max-width:520px){.ttl .p{display:none}}
-.say{margin:6px 2px 8px;min-height:24px;font-size:16px;font-weight:600;color:var(--lav3)}
-.say.ok{color:var(--gold)}.say.bad{color:#ffb0d0}.say.gray{color:var(--gray)}
-
-.main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
-@media (max-width:900px){.main{grid-template-columns:1fr;gap:10px} #spec{aspect-ratio:320/115;max-width:none} .pal button{padding:5px 8px;font-size:12px} .pal small{font-size:10px}}
-.stage{position:relative;width:100%;max-width:768px;aspect-ratio:3/2;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:6px;overflow:hidden;background:#000}
-.stage canvas{width:100%;height:100%;cursor:crosshair}
-.lbl{position:absolute;font-size:12px;font-weight:700;pointer-events:none;white-space:nowrap;text-shadow:0 1px 0 #000a,0 0 6px #0008;color:var(--lav2)}
-.lbl.hot{color:#3a1a10;text-shadow:0 1px 0 #fff6,0 0 6px #fff4}
-.line{position:absolute;left:0;right:0;height:0;border-top:1px dashed rgba(255,211,110,.7);pointer-events:none}
-.line span{position:absolute;right:6px;top:-16px;font-size:11px;font-weight:700;color:var(--gold);text-shadow:0 1px 0 #000}
-.line.prev{border-top-color:rgba(228,224,255,.8)}
-.line.prev span{color:var(--lav3);right:auto;left:6px}
-
-.tools{display:grid;gap:10px}
-#spec{width:100%;max-width:320px;aspect-ratio:320/150;border-radius:6px;background:rgba(0,0,0,.25)}
-.pal{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.pal button{display:flex;align-items:center;gap:7px;padding:7px 9px;border-radius:10px;background:rgba(138,127,214,.14);font-size:13px;font-weight:700;color:var(--lav3);text-align:left}
-.pal button.on{background:rgba(255,211,110,.22);color:var(--paper);box-shadow:inset 0 0 0 2px var(--gold)}
-.sw{width:14px;height:14px;border-radius:3px;flex:none}
-.pal small{display:block;font-weight:600;color:var(--lav2);font-size:11px}
-.dial{display:grid;grid-template-columns:48px 1fr 92px;align-items:center;gap:8px;font-size:13px;color:var(--lav2)}
-.dial b{color:var(--paper);font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
-input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:26px;background:transparent;margin:0}
-input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,#3a2a90,#ff8a4c)}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-7px;border-radius:4px;background:var(--gold);box-shadow:0 2px 0 #7a5a00}
-input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:linear-gradient(90deg,#3a2a90,#ff8a4c)}
-input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:4px;background:var(--gold)}
-.obs button{width:100%;padding:12px;border-radius:12px;background:var(--ember);color:#2a1400;font-weight:800;font-size:16px}
-.obs button.pulse{animation:glow 1s ease-in-out infinite alternate}
-.ends{display:flex;gap:4px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--lav2);margin-top:6px}
-.ends i{display:inline-block;width:14px;height:14px;border-radius:3px;background:rgba(138,127,214,.18);font-style:normal;text-align:center;line-height:14px;font-size:9px;color:var(--gray)}
-.ends i.ok{background:var(--gold);color:#2a1400}.ends i.bad{background:var(--rose);color:#fff}.ends i.nb{background:var(--lav);color:#fff}
-.result{display:none;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.28);font-size:14px;color:var(--lav3)}
-.result.on{display:block}
-.result .nm{font-weight:800;font-size:15px;color:var(--paper)}
-.result .sci{margin-top:4px;font-size:12px;color:var(--lav2)}
-.result .row{display:flex;gap:8px;margin-top:8px}
-.result .row button{padding:8px 12px;border-radius:10px;background:rgba(138,127,214,.25);font-weight:700}
-.result .row button.pri{background:var(--gold);color:#2a1400}
-.foot{margin-top:14px;font-size:12px;color:var(--gray)}
-.foot summary{cursor:pointer;color:var(--lav2)}
+@font-face{font-family:"Pretendard Variable";src:url("../../assets/fonts/PretendardVariable.woff2") format("woff2");font-weight:45 920;font-display:swap}
+*{box-sizing:border-box}html,body{margin:0}
+body{min-height:100vh;min-height:100dvh;background:#1b1446;color:#e4e0ff;font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;-webkit-text-size-adjust:100%}
+.soon{max-width:520px;margin:0 auto;padding:56px 20px 64px;text-align:center}
+.soon canvas{width:144px;height:144px;image-rendering:pixelated;display:block;margin:0 auto 22px}
+.soon .k{font-size:12px;font-weight:700;letter-spacing:.14em;color:#ffd36e;margin:0 0 8px}
+.soon h1{font-size:28px;line-height:1.2;margin:0 0 12px;color:#fffbea;font-weight:800}
+.soon p{font-size:15.5px;line-height:1.65;margin:0 0 26px;color:#b9b0f0}
+.soon .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.soon .btns a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;font-size:15px;font-weight:800;text-decoration:none;background:#ffd36e;color:#07051a;box-shadow:inset -3px -3px 0 #c98a2e}
+.soon .btns a.sec{background:#33287c;color:#fffbea;box-shadow:inset -3px -3px 0 #221a5e}
+.soon .btns a:hover{filter:brightness(1.08)}
+@media (max-width:520px){.soon{padding:36px 18px 48px}.soon canvas{width:120px;height:120px}.soon h1{font-size:24px}.soon .btns a{flex:1 1 140px}}
 
 /* ---------- 사이트 공통 머리띠 + 행성 줄 ---------- */
-header.site-header{display:block;position:relative;z-index:60;background:rgba(7,5,26,.94);border-bottom:3px solid #2f2475;height:auto;min-height:0;padding:0;margin:0;gap:0;box-shadow:none;border-radius:0;width:auto;max-width:none}
+header.site-header{display:block;position:relative;z-index:60;background:rgba(7,5,26,.96);border-bottom:3px solid #2f2475;height:auto;min-height:0;padding:0;margin:0;gap:0;box-shadow:none;border-radius:0;width:auto;max-width:none}
 nav.stage-bar{display:block;height:auto;min-height:0;padding:0;margin:0}
-.site-header .px-wrap{max-width:1140px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:18px;min-height:56px;flex-wrap:wrap}
-.site-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fffbea;font-family:"Pretendard Variable",Pretendard,sans-serif;font-weight:800;font-size:16px;letter-spacing:.14em}
-.site-brand canvas{width:30px;height:30px;image-rendering:pixelated}
-.site-nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
-.site-nav a{font-family:"Pretendard Variable",Pretendard,sans-serif;font-size:14px;font-weight:600;color:#e4e0ff;text-decoration:none;padding:6px 10px;line-height:1.4}
+.site-header .px-wrap{max-width:1140px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:18px;min-height:56px;flex-wrap:nowrap}
+.site-brand{display:flex;align-items:center;gap:10px;min-height:40px;text-decoration:none;color:#fffbea;font-family:"Pretendard Variable",Pretendard,sans-serif;font-weight:800;font-size:16px;letter-spacing:.14em;white-space:nowrap;flex:none}
+.site-brand canvas{width:30px;height:30px;image-rendering:pixelated;flex:none}
+.site-nav{display:flex;gap:4px;flex-wrap:nowrap;margin-left:auto;min-width:0}
+.site-nav a{display:inline-flex;align-items:center;min-height:40px;box-sizing:border-box;font-family:"Pretendard Variable",Pretendard,sans-serif;font-size:14px;font-weight:600;color:#e4e0ff;text-decoration:none;padding:0 10px;line-height:1.2;white-space:nowrap}
 .site-nav a:hover,.site-nav a[aria-current="page"]{color:#07051a;background:#ffd36e}
-.lang-toggle{display:inline-flex;box-shadow:inset 0 0 0 3px #8a7fd6;background:#07051a}
-.lang-toggle button{border:0;background:none;cursor:pointer;font-family:"Pretendard Variable",Pretendard,sans-serif;font-weight:700;font-size:12px;letter-spacing:.08em;color:#b9b0f0;padding:6px 10px;box-shadow:none;min-height:0;line-height:1.4;border-radius:0}
+.lang-toggle{display:inline-flex;flex:none;box-shadow:inset 0 0 0 3px #8a7fd6;background:#07051a}
+.lang-toggle button{border:0;background:none;cursor:pointer;font-family:"Pretendard Variable",Pretendard,sans-serif;font-weight:700;font-size:12px;letter-spacing:.08em;color:#b9b0f0;padding:0 10px;min-width:40px;min-height:40px;height:40px;width:auto;box-shadow:none;line-height:1;border-radius:0;margin:0}
 .lang-toggle button[aria-pressed="true"]{background:#ff8a4c;color:#07051a}
 .stage-bar{position:relative;z-index:59;background:#0e0a2a;border-bottom:2px solid #221a5e}
-.stage-bar .px-wrap{max-width:1140px;margin:0 auto;padding:5px 16px;display:flex;align-items:center;gap:14px;font-family:"Pretendard Variable",Pretendard,sans-serif;font-size:13px;color:#b9b0f0}
-.stage-bar a{color:#e4e0ff;text-decoration:none;padding:3px 8px;font-weight:600}
+.stage-bar .px-wrap{max-width:1140px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:6px;min-height:40px;flex-wrap:nowrap;font-family:"Pretendard Variable",Pretendard,sans-serif;font-size:13px;color:#b9b0f0;white-space:nowrap}
+.stage-bar a{display:inline-flex;align-items:center;justify-content:center;min-height:40px;min-width:40px;box-sizing:border-box;color:#e4e0ff;text-decoration:none;padding:0 9px;font-weight:600;flex:none}
 .stage-bar a:hover{background:#ffd36e;color:#07051a}
-.stage-bar .sb-mid{margin:0 auto;display:flex;gap:8px;align-items:center}
+.stage-bar .sb-mid{margin:0 auto;display:flex;gap:6px;align-items:center;min-width:0;overflow:hidden}
+.stage-bar .sb-title{overflow:hidden;text-overflow:ellipsis}
 .stage-bar b{color:#ffd36e;font-weight:800}
 .stage-bar .dots{display:inline-flex;gap:3px;margin-left:6px}.stage-bar .dots i{width:7px;height:7px;background:#2f2475;display:block}.stage-bar .dots i.on{background:#ffd36e}.stage-bar .dots i.cur{box-shadow:0 0 0 2px #ff8a4c}
-@media (max-width:760px){.site-header .px-wrap{gap:8px;padding-top:6px;padding-bottom:6px}.site-nav{order:3;width:100%;margin-left:0}.site-nav a{padding:4px 8px;font-size:13px}.lang-toggle{margin-left:auto;box-shadow:inset 0 0 0 2px #8a7fd6}
- .stage-bar .px-wrap{flex-wrap:wrap;gap:4px 10px;font-size:12px}.stage-bar .sb-mid{width:100%;order:3;margin:0}.stage-bar .sb-title{display:none}}
+.stage-bar .s{display:none}
+@media (max-width:760px){
+ .site-header .px-wrap{gap:6px;padding:0 8px 0 10px;min-height:44px}
+ .site-brand{font-size:13px;letter-spacing:.1em;gap:7px}.site-brand canvas{width:24px;height:24px}
+ .site-nav{gap:0}.site-nav a{padding:0 8px;font-size:13px}
+ .lang-toggle{box-shadow:inset 0 0 0 2px #8a7fd6}.lang-toggle button{padding:0 6px;min-width:36px;font-size:11px}
+ .stage-bar .px-wrap{padding:0 4px;gap:0;font-size:12.5px}
+ .stage-bar a{padding:0 8px}
+ .stage-bar .sb-title,.stage-bar .dots{display:none}
+ .stage-bar .l{display:none}.stage-bar .s{display:inline}
+}
+@media (max-width:520px){.site-brand .bt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
 html[data-lang="ko"] body [lang="en"]{display:none!important}
 html[data-lang="en"] body [lang="ko"]{display:none!important}
-.en-note{position:relative;z-index:2;max-width:1140px;margin:8px auto 0;padding:0 16px;font-size:13px;color:#a9a1e0}
-
-/* ---------- 게임 설명 (모래 하늘의 시작 설명과 같은 틀) ---------- */
-.ca-guide{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(7,5,26,.86)}
-.ca-guide.on{display:flex}
-.ca-guide .box{position:relative;width:min(640px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#0e0a2a;box-shadow:0 0 0 3px #2f2475,0 0 0 6px #07051a;padding:26px 28px 22px;font-family:"Pretendard Variable",Pretendard,sans-serif;color:#fffbea;line-height:1.6}
-.ca-guide .k{font-size:12px;letter-spacing:.14em;color:#ffd36e;font-weight:700;margin:0 0 4px;text-transform:uppercase}
-.ca-guide h2{font-size:24px;margin:0 0 12px;line-height:1.2}
-.ca-guide .pm{font-size:15px;color:#e4e0ff;margin:0 0 16px}
-.ca-guide h3{font-size:13px;letter-spacing:.08em;color:#b9b0f0;margin:14px 0 6px;font-weight:700}
-.ca-guide ul{margin:0;padding:0 0 0 18px;font-size:14.5px;color:#fffbea}
-.ca-guide ul li{margin:3px 0}
-.ca-guide ul.win li::marker{color:#ffd36e}.ca-guide ul.how{list-style:decimal}.ca-guide ul.how li::marker{color:#ff8a4c;font-weight:700}
-.ca-guide ul.facts{list-style:none;padding:0}.ca-guide ul.facts li{padding-left:16px;position:relative;color:#e4e0ff;font-size:14px}.ca-guide ul.facts li::before{content:"";position:absolute;left:0;top:9px;width:7px;height:7px;background:#ffd36e;transform:rotate(45deg)}
-.ca-guide .src{font-size:12px;color:#a9a1e0;margin:14px 0 0}
-.ca-guide .go{display:block;width:100%;margin:18px 0 0;padding:12px;border:0;cursor:pointer;background:#ffd36e;color:#07051a;font:800 16px "Pretendard Variable",Pretendard,sans-serif;box-shadow:inset -3px -3px 0 #c98a2e}
-.ca-guide .go:hover{filter:brightness(1.06)}
-.ca-guide .x{position:absolute;top:10px;right:12px;border:0;background:none;color:#b9b0f0;font-size:20px;cursor:pointer;line-height:1}
-.stage-bar a.sb-guide{color:#ffd36e}.stage-bar a.sb-guide:hover{color:#07051a}
-@media (max-width:760px){.ca-guide .box{padding:20px 18px 16px}.ca-guide h2{font-size:21px}}
+.en-note{position:relative;z-index:2;margin:0;padding:4px 12px;font:500 11.5px/1.35 "Pretendard Variable",Pretendard,sans-serif;color:#a9a1e0;background:#0e0a2a;border-bottom:2px solid #221a5e;text-align:center}
 </style>
 </head>
 <body>
-<header class="site-header"><div class="px-wrap"><a class="site-brand" href="../../index.html"><canvas data-logo aria-hidden="true"></canvas>COSMIC ATLAS</a><nav class="site-nav" aria-label="주요 메뉴"><a href="../../index.html#archive"><span lang="ko">노트</span><span lang="en">Notes</span></a><a href="../index.html" aria-current="page"><span lang="ko">게임</span><span lang="en">Play</span></a><a href="../green-star/index.html"><span lang="ko">우주 연금술</span><span lang="en">Cosmic Alchemy</span></a><a href="../../practice/index.html"><span lang="ko">소개</span><span lang="en">About</span></a></nav><div class="lang-toggle" role="group" aria-label="Language / 언어"><button type="button" data-set-lang="ko" aria-pressed="true">KO</button><button type="button" data-set-lang="en" aria-pressed="false">EN</button></div></div></header>
-<nav class="stage-bar" aria-label="행성 이동"><div class="px-wrap"><a href="../index.html"><span lang="ko">← 행성 목록</span><span lang="en">← All planets</span></a><span class="sb-mid"><b>STAGE 06</b><span>/ 08</span><span class="sb-title">· 소금 구름</span><span class="dots"><i data-d="sand-sky"></i><i data-d="green-star"></i><i data-d="apep"></i><i data-d="iron-rain"></i><i data-d="carbon-world"></i><i data-d="salt-clouds" class=cur></i><i data-d="janus"></i><i data-d="long-pulse"></i></span></span><a href="#" class="sb-guide" data-guide-open><span lang="ko">게임 설명</span><span lang="en">How to play</span></a><a href="../../notes/salt-clouds/index.html"><span lang="ko">이 행성의 노트</span><span lang="en">Planet note</span></a><a href="../janus/index.html" data-next><span lang="ko">다음 행성 →</span><span lang="en">Next planet →</span></a></div></nav>
-<p class="en-note" lang="en">This puzzle’s text is in Korean for now; goals and cards are drawn as pictures.</p>
+<header class="site-header"><div class="px-wrap"><a class="site-brand" href="../../index.html" aria-label="COSMIC ATLAS"><canvas data-logo aria-hidden="true"></canvas><span class="bt">COSMIC ATLAS</span></a><nav class="site-nav" aria-label="주요 메뉴"><a href="../../index.html#archive"><span lang="ko">행성 노트</span><span lang="en">Notes</span></a><a href="../index.html" aria-current="page"><span lang="ko">게임</span><span lang="en">Play</span></a><a href="../../practice/index.html"><span lang="ko">소개</span><span lang="en">About</span></a></nav><div class="lang-toggle" role="group" aria-label="Language / 언어"><button type="button" data-set-lang="ko" aria-pressed="true">KO</button><button type="button" data-set-lang="en" aria-pressed="false">EN</button></div></div></header>
+<nav class="stage-bar" aria-label="행성 이동"><div class="px-wrap"><a href="../index.html"><span lang="ko"><span class="l">← 행성 목록</span><span class="s">← 목록</span></span><span lang="en"><span class="l">← All planets</span><span class="s">← List</span></span></a><span class="sb-mid"><b>STAGE 06</b><span class="sb-title">· 소금 구름</span><span class="dots"></span></span><a href="../../notes/salt-clouds/index.html"><span lang="ko"><span class="l">이 행성의 노트</span><span class="s">노트</span></span><span lang="en"><span class="l">Planet note</span><span class="s">Note</span></span></a></div></nav>
+<p class="en-note" lang="en">Game text is in Korean for now.</p>
 <script>
 (function(){
   var K='cosmic-atlas-lang', r=document.documentElement, l=null;
   try { l=localStorage.getItem(K); } catch(e){}
   if (l!=='ko' && l!=='en') l=(navigator.language||'ko').toLowerCase().indexOf('ko')===0?'ko':'en';
   function ap(){ r.setAttribute('data-lang', l); document.querySelectorAll('.lang-toggle [data-set-lang]').forEach(function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-set-lang')===l)); }); }
-  ap();
-  document.addEventListener('click', function(e){ var b=e.target.closest && e.target.closest('.lang-toggle [data-set-lang]'); if(!b) return; l=b.getAttribute('data-set-lang'); try { localStorage.setItem(K, l); } catch(err){} ap(); });
+  /* 머리띠 높이를 게임에 알려 준다: 게임은 100dvh - var(--ca-top) 로 높이를 잡는다 */
+  function top(){ var h=0; document.querySelectorAll('header.site-header,nav.stage-bar,p.en-note').forEach(function(e){ h+=e.getBoundingClientRect().height; }); r.style.setProperty('--ca-top', Math.round(h)+'px'); }
+  ap(); top(); window.addEventListener('resize', top); window.addEventListener('orientationchange', top); window.addEventListener('load', top);
+  document.addEventListener('click', function(e){ var b=e.target.closest && e.target.closest('.lang-toggle [data-set-lang]'); if(!b) return; l=b.getAttribute('data-set-lang'); try { localStorage.setItem(K, l); } catch(err){} ap(); top(); window.dispatchEvent(new Event('resize')); });
   var B=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(function(v){return (v+.5)/16;}), bay=function(x,y){return B[((y&3)<<2)|(x&3)];};
   document.querySelectorAll('canvas[data-logo]').forEach(function(cv){
     cv.width=cv.height=12; var g=cv.getContext('2d');
@@ -139,9 +78,10 @@ html[data-lang="en"] body [lang="ko"]{display:none!important}
     g.fillStyle='#8a7fd6'; for (var x2=0;x2<12;x2++){ var y2=Math.round(7-(x2-6)*.35); if (Math.hypot(x2+.5-6,y2+.5-6)>3.6) g.fillRect(x2,y2,1,1); }
   });
   /* 진행 기록 */
-  var PK='cosmic-atlas-progress-v1', ME="salt-clouds", NEXT="../janus/index.html";
+  var PK='cosmic-atlas-progress-v1', ME="salt-clouds", NEXT="../index.html";
   function rd(){ try { return JSON.parse(localStorage.getItem(PK)||'{}')||{}; } catch(e){ return {}; } }
   function wr(p){ try { localStorage.setItem(PK, JSON.stringify(p)); } catch(e){} }
+  var OPENED=false; if(!OPENED) return;
   var p=rd(); p[ME]=p[ME]||{}; p[ME].visited=true; wr(p); paint();
   function paint(){ var q=rd(); document.querySelectorAll('.stage-bar .dots i').forEach(function(i){ var d=i.getAttribute('data-d'); i.classList.toggle('on', !!(q[d]&&q[d].cleared)); }); }
   function cleared(){ var q=rd(); if(q[ME]&&q[ME].cleared) return; q[ME].cleared=true; q[ME].at=Date.now(); wr(q); paint(); }
@@ -149,290 +89,25 @@ html[data-lang="en"] body [lang="ko"]{display:none!important}
     var els=document.querySelectorAll('button,a,div,span,h2,h3,p'); for (var i=0;i<els.length;i++){ var t=els[i].textContent||''; if(t.length<40 && /성공\s*·\s*다음 행성/.test(t) && els[i].offsetParent!==null) return cleared(); } }
   var mo=new MutationObserver(function(){ clearTimeout(mo._t); mo._t=setTimeout(scan,120); });
   document.addEventListener('DOMContentLoaded', function(){ mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden','style']}); scan(); });
-  document.addEventListener('click', function(e){ var b=e.target.closest&&e.target.closest('button,a'); if(!b||b.closest('.stage-bar')||b.closest('.site-header'))return; var t=(b.textContent||'').trim(); if(t.length<30 && /다음 행성/.test(t)){ e.preventDefault(); e.stopPropagation(); cleared(); location.href=NEXT; } }, true);
+  document.addEventListener('click', function(e){ var b=e.target.closest&&e.target.closest('button,a'); if(!b||b.closest('.stage-bar')||b.closest('.site-header'))return; var t=(b.textContent||'').trim(); if(b.id==='next' || (t.length<30 && /다음 행성/.test(t))){ e.preventDefault(); e.stopPropagation(); cleared(); location.href=NEXT; } }, true);
 })();
 </script>
-<div class="ca-guide" id="caGuide" role="dialog" aria-modal="true" aria-labelledby="caGuideTitle"><div class="box"><button class="x" type="button" data-guide-close aria-label="닫기">✕</button><p class="k">GJ 504 b · 게임 설명</p><h2 id="caGuideTitle">소금 구름</h2><p class="pm">GJ 504 b는 직접 찍힌 차가운 동반 천체로, 하늘 온도가 약 290°C입니다. 2026년 제임스웹 분광에서 구름 없는 모델은 밝기를 설명하지 못했고, 염화칼륨 같은 소금 구름을 넣어야 맞았습니다. 분홍빛의 이유와 행성인지 갈색왜성인지는 아직 논쟁 중입니다.</p><h3>이기는 법</h3><ul class="win"><li>관측 밝기 여덟 칸(◇)을 모두 맞추는 구름 — 염화칼륨 구름이면 성공</li><li>★ 황화나트륨을 두껍게 쌓아도 맞는다는 것(논문의 차선 모델)까지 찾기</li></ul><h3>하는 법</h3><ul class="how"><li>재료를 골라 캔버스에 뿌립니다. 알갱이는 떨어지다 뜨거우면 증발하고, 증기는 올라가다 차가우면 굳습니다.</li><li>그래서 재료마다 자기 응결 높이에 구름 뚜껑이 저절로 모입니다. 양이 중요합니다 — 옅으면 깊은 빛이 새고, 너무 많으면 꼭대기가 차가워집니다.</li><li>🔭 관측을 누르면 파장별 밝기를 ◇와 비교합니다. 지우개로 덜어 낼 수 있습니다.</li></ul><h3>알아 두면 풀립니다</h3><ul class="facts"><li>위로 갈수록 차갑습니다. 물은 약 300 K, 염화칼륨 약 800 K, 황화나트륨 약 1,000 K, 규산염(모래) 약 1,700 K에서 굳습니다.</li><li>빛의 파장마다 보는 깊이가 다릅니다. 구름 뚜껑이 그 깊이보다 위에 있으면 그 파장은 뚜껑의 온도로 보입니다.</li><li>연구진이 염화칼륨을 고른 근거는 &quot;응결선이 자연스러운 위치에 온다&quot;였습니다. 맞추는 것과 그럴듯한 것은 다릅니다.</li></ul><p class="src">출처 · 제임스웹 NIRSpec·MIRI 2026 (Northwestern) · Kuzuhara 외 2013</p><button class="go" type="button" data-guide-close>시작 ◆</button></div></div><script>(function(){var K="cosmic-atlas-guide-seen",ME="salt-clouds";function seen(){try{return JSON.parse(localStorage.getItem(K)||"{}")||{};}catch(e){return {};}}function open(){document.getElementById("caGuide").classList.add("on");}function close(){document.getElementById("caGuide").classList.remove("on");var s=seen();s[ME]=1;try{localStorage.setItem(K,JSON.stringify(s));}catch(e){}}document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("[data-guide-close]"))return close();if(e.target.closest&&e.target.closest("[data-guide-open]")){e.preventDefault();open();}if(e.target.id==="caGuide")close();});document.addEventListener("keydown",function(e){if(e.key==="Escape")close();});document.addEventListener("DOMContentLoaded",function(){if(!seen()[ME])open();});})();</script>
-
-<div class="app">
-  <div class="top">
-    <div class="ttl"><b>STAGE 06</b><h1>소금 구름</h1><span class="p">GJ 504 b · 입자 세계</span></div>
-    <div class="chips">
-      <span class="chip">결말 <b id="endsN">0</b>/11</span>
-      <button class="chip gonext" id="next">성공 · 다음 행성 →</button>
-    </div>
-  </div>
-  <div class="say" id="say">하늘을 식히고 재료를 뿌려, 제임스웹이 본 빛(◇)을 다시 만드세요.</div>
-
-  <div class="main">
-    <div>
-      <div class="stage" id="stage">
-        <canvas class="px" id="cv" width="96" height="64" aria-label="대기 단면. 위는 차갑고 아래는 뜨겁다. 재료를 뿌리는 캔버스"></canvas>
-        <span class="lbl" style="left:1.5%;top:3%">위 · 차갑다</span>
-        <span class="lbl hot" style="left:1.5%;bottom:3%">아래 · 뜨겁다</span>
-        <span class="lbl" id="topT" style="right:1.5%;top:3%"></span>
-        <span class="lbl hot" id="botT" style="right:1.5%;bottom:3%"></span>
-        <div class="line" id="winLine"><span>창(4 µm)이 보는 깊이</span></div>
-        <div class="line prev" id="prevLine"><span id="prevTxt"></span></div>
-      </div>
-      <div class="ends" id="ends" aria-label="결말 도감"></div>
-    </div>
-
-    <div class="tools">
-      <canvas id="spec" width="320" height="150" aria-label="파장 8칸의 밝기와 제임스웹 관측 ◇"></canvas>
-      <label class="dial">온도<input type="range" id="teff" min="300" max="1100" step="20" value="800"><b id="teffV"></b></label>
-      <div class="pal" id="pal"></div>
-      <div class="obs"><button id="observe" class="pulse">관측 🔭</button></div>
-      <div class="result" id="result" aria-live="polite">
-        <div class="nm" id="rNm"></div>
-        <div class="sci" id="rSci"></div>
-        <div class="row"><button id="again" class="pri">다시</button><button id="other" style="display:none">다른 구름?</button></div>
-      </div>
-    </div>
-  </div>
-
-  <div class="foot">
-    <details><summary>ⓘ 이 세계의 규칙은 어디서 왔나</summary>
-      <div>온도 564 K, 제임스웹 NIRSpec 2.9–5.3 µm 분광(Baburaj+2026). 맑은 모델은 부자연스러운 등온층이 있어야 맞았고, 구름을 넣자 사라졌다. 소금 구름은 자기 흡수띠가 없어 '깊은 빛을 가린 것'으로만 드러난다. 재료마다 굳는 온도가 다르다: 물 ~300 K, KCl ~800 K, Na₂S ~1,000 K, MnS ~1,340 K, 규산염 ~1,700 K(Morley+2012, Burningham+2021; 1 bar 값으로 고정). 대기 온도 곡선은 회색 대기 한 줄로 줄였다.</div>
-    </details>
-  </div>
-</div>
-
+<main class="soon">
+<canvas id="soonPlanet" aria-hidden="true"></canvas>
+<p class="k">STAGE 06</p>
+<h1><span lang="ko">소금 구름</span><span lang="en">Salt Clouds</span></h1>
+<p><span lang="ko">이 행성의 게임은 준비 중입니다.<br>그동안 이 행성의 이야기를 노트로 읽어 보세요.</span><span lang="en">This planet’s game is not open yet.<br>Meanwhile, you can read its planet note.</span></p>
+<div class="btns"><a href="../../notes/salt-clouds/index.html"><span lang="ko">노트 읽기</span><span lang="en">Read the note</span></a><a class="sec" href="../index.html"><span lang="ko">게임 목록</span><span lang="en">All games</span></a></div>
+</main>
 <script>
-'use strict';
-function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-
-/* ========== 1. 행성 물리 ========== */
-const W=96,H=64,E=0;
-const MATS=[
-  {id:'h2o', nm:'물',          Tc:300,  col:[150,200,255], vc:[110,140,200]},
-  {id:'kcl', nm:'염화칼륨 KCl', Tc:800,  col:[255,250,235], vc:[200,190,170]},
-  {id:'na2s',nm:'황화나트륨 Na₂S',Tc:1000,col:[255,220,120], vc:[190,160,90]},
-  {id:'mns', nm:'황화망가니즈 MnS',Tc:1340,col:[230,150,120], vc:[170,110,90]},
-  {id:'sil', nm:'규산염',        Tc:1700, col:[220,170,220], vc:[160,120,160]},
-];
-const VAP=m=>10+m, GRN=m=>20+m, matOf=t=>t>=20?t-20:t-10, isGrain=t=>t>=20;
-const BANDS=[{nm:'NH₃',tau:1.5},{nm:'CH₄',tau:2},{nm:'CH₄',tau:2.5},{nm:'창',tau:14,win:1},{nm:'창',tau:14,win:1},{nm:'CO₂',tau:3},{nm:'CO',tau:4},{nm:'H₂O',tau:1.2}];
-const TEFF0=564, TOL=50, LOGP0=-2, DEC=3.5, KAPPA=4.7;
-const logPofY=y=>LOGP0+DEC*y/(H-1), yOfLogP=lp=>(lp-LOGP0)/DEC*(H-1);
-function Tat(teff,y){ const tau=KAPPA*Math.pow(10,logPofY(y)); return teff*Math.pow(0.75*(tau+2/3),0.25); }
-BANDS.forEach(b=>b.y=yOfLogP(Math.log10(b.tau/KAPPA)));
-const YWIN=BANDS[3].y;
-function condRow(teff,Tc){ // 이 하늘에서 재료가 굳는 가장 깊은 줄(없으면 -1: 전부 기체 / H: 바닥까지 굳음)
-  if(Tat(teff,0)>=Tc) return -1;
-  for(let y=H-1;y>=0;y--) if(Tat(teff,y)<Tc) return y;
-  return -1;
-}
-// 기준(제임스웹) ◇: 564 K 하늘, KCl 응결 줄에 불투명한 뚜껑
-const YC0=condRow(TEFF0,800);
-const TARGET=BANDS.map(b=>Tat(TEFF0,Math.min(b.y,b.win?YC0:b.y)));
-
-function makeSim(seed){
-  const rnd=mulberry32(seed||1), g=new Uint8Array(W*H), mv=new Uint8Array(W*H), Ty=new Float32Array(H);
-  const S={g,rnd,teff:800,tick:0,Ty};
-  S.setTeff=function(t){S.teff=t; for(let y=0;y<H;y++) Ty[y]=Tat(t,y)};
-  S.setTeff(800);
-  S.clear=function(){g.fill(0);S.tick=0};
-  S.paint=function(cx,cy,m,n){ // m: 0..4 재료, -1 지우개
-    for(let i=0;i<n;i++){
-      const x=cx+Math.floor(rnd()*5)-2, y=cy+Math.floor(rnd()*5)-2;
-      if(x<0||x>=W||y<0||y>=H) continue;
-      const k=y*W+x;
-      if(m<0){g[k]=E;continue}
-      if(g[k]!==E) continue;
-      g[k]= Ty[y]<MATS[m].Tc ? GRN(m) : VAP(m);
-    }
-  };
-  S.step=function(){
-    mv.fill(0); S.tick++;
-    for(let y=H-1;y>=0;y--){
-      const x0=Math.floor(rnd()*W);
-      for(let i=0;i<W;i++){
-        const x=(x0+i)%W,k=y*W+x,c=g[k];
-        if(c===E||mv[k]) continue;
-        const m=matOf(c), Tc=MATS[m].Tc, T=Ty[y];
-        if(isGrain(c)){
-          if(T>=Tc){ if(rnd()<0.12) g[k]=VAP(m); continue }         // 뜨거운 곳: 알갱이가 다시 증발(조금 더 떨어지다 사라진다)
-          if(y===H-1){ if(rnd()<0.2) g[k]=E; continue }               // 바닥 아래로 가라앉아 사라진다
-          const r=rnd();
-          if(r<0.7){ const bk=k+W; if(g[bk]===E){g[bk]=c;g[k]=E;mv[bk]=1;continue} }
-          if(r<0.85){ const sx=rnd()<0.5?-1:1, nx=x+sx; if(nx>=0&&nx<W){const dk=(y+1)*W+nx; if(g[dk]===E){g[dk]=c;g[k]=E;mv[dk]=1;continue}} }
-          else { const sx=rnd()<0.5?-1:1, nx=x+sx; if(nx>=0&&nx<W){const nk=y*W+nx; if(g[nk]===E){g[nk]=c;g[k]=E;mv[nk]=1}} }
-        } else {
-          if(T<Tc){ if(rnd()<0.3) g[k]=GRN(m); continue }            // 차가운 곳: 증기가 굳는다
-          if(y===0 && rnd()<0.03){ g[k]=E; continue }                  // 맨 위에서 섞여 빠져나감 [게임]
-          const r=rnd()*7; let dx=0,dy=0;                               // 기체: 위로 3, 아래 1, 옆 1.5씩
-          if(r<3) dy=-1; else if(r<4) dy=1; else if(r<5.5) dx=-1; else dx=1;
-          const nx=x+dx, ny=y+dy; if(nx<0||nx>=W||ny<0||ny>=H) continue;
-          const nk=ny*W+nx; if(g[nk]===E){g[nk]=c;g[k]=E;mv[nk]=1}
-        }
-      }
-    }
-  };
-  // 관측: 줄마다 알갱이 비율로 불투명도를 쌓아, 처음 1이 되는 줄이 '뚜껑'
-  S.observe=function(){
-    const rowFrac=new Float32Array(H), rowMat=new Int16Array(H).fill(-1);
-    let anyGrain=0;
-    for(let y=0;y<H;y++){ const cnt=[0,0,0,0,0]; let n=0; for(let x=0;x<W;x++){const c=g[y*W+x]; if(c&&isGrain(c)){n++;cnt[matOf(c)]++}} rowFrac[y]=n/W; anyGrain+=n; if(n){let b=0;for(let m=1;m<5;m++) if(cnt[m]>cnt[b]) b=m; rowMat[y]=b;} }
-    let cum=0, yTop=-1;
-    for(let y=0;y<H;y++){ cum+=rowFrac[y]*1.5; if(cum>=1){yTop=y;break} }
-    let cumWin=0; for(let y=0;y<=Math.floor(YWIN);y++) cumWin+=rowFrac[y]*1.5;
-    const bands=BANDS.map((b,i)=>{ let ye=b.y; if(yTop>=0&&yTop<ye) ye=yTop; const T=Tat(S.teff,ye); return {T, ok:Math.abs(T-TARGET[i])<=TOL, ye}; });
-    let topMat=-1; if(yTop>=0){ const cnt=[0,0,0,0,0]; for(let y=Math.max(0,yTop-2);y<=yTop;y++) if(rowMat[y]>=0) cnt[rowMat[y]]+=rowFrac[y]; let b=0; for(let m=1;m<5;m++) if(cnt[m]>cnt[b]) b=m; topMat=b; }
-    const o={teff:S.teff, bands, yTop, topMat, cumWin, anyGrain, Ttop: yTop>=0?Tat(S.teff,yTop):null};
-    o.end=judge(o); return o;
-  };
-  return S;
-}
-
-/* ========== 2. 판정: 결말 11개 ========== */
-const ENDS={
-  salt:  {ok:1, nm:'✓ 소금 구름', say:'염화칼륨 구름이 창의 깊은 빛을 끊어, 여덟 칸이 모두 맞았다.', sci:'Baburaj+2026 기준 모델: KCl(+ZnS) 구름, 응결선이 맑은 모델의 등온층 바닥(~1 bar)과 만난다.'},
-  thickS:{ok:1, nm:'✓ 두꺼운 황화나트륨 구름', say:'황 구름을 두껍게 쌓아 꼭대기를 800 K까지 올렸다. 빛은 맞다.', sci:'Na₂S 모델도 맑은 모델보다 훨씬 낫다(Δln B +84.9 vs KCl+ZnS +91.5). 연구진은 응결선 위치가 자연스러운 KCl을 골랐다.'},
-  thickX:{ok:1, nm:'✓ 두꺼운 다른 구름', say:'깊은 재료를 아주 두껍게 쌓아 꼭대기를 800 K에 맞췄다. 빛은 맞지만 억지스럽다.', sci:'MnS는 ~100 bar에서 생겨야 해 연구진이 "왜 선호되는지 분명하지 않다"고 적은 쪽.'},
-  hot:   {ok:0, nm:'✗ 너무 뜨거운 하늘', say:'띠의 빛이 ◇보다 밝다. 더 식혀야 한다.', sci:'띠 칸은 대기 위쪽의 온도를 잰다. 564 ± 4 K (Baburaj+2026).'},
-  cold:  {ok:0, nm:'✗ 너무 차가운 하늘', say:'띠의 빛이 ◇보다 어둡다. 덜 식혀야 한다.', sci:'같은 이유.'},
-  water: {ok:0, nb:1, nm:'이웃 · 물 구름 세계', say:'차가운 하늘 꼭대기에 물 구름이 떴다. 이 행성은 아니지만 Y형 왜성의 하늘이다.', sci:'물 구름은 유효 온도 ~450 K 아래에서 생긴다 (Morley+2014).'},
-  sand:  {ok:0, nb:1, nm:'이웃 · 모래 구름 세계', say:'뜨거운 하늘에서 규산염 구름이 빛을 가렸다. 더 뜨거운 직접 촬영 행성들의 하늘이다.', sci:'규산염 구름은 ~1,700 K 아래에서 굳는다 (Burningham+2021). 564 K 하늘에서는 광구 아래로 가라앉는다.'},
-  clear: {ok:0, nm:'✗ 맑은 하늘', say:'띠는 맞는데 창의 빛이 너무 밝다. 온도만으로는 안 된다.', sci:'맑은 모델은 0.1–1 bar에 부자연스러운 등온층을 넣어야만 맞았다 (Baburaj+2026).'},
-  sunk:  {ok:0, nm:'✗ 가라앉은 구름', say:'구름이 창이 보는 깊이보다 아래에 있다. 빛이 닿지 않는다.', sci:'MnS·규산염은 이 온도에서 광구 아래에 머문다 (Baburaj+2026 §5.2).'},
-  thin:  {ok:0, nm:'✗ 옅은 구름', say:'구름이 옅어 깊은 빛이 새어 나온다. 더 뿌리자.', sci:'구름 층은 깊은 곳의 빛을 "끊어야" 한다 (Baburaj+2026).'},
-  deep:  {ok:0, nm:'✗ 조금 깊은 구름', say:'구름 뚜껑이 800 K보다 뜨거운 깊이에 있다. 창이 아직 밝다.', sci:'Na₂S는 ~1,000 K에서 굳어 KCl보다 깊다 (Morley+2012).'},
-  thick: {ok:0, nm:'✗ 너무 두꺼운 구름', say:'구름이 너무 높이 쌓여 꼭대기가 차갑다. 창이 너무 어둡다.', sci:'두꺼운 구름의 꼭대기는 응결선보다 차갑다. 덜어 내자(지우개).'},
-};
-const ORDER=['salt','thickS','thickX','clear','thin','deep','thick','sunk','hot','cold','water','sand'];
-function judge(o){
-  if(o.bands.every(b=>b.ok)) return o.topMat===1?'salt':(o.topMat===2?'thickS':'thickX');
-  if(o.yTop>=0 && o.yTop<YWIN){ if(o.topMat===0) return 'water'; if(o.topMat===4) return 'sand'; }
-  const hi=TEFF0*(1+TOL/800), lo=TEFF0*(1-TOL/800);
-  if(o.teff>hi) return 'hot'; if(o.teff<lo) return 'cold';
-  if(o.yTop<0 || o.yTop>=YWIN){ if(o.cumWin>0.25) return 'thin'; return o.anyGrain>20?'sunk':'clear'; }
-  const tw=TARGET[3];
-  if(o.Ttop>tw+TOL) return 'deep';
-  if(o.Ttop<tw-TOL) return 'thick';
-  return 'thin';
-}
-
-/* ========== 3. 검증용 헤드리스 ========== */
-// 플레이어 흉내: teff를 두고, 재료 m을 위쪽(y 2~6)에 pourTicks 동안 n개/틱 뿌린 뒤 ticks까지 돌리고 관측.
-function simulate(p){
-  const S=makeSim(p.seed||7); S.setTeff(p.teff);
-  const ticks=p.ticks||500, pour=p.pourTicks||60, n=p.n||4;
-  const mats=Array.isArray(p.mat)?p.mat:[p.mat];
-  for(let t=0;t<ticks;t++){ if(t<pour) mats.forEach(m=>S.paint(4+Math.floor(S.rnd()*88),4,m,n)); S.step(); }
-  return S.observe();
-}
-
-/* ========== 4. 화면 ========== */
-const $=s=>document.querySelector(s);
-const cv=$('#cv'), ctx=cv.getContext('2d'), img=ctx.createImageData(W,H), px=img.data;
-const spec=$('#spec'), sc=spec.getContext('2d');
-const sim=makeSim((Date.now()&0xffff)|1);
-const st={brush:1, down:false, px:0, py:0, found:new Set(), cleared:false, frames:0, tickAcc:0, lastT:0, live:null};
-const KEY='cosmic.salt-clouds.v2';
-try{const d=JSON.parse(localStorage.getItem(KEY)||'null'); if(d){(d.found||[]).forEach(e=>st.found.add(e)); st.cleared=!!d.cleared;}}catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify({found:[...st.found],cleared:st.cleared}))}catch(e){}}
-
-function tempColor(T){ const stops=[[250,22,18,60],[500,40,30,110],[800,110,50,120],[1100,200,90,70],[1500,245,160,80],[1900,255,220,140]];
-  if(T<=stops[0][0]) return stops[0].slice(1);
-  for(let i=1;i<stops.length;i++){ if(T<=stops[i][0]){const a=stops[i-1],b=stops[i],f=(T-a[0])/(b[0]-a[0]); return [a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f,a[3]+(b[3]-a[3])*f]} }
-  return stops[stops.length-1].slice(1); }
-const bg=new Uint8ClampedArray(H*3);
-function rebuildBg(){ for(let y=0;y<H;y++){const c=tempColor(sim.Ty[y]); bg[y*3]=c[0];bg[y*3+1]=c[1];bg[y*3+2]=c[2]} }
-function render(){
-  const g=sim.g, f=st.frames;
-  for(let y=0;y<H;y++) for(let x=0;x<W;x++){
-    const k=y*W+x, c=g[k]; let r,gg,b;
-    if(c===E){ r=bg[y*3];gg=bg[y*3+1];b=bg[y*3+2]; if(((x*3+y*5+f)%37)===0){r+=18;gg+=18;b+=18} }
-    else { const m=matOf(c); const cc=isGrain(c)?MATS[m].col:MATS[m].vc; r=cc[0];gg=cc[1];b=cc[2]; if(!isGrain(c)&&((x+y+f)&3)===0){r*=0.8;gg*=0.8;b*=0.8} }
-    const o=k*4; px[o]=r;px[o+1]=gg;px[o+2]=b;px[o+3]=255;
-  }
-  ctx.putImageData(img,0,0);
-}
-function drawSpec(o,judged){
-  const w=spec.width,h=spec.height; sc.clearRect(0,0,w,h);
-  const n=BANDS.length, bw=(w-24)/n, Tmin=350, Tmax=1300, yOf=T=>h-22-(Math.min(Tmax,Math.max(Tmin,T))-Tmin)/(Tmax-Tmin)*(h-40);
-  sc.font='700 11px sans-serif'; sc.textAlign='center';
-  BANDS.forEach((b,i)=>{
-    const x=12+i*bw;
-    const T=o?o.bands[i].T:null, ok=o&&o.bands[i].ok;
-    if(T!==null){ sc.fillStyle=judged?(ok?'#ffd36e':'#ff5fa2'):(b.win?'#c9a0ff':'#8a7fd6'); const yb=yOf(T); sc.fillRect(x+4,yb,bw-8,h-22-yb); }
-    // ◇ 관측
-    const yt=yOf(TARGET[i]); sc.strokeStyle='#fffbea'; sc.lineWidth=1.5; sc.beginPath(); sc.moveTo(x+bw/2,yt-6); sc.lineTo(x+bw/2+6,yt); sc.lineTo(x+bw/2,yt+6); sc.lineTo(x+bw/2-6,yt); sc.closePath(); sc.stroke();
-    sc.fillStyle=b.win?'#ffd36e':'#b9b0f0'; sc.fillText(b.nm,x+bw/2,h-8);
-  });
-  sc.textAlign='left'; sc.fillStyle='#8b8798'; sc.font='600 10px sans-serif'; sc.fillText('밝기(K)',4,10);
-}
-function drawEnds(){
-  const el=$('#ends'); el.innerHTML='';
-  ORDER.forEach(id=>{const e=ENDS[id], i=document.createElement('i'); const seen=st.found.has(id); i.className=seen?(e.ok?'ok':(e.nb?'nb':'bad')):''; i.textContent=seen?(e.ok?'✓':(e.nb?'•':'✗')):'?'; i.title=seen?e.nm:'???'; el.appendChild(i)});
-  const s=document.createElement('span'); s.style.color='var(--gold)'; s.textContent=st.cleared?'★ 같은 빛, 두 구름':''; el.appendChild(s);
-  $('#endsN').textContent=st.found.size;
-}
-function placeLines(){
-  $('#winLine').style.top=((YWIN+0.5)/H*100)+'%';
-  const pl=$('#prevLine'), tx=$('#prevTxt');
-  if(st.brush<0){pl.style.display='none';return}
-  const m=MATS[st.brush], r=condRow(sim.teff,m.Tc);
-  pl.style.display='';
-  if(r<0){ pl.style.top='1px'; tx.textContent=m.nm.split(' ')[0]+' · 이 하늘에선 굳지 않는다 (기체)'; }
-  else if(r>=H-1){ pl.style.top='calc(100% - 1px)'; tx.textContent=m.nm.split(' ')[0]+' · 바닥까지 굳는다 (가라앉음)'; }
-  else { pl.style.top=((r+0.5)/H*100)+'%'; tx.textContent=m.nm.split(' ')[0]+' · 여기서 굳는다 ('+m.Tc.toLocaleString()+' K)'; }
-}
-
-/* 팔레트 */
-const pal=$('#pal');
-MATS.forEach((m,i)=>{ const b=document.createElement('button'); b.dataset.b=i; b.innerHTML=`<span class="sw" style="background:rgb(${m.col.join(',')})"></span><span>${m.nm}<small>${m.Tc.toLocaleString()} K 아래에서 굳음</small></span>`; pal.appendChild(b); });
-{ const b=document.createElement('button'); b.dataset.b=-1; b.innerHTML='<span class="sw" style="background:#2f2475;box-shadow:inset 0 0 0 3px #b9b0f0"></span><span>지우개<small>덜어 내기</small></span>'; pal.appendChild(b); }
-function pickBrush(i){ st.brush=i; document.querySelectorAll('#pal button').forEach(x=>x.classList.toggle('on',+x.dataset.b===i)); placeLines(); }
-pal.addEventListener('click',ev=>{const b=ev.target.closest('button'); if(b) pickBrush(+b.dataset.b)});
-pickBrush(1);
-
-/* 입력 */
-const stage=$('#stage');
-function toCell(ev){const r=cv.getBoundingClientRect(); return [Math.floor((ev.clientX-r.left)/r.width*W), Math.floor((ev.clientY-r.top)/r.height*H)]}
-stage.addEventListener('pointerdown',ev=>{ if(ev.button>0) return; st.down=true; [st.px,st.py]=toCell(ev); stage.setPointerCapture(ev.pointerId); hideResult(); });
-stage.addEventListener('pointermove',ev=>{ if(st.down) [st.px,st.py]=toCell(ev); });
-const up=()=>{st.down=false}; stage.addEventListener('pointerup',up); stage.addEventListener('pointercancel',up);
-const teffEl=$('#teff');
-function onDial(){ sim.setTeff(parseInt(teffEl.value,10)); rebuildBg(); $('#teffV').textContent=sim.teff+' K · '+(sim.teff-273)+'°C'; $('#topT').textContent=Math.round(sim.Ty[0])+' K'; $('#botT').textContent=Math.round(sim.Ty[H-1]).toLocaleString()+' K'; placeLines(); hideResult(); }
-teffEl.addEventListener('input',onDial);
-
-/* 관측·결말 */
-function hideResult(){ $('#result').classList.remove('on'); st.judged=null; }
-function observe(){
-  const o=sim.observe(); st.judged=o; const e=ENDS[o.end];
-  drawSpec(o,true);
-  const say=$('#say'); say.textContent=e.say; say.className='say '+(e.ok?'ok':(e.nb?'gray':'bad'));
-  $('#rNm').textContent=e.nm; $('#rSci').textContent=e.sci; $('#result').classList.add('on');
-  $('#observe').classList.remove('pulse');
-  st.found.add(o.end);
-  if(e.ok){ $('#next').classList.add('on'); const both=st.found.has('salt')&&st.found.has('thickS');
-    if(both&&!st.cleared){st.cleared=true; say.textContent='★ 같은 빛을 내는 구름이 둘. 연구진은 응결선이 자연스러운 쪽을 골랐다.';}
-    $('#other').style.display=both?'none':'inline-block'; }
-  save(); drawEnds(); window.__SC.log.push(o);
-}
-$('#observe').addEventListener('click',observe);
-$('#again').addEventListener('click',()=>{ sim.clear(); hideResult(); $('#say').textContent='하늘을 식히고 재료를 뿌려, 제임스웹이 본 빛(◇)을 다시 만드세요.'; $('#say').className='say'; });
-$('#other').addEventListener('click',()=>{ hideResult(); $('#say').textContent='같은 빛을 내는 구름이 하나 더 있다. 더 깊이 굳는 재료를 두껍게 쌓아 보자.'; $('#say').className='say'; });
-$('#next').addEventListener('click',()=>{ $('#say').textContent='성공 · 다음 행성 (시제품은 여기까지)'; $('#say').className='say ok'; });
-
-/* 루프 */
-function loop(t){
-  if(!st.lastT) st.lastT=t; const dt=Math.min(100,t-st.lastT); st.lastT=t; st.tickAcc+=dt;
-  while(st.tickAcc>=1000/30){ st.tickAcc-=1000/30; if(st.down) sim.paint(st.px,st.py,st.brush,st.brush<0?25:4); sim.step(); }
-  st.frames++; render();
-  if(st.frames%5===0 && !st.judged) drawSpec(sim.observe(),false);
-  requestAnimationFrame(loop);
-}
-rebuildBg(); onDial(); drawEnds(); drawSpec(sim.observe(),false);
-requestAnimationFrame(loop);
-
-window.__SC={sim, st, simulate, judge, ENDS, ORDER, MATS, BANDS, TARGET, YWIN, YC0, TOL, condRow, Tat, log:[],
-  cellXY(x,y){const r=cv.getBoundingClientRect(); return {x:r.left+(x+0.5)/W*r.width, y:r.top+(y+0.5)/H*r.height}},
-  setTeff(t){teffEl.value=t; onDial();}, pickBrush,
-  reset(){st.found.clear(); st.cleared=false; save(); drawEnds(); sim.clear(); hideResult();}
-};
+(function(){ /* 잠든 행성: 저해상도 픽셀 원반 + 디더 그늘 */
+  var cv=document.getElementById('soonPlanet'); if(!cv) return; var N=48; cv.width=cv.height=N; var g=cv.getContext('2d');
+  var B=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5], bay=function(x,y){return (B[((y&3)<<2)|(x&3)]+.5)/16;};
+  var s=7, rnd=function(){ s=(s*16807)%2147483647; return s/2147483647; };
+  for(var k=0;k<26;k++){ g.fillStyle=k%5===0?'#ffd36e':'#8a7fd6'; g.fillRect(Math.floor(rnd()*N),Math.floor(rnd()*N),1,1); }
+  for(var y=0;y<N;y++) for(var x=0;x<N;x++){ var dx=x+.5-24, dy=y+.5-24, d=Math.sqrt(dx*dx+dy*dy); if(d>15) continue;
+    var l=(-dx-dy)/15*.5+.5-(d/15)*.25; g.fillStyle = l>bay(x,y)*.6+.45 ? '#8a7fd6' : (l>bay(x,y)*.5+.12 ? '#4a3fa0' : '#2f2475'); g.fillRect(x,y,1,1); }
+})();
 </script>
 </body>
 </html>

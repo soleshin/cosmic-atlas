@@ -1,124 +1,73 @@
 <!doctype html>
-<html lang="ko" data-title-ko="COSMIC ATLAS — 우주의 규칙을 경험으로" data-title-en="COSMIC ATLAS — turning cosmic rules into experience">
+<html lang="ko" data-title-ko="COSMIC ATLAS — 여덟 천체의 노트와 게임" data-title-en="COSMIC ATLAS — notes and games from eight worlds">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#0e0a2a">
-  <title>COSMIC ATLAS — 우주의 규칙을 경험으로</title>
-  <meta name="description" content="실제 우주 관측에서 관계 하나를 골라, 그 관계를 규칙으로 삼은 SF 세계와 게임을 만드는 Sole의 리서치 아카이브.">
+  <meta name="theme-color" content="#07051a">
+  <title>COSMIC ATLAS — 여덟 천체의 노트와 게임</title>
+  <meta name="description" content="실제 우주 관측에서 출발한 짧은 과학 노트 여덟 편과, 그 규칙으로 만든 픽셀 게임.">
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400..800&display=swap" rel="stylesheet">
-  <!-- 기존 홈의 배치와 움직임은 그대로 (styles → editorial-home → atlas-home), 그 위에 픽셀 스타일과 색만 덮는다 -->
-  <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="editorial-home.css">
-  <link rel="stylesheet" href="atlas-home.css">
   <link rel="stylesheet" href="pixel.css">
   <link rel="stylesheet" href="home.css">
   <script src="pixel.js"></script>
   <script src="research.js" defer></script>
   <script src="editorial.js" defer></script>
-  <script src="work-design.js" defer></script>
   <script src="games/meta.js" defer></script>
   <script src="planets.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body class="home">
-  <a class="skip-link" href="#archive"><span lang="ko">연구 아카이브로 건너뛰기</span><span lang="en">Skip to the research archive</span></a>
+  <a class="skip-link" href="#archive"><span lang="ko">행성 노트로 건너뛰기</span><span lang="en">Skip to the planet notes</span></a>
   <canvas id="sky" class="px" aria-hidden="true"></canvas>
-  <header class="header">
-    <a class="brand" href="#journey" data-i18n-attr="aria-label" data-ko-aria-label="Cosmic Atlas 처음으로" data-en-aria-label="Cosmic Atlas, back to the start" aria-label="Cosmic Atlas 처음으로">
-      <canvas data-logo aria-hidden="true"></canvas>
-      <span>COSMIC<br>ATLAS</span>
-    </a>
-    <nav class="home-nav" data-i18n-attr="aria-label" data-ko-aria-label="주요 메뉴" data-en-aria-label="Main menu" aria-label="주요 메뉴"><a href="#archive"><span lang="ko">노트</span><span lang="en">Notes</span></a><a href="play/index.html"><span lang="ko">게임</span><span lang="en">Play</span></a><a href="play/green-star/index.html"><span lang="ko">우주 연금술</span><span lang="en">Cosmic Alchemy</span></a><a href="practice/index.html"><span lang="ko">소개</span><span lang="en">About</span></a></nav>
-    <div class="header-actions">
-      <button id="motionToggle" class="text-button" aria-pressed="false"><span class="status-dot"></span><span id="motionText">움직임 끄기</span></button>
-      <div class="lang-toggle" role="group" aria-label="Language / 언어"><button type="button" data-set-lang="ko" aria-pressed="true">KO</button><button type="button" data-set-lang="en" aria-pressed="false">EN</button></div>
-      <button id="menuToggle" class="menu-toggle" aria-expanded="false" aria-controls="menuPanel"><span lang="ko">메뉴</span><span lang="en">Menu</span> <span class="burger"><i></i><i></i></span></button>
-    </div>
-  </header>
-
-  <nav id="menuPanel" class="menu-panel" data-i18n-attr="aria-label" data-ko-aria-label="전체 메뉴" data-en-aria-label="Full menu" aria-label="전체 메뉴" inert>
-    <span class="eyebrow"><span lang="ko">메뉴</span><span lang="en">Menu</span></span>
-    <a href="#journey"><span lang="ko">탐험</span><span lang="en">Journey</span></a>
-    <a href="#archive"><span lang="ko">리서치 노트</span><span lang="en">Research notes</span></a>
-    <a href="play/index.html"><span lang="ko">게임 · 행성 8개</span><span lang="en">Play · 8 planets</span></a>
-    <a href="play/green-star/index.html"><span lang="ko">우주 연금술</span><span lang="en">Cosmic Alchemy</span></a>
-    <a href="#about"><span lang="ko">소개</span><span lang="en">About</span></a>
-    <p><span lang="ko">관측에서 질문을, 질문에서 새로운 세계를.</span><span lang="en">From observation, a question. From a question, a new world.</span></p>
-  </nav>
+  <header class="site-header"><div class="px-wrap">
+    <a class="site-brand" href="index.html" aria-label="COSMIC ATLAS"><canvas data-logo aria-hidden="true"></canvas><span class="brand-text">COSMIC ATLAS</span></a>
+    <nav class="site-nav" data-i18n-attr="aria-label" data-ko-aria-label="주요 메뉴" data-en-aria-label="Main menu" aria-label="주요 메뉴">
+      <a href="#archive"><span lang="ko">행성 노트</span><span lang="en">Planet notes</span></a>
+      <a href="play/index.html"><span lang="ko">게임</span><span lang="en">Play</span></a>
+      <a href="practice/index.html"><span lang="ko">소개</span><span lang="en">About</span></a>
+    </nav>
+    <div class="lang-toggle" role="group" aria-label="Language / 언어"><button type="button" data-set-lang="ko" aria-pressed="true">KO</button><button type="button" data-set-lang="en" aria-pressed="false">EN</button></div>
+  </div></header>
 
   <main>
-    <section id="journey" data-i18n-attr="aria-label" data-ko-aria-label="스크롤로 떠나는 우주 탐험" data-en-aria-label="A cosmic journey you scroll through" aria-label="스크롤로 떠나는 우주 탐험">
+    <h1 class="sr">COSMIC ATLAS</h1>
+    <section id="journey" data-i18n-attr="aria-label" data-ko-aria-label="스크롤로 만나는 여덟 천체" data-en-aria-label="Eight worlds, one scroll at a time" aria-label="스크롤로 만나는 여덟 천체">
       <div class="flight" id="flight">
         <canvas id="starfield" class="px" aria-hidden="true"></canvas>
-        <div class="flight-grid" aria-hidden="true"><span class="cross c1">+</span><span class="cross c2">+</span><span class="cross c3">+</span></div>
         <div class="space-world" id="spaceWorld"></div>
-
-        <div class="hero-copy" id="heroCopy">
-          <div class="eyebrow"><canvas class="hero-charm px" id="heroCharm" aria-hidden="true"></canvas><span lang="ko">관측 → 상상 → 플레이</span><span lang="en">Observe → Imagine → Play</span></div>
-          <h1><span lang="ko">우주의 규칙을<br><em>경험</em>으로 바꾸는 일.</span><span lang="en">Turning the rules<br>of space into <em>experience</em>.</span></h1>
-          <div class="hero-description"><span class="horizontal-line"></span><p><span lang="ko">실제 관측에서 출발한 짧은 과학 기사,<br>그 규칙으로 상상한 세계, 직접 해 보는 행성 퍼즐.</span><span lang="en">Short science articles grounded in real observations,<br>worlds imagined from their rules, and a planet puzzle you can play.</span><a class="hero-read" href="#archive"><span lang="ko">노트 8편 열기</span><span lang="en">Open the 8 notes</span></a><a class="hero-read hero-play" href="play/index.html"><span lang="ko">게임 · 행성 8개 플레이</span><span lang="en">Play · 8 planets</span></a></p></div>
+        <div class="stop" id="stop">
+          <p class="stop-label" id="stopLabel"></p>
+          <h2 class="stop-name" id="stopName"></h2>
+          <p class="stop-line" id="stopLine"></p>
+          <div class="stop-actions">
+            <a class="px-btn stop-play" id="stopPlay" href="play/index.html"><span lang="ko">지금 플레이</span><span lang="en">Play now</span></a>
+            <a class="px-btn is-small is-lav" id="stopNote" href="#archive"><span lang="ko">노트 읽기</span><span lang="en">Read the note</span></a>
+            <span class="stop-soon" id="stopSoon" hidden><span lang="ko">게임 준비 중</span><span lang="en">Game coming soon</span></span>
+          </div>
         </div>
-
-        <button class="saturn-caption" id="saturnCaption" data-open="green-star" data-i18n-attr="aria-label" data-ko-aria-label="녹색 백색왜성 연구 노트 보기" data-en-aria-label="Open the green white dwarf note" aria-label="녹색 백색왜성 연구 노트 보기"><span class="caption-line"></span><span><small><span lang="ko">노트 01</span><span lang="en">Note 01</span></small><strong><span lang="ko">녹색 백색왜성</span><span lang="en">A green white dwarf</span></strong><em><span lang="ko">빛의 흡수와 지각</span><span lang="en">Absorbed light and perception</span></em></span></button>
-        <button id="satelliteOne" class="satellite satellite-one" data-open="apep" data-i18n-attr="aria-label" data-ko-aria-label="Apep 먼지 껍질 연구" data-en-aria-label="Apep dust shells note" aria-label="Apep 먼지 껍질 연구"><img id="satelliteOneImage" class="px" src="assets/icon.svg" alt="" width="150" height="150"><span><span lang="ko">노트 04 · Apep</span><span lang="en">Note 04 · Apep</span></span></button>
-        <button id="satelliteTwo" class="satellite satellite-two" data-open="long-pulse" data-i18n-attr="aria-label" data-ko-aria-label="긴 주기 전파 연구" data-en-aria-label="Long-period radio signal note" aria-label="긴 주기 전파 연구"><img id="satelliteTwoImage" class="px" src="assets/icon.svg" alt="" width="160" height="100"><span><span lang="ko">노트 06 · 21분 주기 전파</span><span lang="en">Note 06 · 21-minute signal</span></span></button>
-
-        <div class="observation" id="observation" aria-hidden="true">
-          <span class="eyebrow" id="observationIndex"></span>
-          <div class="observation-tags" id="observationTags"></div>
-          <h2 id="observationTitle"></h2>
-          <p class="observation-ko" id="observationKo"></p>
-          <p class="observation-description" id="observationDescription"></p>
-          <button class="round-link" id="observationOpen"><span lang="ko">이 노트 읽기</span><span lang="en">Read this note</span><span class="arr">→</span></button>
-        </div>
-
-        <div class="journey-rail" id="journeyRail" data-i18n-attr="aria-label" data-ko-aria-label="탐험 지점 선택" data-en-aria-label="Choose a stop on the journey" aria-label="탐험 지점 선택"></div>
-        <div class="flight-footer">
-          <button class="scroll-cue" id="scrollNext"><span class="scroll-cue-arrow">↓</span><span><span lang="ko">스크롤해서 탐험하기</span><span lang="en">Scroll to explore</span><small><span lang="ko">또는 아래에서 노트를 바로 읽을 수 있습니다</span><span lang="en">or read the notes directly below</span></small></span></button>
-          <div class="flight-coordinate"><span class="status-dot"></span> <span id="flightCoordinate"></span><span class="coordinate-divider">/</span><span id="flightCount">1 / 6</span></div>
-        </div>
+        <div class="journey-rail" id="journeyRail" role="group" data-i18n-attr="aria-label" data-ko-aria-label="천체 고르기" data-en-aria-label="Choose a world" aria-label="천체 고르기"></div>
+        <button class="scroll-cue" id="scrollNext" type="button" data-i18n-attr="aria-label" data-ko-aria-label="다음 천체로" data-en-aria-label="Next world" aria-label="다음 천체로"><span aria-hidden="true"></span></button>
         <div class="journey-progress" aria-hidden="true"><i id="journeyProgress"></i></div>
       </div>
     </section>
 
-    <section class="approach" aria-labelledby="approachTitle">
-      <div class="approach-title"><span class="eyebrow"><span lang="ko">읽는 순서</span><span lang="en">How to read</span></span><h2 id="approachTitle"><span lang="ko">읽고, 상상하고,<br>직접 관측하기.</span><span lang="en">Read, imagine,<br>then observe it yourself.</span></h2><a href="practice/index.html"><span lang="ko">COSMIC ATLAS 소개</span><span lang="en">About COSMIC ATLAS</span></a></div>
-      <div class="approach-step"><span><span lang="ko">1 관측</span><span lang="en">1 Observe</span></span><h3><span lang="ko">무엇이 발견됐나</span><span lang="en">What was found</span></h3><p><span lang="ko">연구 발표를 바탕으로 쓴 짧은 과학 기사입니다. 직접 관측한 것과 연구진의 해석을 나눠 적습니다.</span><span lang="en">A short science article based on the published research. What was directly observed is kept apart from the researchers' interpretation.</span></p></div>
-      <div class="approach-step"><span><span lang="ko">2 상상</span><span lang="en">2 Imagine</span></span><h3><span lang="ko">그 규칙으로 어떤 세계를 만들까</span><span lang="en">What world could that rule make</span></h3><p><span lang="ko">관측에서 관계 하나를 골라, 그 관계가 규칙인 SF 세계를 상상합니다.</span><span lang="en">One relationship is taken from the observation and imagined as the rule of an SF world.</span></p></div>
-      <div class="approach-step"><span><span lang="ko">3 플레이</span><span lang="en">3 Play</span></span><h3><span lang="ko">직접 해 보면 무엇을 알게 될까</span><span lang="en">What do you learn by doing it</span></h3><p><span lang="ko">행성마다 1–2분짜리 퍼즐 스테이지가 있습니다. 여덟 행성이 한 게임으로 이어집니다.</span><span lang="en">Each planet has a one-to-two-minute puzzle stage. All eight planets join up as one game.</span></p></div>
-    </section>
-
-    <section id="archive" class="archive-section">
-      <div class="section-topline"><span class="eyebrow"><span lang="ko">리서치 노트</span><span lang="en">Research notes</span></span><span class="eyebrow"><span lang="ko">행성 퍼즐 8개</span><span lang="en">8 planet puzzles</span></span></div>
-      <div class="archive-heading"><h2><span lang="ko">낯선 사실에서,<br><span class="soft">경험할 질문으로.</span></span><span lang="en">From a strange fact<br><span class="soft">to a question you can feel.</span></span></h2><div class="archive-intro"><p><span lang="ko">관측된 사실 하나, 그 사실로 상상한 세계 하나,<br>그리고 직접 해 보는 게임 하나.</span><span lang="en">One observed fact, one world imagined from it,<br>and one game you play yourself.</span></p><span class="collection-count"><span lang="ko">과학 기사 8편 · 행성 퍼즐 8개</span><span lang="en">8 science articles · 8 planet puzzles</span></span></div></div>
-      <div class="atlas-record" id="atlasRecord" aria-live="polite"></div>
-      <div class="archive-toolbar">
-        <div class="filters" role="group" data-i18n-attr="aria-label" data-ko-aria-label="작가적 질문 필터" data-en-aria-label="Filter by question" aria-label="작가적 질문 필터"><button class="filter active" data-filter="all" aria-pressed="true"><span lang="ko">전체</span><span lang="en">All</span> <sup>8</sup></button><button class="filter" data-filter="light" aria-pressed="false"><span lang="ko">지각</span><span lang="en">Perception</span> <sup>2</sup></button><button class="filter" data-filter="matter" aria-pressed="false"><span lang="ko">물질과 몸</span><span lang="en">Matter &amp; body</span> <sup>4</sup></button><button class="filter" data-filter="rhythm" aria-pressed="false"><span lang="ko">관계</span><span lang="en">Relation</span> <sup>2</sup></button><button class="filter saved-filter" data-filter="saved" aria-pressed="false"><span lang="ko">저장</span><span lang="en">Saved</span> <sup id="savedCount">0</sup></button></div>
-        <div class="view-options" role="group" data-i18n-attr="aria-label" data-ko-aria-label="보기 방식" data-en-aria-label="View" aria-label="보기 방식"><span id="resultCount" role="status"></span><button id="gridView" class="view-button active" data-i18n-attr="aria-label" data-ko-aria-label="그리드 보기" data-en-aria-label="Grid view" aria-label="그리드 보기" aria-pressed="true"><svg viewBox="0 0 20 20"><path d="M2 2h6v6H2zM12 2h6v6h-6zM2 12h6v6H2zM12 12h6v6h-6z"/></svg></button><button id="listView" class="view-button" data-i18n-attr="aria-label" data-ko-aria-label="목록 보기" data-en-aria-label="List view" aria-label="목록 보기" aria-pressed="false"><svg viewBox="0 0 20 20"><path d="M2 3h16v2H2zM2 9h16v2H2zM2 15h16v2H2z"/></svg></button></div>
+    <section id="archive" class="archive">
+      <div class="px-wrap">
+        <header class="archive-head">
+          <h2><span lang="ko">행성 노트</span><span lang="en">Planet notes</span></h2>
+          <p><span lang="ko">실제 관측에서 출발한 짧은 과학 노트 여덟 편.</span><span lang="en">Eight short science notes, each starting from a real observation.</span></p>
+        </header>
+        <div id="archiveGrid" class="archive-grid"></div>
       </div>
-      <div id="archiveGrid" class="archive-grid"></div>
-      <div id="emptyState" class="empty-state" hidden><h3><span lang="ko">마음에 남는 연구를 모아보세요.</span><span lang="en">Collect the research that stays with you.</span></h3><p><span lang="ko">연구 카드의 북마크를 누르면 이곳에 저장됩니다.</span><span lang="en">Press the bookmark on a card to keep it here.</span></p><button class="text-button" id="showAll"><span lang="ko">전체 노트 보기</span><span lang="en">Show all notes</span></button></div>
-    </section>
-
-    <section id="about" class="about-section">
-      <span class="eyebrow"><span lang="ko">소개</span><span lang="en">About</span></span>
-      <div class="about-body"><div>
-        <h2><span lang="ko">무엇이 바뀌고,<br>무엇이 남는가.</span><span lang="en">What changes,<br>and what remains.</span></h2>
-        <p><span lang="ko">빛이 달라지면 우리는 같은 것을 어떻게 보게 될까요.<br>물질이 계속 순환한다면 무엇을 보관할 수 있을까요.<br>신호가 둘 사이에서만 생긴다면 기다림은 어떤 경험이 될까요.</span><span lang="en">If light changes, how would we see the same thing?<br>If matter keeps cycling, what could we keep?<br>If a signal exists only between two bodies, what does waiting become?</span></p>
-        <p class="about-note"><span lang="ko">COSMIC ATLAS는 실제 우주 관측에서 관계 하나를 골라, 그 관계를 규칙으로 삼은 SF 세계를 상상하는 아카이브입니다. 노트마다 짧은 과학 기사와 상상한 세계가 있고, 여덟 행성은 한 게임의 스테이지로 이어집니다. 게임은 관측된 관계를 그대로 두고 시간의 빠르기와 크기만 바꿨습니다.</span><span lang="en">COSMIC ATLAS takes one relationship from a real astronomical observation and imagines an SF world that uses it as a rule. Each note has a short science article and an imagined world, and the eight planets join up as stages of one game. The games keep the observed relationship intact and change only the speed of time and the scale.</span></p>
-        <div class="about-links"><a href="practice/index.html"><span lang="ko">COSMIC ATLAS 소개</span><span lang="en">About COSMIC ATLAS</span></a><a href="play/index.html"><span lang="ko">게임 · 행성 8개</span><span lang="en">Play · 8 planets</span></a></div>
-      </div></div>
-      <footer><a class="footer-wordmark" href="#journey">COSMIC ATLAS</a><div class="footer-base"><span><span lang="ko">Sole의 우주 리서치 아카이브<br>관측에서 상상으로, 상상에서 플레이로.</span><span lang="en">Sole's cosmic research archive<br>From observation to imagination to play.</span></span><a href="https://solethemoonwatcher.vercel.app/?lang=ko#work" target="_blank" rel="noopener noreferrer"><span lang="ko">Sole 포트폴리오 ↗</span><span lang="en">Sole portfolio ↗</span></a><a href="#journey"><span lang="ko">처음으로 ↑</span><span lang="en">Back to top ↑</span></a></div></footer>
     </section>
   </main>
 
-  <nav class="dock" data-i18n-attr="aria-label" data-ko-aria-label="주요 탐색" data-en-aria-label="Main navigation" aria-label="주요 탐색"><a href="#journey" class="active" data-section="journey"><span class="dock-dot"></span><span lang="ko">탐험</span><span lang="en">Journey</span></a><a href="#archive" data-section="archive"><span lang="ko">노트</span><span lang="en">Notes</span> <sup>8</sup></a><a href="play/index.html" data-section="play"><span lang="ko">게임</span><span lang="en">Play</span></a><a href="#about" data-section="about"><span lang="ko">소개</span><span lang="en">About</span></a></nav>
-
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <footer class="site-footer"><div class="px-wrap">
+    <span class="wordmark">COSMIC ATLAS</span>
+    <span><span lang="ko">Sole의 우주 리서치 아카이브</span><span lang="en">Sole's cosmic research archive</span></span>
+    <a href="https://solethemoonwatcher.vercel.app/?lang=ko#work" target="_blank" rel="noopener noreferrer"><span lang="ko">Sole 포트폴리오 ↗</span><span lang="en">Sole portfolio ↗</span></a>
+  </div></footer>
 </body>
 </html>

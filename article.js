@@ -1,28 +1,8 @@
 'use strict';
-/* COSMIC ATLAS note pages: save button (bilingual) and the per-planet pixel header art.
+/* COSMIC ATLAS note pages: the per-planet pixel header art.
    Art rules (SITE_SPEC): low-res buffer, one art pixel = --u CSS px, nearest scaling,
    ≤16 colours per scene, steps by 4×4 Bayer dithering or flat colour. Each planet has its own palette and style. */
 (() => {
-  const lang = () => (window.CosmicLang && window.CosmicLang.get() === 'en') ? 'en' : 'ko';
-  const tr = (ko, en) => lang() === 'en' ? en : ko;
-
-  /* ---------- save ---------- */
-  const save = document.querySelector('[data-save-note]');
-  if (save) {
-    const id = save.dataset.saveNote, toast = document.querySelector('.reading-toast'); let saved = new Set(), timer = 0;
-    try { const value = JSON.parse(localStorage.getItem('cosmic-atlas-saved') || '[]'); if (Array.isArray(value)) saved = new Set(value); } catch {}
-    const sync = () => { save.setAttribute('aria-pressed', String(saved.has(id))); save.textContent = saved.has(id) ? tr('저장한 노트', 'Saved') : tr('이 노트 저장', 'Save this note'); };
-    sync();
-    save.addEventListener('click', () => {
-      saved.has(id) ? saved.delete(id) : saved.add(id);
-      let message = saved.has(id) ? tr('노트를 저장했습니다. 아카이브의 저장 필터에서 볼 수 있어요.', 'Note saved. You can find it with the Saved filter in the archive.') : tr('저장한 노트에서 해제했습니다.', 'Removed from saved notes.');
-      try { localStorage.setItem('cosmic-atlas-saved', JSON.stringify([...saved])); } catch { message = tr('현재 방문 중에만 저장됩니다.', 'Saved for this visit only.'); }
-      sync();
-      if (toast) { toast.textContent = message; toast.classList.add('show'); clearTimeout(timer); timer = setTimeout(() => toast.classList.remove('show'), 2600); }
-    });
-    window.addEventListener('cosmic:lang', sync);
-  }
-
   /* ---------- header art ---------- */
   const CP = window.CosmicPixel;
   const arts = document.querySelectorAll('canvas[data-note-art]');

@@ -190,46 +190,126 @@ footer .ghost{font-family:var(--f-body);letter-spacing:0}
 .ttext.g-title{--g1:#fff4c8;--g2:#ffc76a;--g3:#f7843a}
 .ttext.g-name{--g1:#ffffff;--g2:#e4e0ff;--g3:#b9b0f0}
 [hidden]{display:none!important}
+/* ---------- 모바일 배치 (≤760px): 규칙·그림은 그대로, 순서와 여백만 ----------
+   장면+관측 일지를 화면 위에 붙여 두고 바로 아래에 카드가 온다(카드를 고르는 동안 하늘이 보이게).
+   그 아래로 목표 → 넣은 순서 → 결말 도감. 시작 단추는 설명을 읽는 내내 화면 아래에 붙어 있다. */
+@media (max-width:760px){
+  html,body{height:auto;min-height:100%}
+  .wrap{padding:10px 8px 22px;gap:10px;grid-template-columns:minmax(0,1fr)}
+  .frame > .pad{padding:calc(var(--u)*5)}
+  .main,.side{display:contents}
+  .intro{order:0}
+  .titlebar{order:1}
+  .main > section:first-child{order:2;position:sticky;top:0;z-index:6}
+  #result{order:3}
+  #play{order:4}
+  .side > section:first-child{order:5}
+  .wrap > section[aria-label="넣은 순서"]{order:6}
+  .side > .book{order:7}
+  #logPanel{order:8}
+  /* 머리띠: 한 줄로 낮게 */
+  .titlebar .pad{gap:6px 10px;padding-top:calc(var(--u)*3);padding-bottom:calc(var(--u)*3)}
+  .tleft{gap:8px;flex-wrap:nowrap}
+  .tleft .ptx canvas{max-height:30px;width:auto}
+  .tsub{font-size:12px}
+  .tright{gap:6px;margin-left:auto}
+  .chip{font-size:13px}
+  #showIntro{min-height:40px}
+  /* 장면: 화면 높이의 1/4 남짓으로 묶는다 */
+  .scenebox{gap:calc(var(--u)*3)}
+  .scenewin canvas{width:auto;max-width:100%;height:auto;max-height:26vh;max-height:26dvh;margin:0 auto}
+  .tbox{min-height:76px;padding:calc(var(--u)*4) calc(var(--u)*5)}
+  .tbox p{font-size:14.5px;line-height:1.6}
+  .tbox .who{font-size:12px;margin-bottom:2px}
+  /* 카드 */
+  .handhead{margin-bottom:8px}
+  .hcard{min-height:44px}
+  .bar{margin-top:8px}
+  .ghost{min-height:40px;padding:8px 2px;display:inline-flex;align-items:center}
+  .pbtn{min-height:44px}
+  /* 목표 */
+  .goalhint{margin-bottom:8px}
+  .goals{gap:8px}
+  /* 넣은 순서 */
+  .track{gap:6px}
+  .slot{min-height:120px}
+  /* 설명: 시작 단추를 늘 닿는 곳에 */
+  .brief{display:contents}
+  .intro .pad{gap:14px}
+  .intro .btns{position:sticky;bottom:0;z-index:4;margin:0 calc(var(--u)*-5) calc(var(--u)*-5);padding:10px calc(var(--u)*5) calc(10px + env(safe-area-inset-bottom));background:var(--night);box-shadow:0 calc(var(--u)*-1) 0 #2f2475}
+  .intro .btns .pbtn{flex:1 1 auto;justify-content:center;min-height:48px}
+  .intro .btns .small{flex-basis:100%}
+  /* 결과 표: 좁은 화면에서는 한 관측 = 한 묶음(이름 · 목표 · 이번 · 판정 / 까닭) */
+  #result{scroll-margin-top:calc(26vh + 170px)}
+  .obs,.obs tbody{display:block;width:100%}
+  .obs thead{display:none}
+  .obs tr{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:2px 12px;align-items:center;padding:8px 0;border-bottom:1px dashed #3f3192}
+  .obs td{padding:0;border:0;font-size:13.5px}
+  .obs td:nth-child(2),.obs td:nth-child(3),.obs td:nth-child(4){white-space:nowrap}
+  .obs td:nth-child(2)::before{content:"목표 ";font-size:11.5px;color:var(--muted)}
+  .obs td:nth-child(3)::before{content:"이번 ";font-size:11.5px;color:var(--muted)}
+  .obs td.why{grid-column:1 / -1;font-size:12.5px;line-height:1.45}
+  .obs td.why:empty{display:none}
+  .science{padding:calc(var(--u)*4)}
+  textarea{max-width:100%}
+}
+@media (max-width:760px) and (max-height:700px){.scenewin canvas{max-height:24vh;max-height:24dvh}.tbox{min-height:70px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 /* ---------- 사이트 공통 머리띠 + 행성 줄 ---------- */
-header.site-header{display:block;position:relative;z-index:60;background:rgba(7,5,26,.94);border-bottom:3px solid #2f2475;height:auto;min-height:0;padding:0;margin:0;gap:0;box-shadow:none;border-radius:0;width:auto;max-width:none}
+header.site-header{display:block;position:relative;z-index:60;background:rgba(7,5,26,.96);border-bottom:3px solid #2f2475;height:auto;min-height:0;padding:0;margin:0;gap:0;box-shadow:none;border-radius:0;width:auto;max-width:none}
 nav.stage-bar{display:block;height:auto;min-height:0;padding:0;margin:0}
-.site-header .px-wrap{max-width:1140px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:18px;min-height:56px;flex-wrap:wrap}
-.site-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fffbea;font-family:"Pretendard Variable",Pretendard,sans-serif;font-weight:800;font-size:16px;letter-spacing:.14em}
-.site-brand canvas{width:30px;height:30px;image-rendering:pixelated}
-.site-nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
-.site-nav a{font-family:"Pretendard Variable",Pretendard,sans-serif;font-size:14px;font-weight:600;color:#e4e0ff;text-decoration:none;padding:6px 10px;line-height:1.4}
+.site-header .px-wrap{max-width:1140px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:18px;min-height:56px;flex-wrap:nowrap}
+.site-brand{display:flex;align-items:center;gap:10px;min-height:40px;text-decoration:none;color:#fffbea;font-family:"Pretendard Variable",Pretendard,sans-serif;font-weight:800;font-size:16px;letter-spacing:.14em;white-space:nowrap;flex:none}
+.site-brand canvas{width:30px;height:30px;image-rendering:pixelated;flex:none}
+.site-nav{display:flex;gap:4px;flex-wrap:nowrap;margin-left:auto;min-width:0}
+.site-nav a{display:inline-flex;align-items:center;min-height:40px;box-sizing:border-box;font-family:"Pretendard Variable",Pretendard,sans-serif;font-size:14px;font-weight:600;color:#e4e0ff;text-decoration:none;padding:0 10px;line-height:1.2;white-space:nowrap}
 .site-nav a:hover,.site-nav a[aria-current="page"]{color:#07051a;background:#ffd36e}
-.lang-toggle{display:inline-flex;box-shadow:inset 0 0 0 3px #8a7fd6;background:#07051a}
-.lang-toggle button{border:0;background:none;cursor:pointer;font-family:"Pretendard Variable",Pretendard,sans-serif;font-weight:700;font-size:12px;letter-spacing:.08em;color:#b9b0f0;padding:6px 10px;box-shadow:none;min-height:0;line-height:1.4;border-radius:0}
+.lang-toggle{display:inline-flex;flex:none;box-shadow:inset 0 0 0 3px #8a7fd6;background:#07051a}
+.lang-toggle button{border:0;background:none;cursor:pointer;font-family:"Pretendard Variable",Pretendard,sans-serif;font-weight:700;font-size:12px;letter-spacing:.08em;color:#b9b0f0;padding:0 10px;min-width:40px;min-height:40px;height:40px;width:auto;box-shadow:none;line-height:1;border-radius:0;margin:0}
 .lang-toggle button[aria-pressed="true"]{background:#ff8a4c;color:#07051a}
 .stage-bar{position:relative;z-index:59;background:#0e0a2a;border-bottom:2px solid #221a5e}
-.stage-bar .px-wrap{max-width:1140px;margin:0 auto;padding:5px 16px;display:flex;align-items:center;gap:14px;font-family:"Pretendard Variable",Pretendard,sans-serif;font-size:13px;color:#b9b0f0}
-.stage-bar a{color:#e4e0ff;text-decoration:none;padding:3px 8px;font-weight:600}
+.stage-bar .px-wrap{max-width:1140px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:6px;min-height:40px;flex-wrap:nowrap;font-family:"Pretendard Variable",Pretendard,sans-serif;font-size:13px;color:#b9b0f0;white-space:nowrap}
+.stage-bar a{display:inline-flex;align-items:center;justify-content:center;min-height:40px;min-width:40px;box-sizing:border-box;color:#e4e0ff;text-decoration:none;padding:0 9px;font-weight:600;flex:none}
 .stage-bar a:hover{background:#ffd36e;color:#07051a}
-.stage-bar .sb-mid{margin:0 auto;display:flex;gap:8px;align-items:center}
+.stage-bar .sb-mid{margin:0 auto;display:flex;gap:6px;align-items:center;min-width:0;overflow:hidden}
+.stage-bar .sb-title{overflow:hidden;text-overflow:ellipsis}
 .stage-bar b{color:#ffd36e;font-weight:800}
 .stage-bar .dots{display:inline-flex;gap:3px;margin-left:6px}.stage-bar .dots i{width:7px;height:7px;background:#2f2475;display:block}.stage-bar .dots i.on{background:#ffd36e}.stage-bar .dots i.cur{box-shadow:0 0 0 2px #ff8a4c}
-@media (max-width:760px){.site-header .px-wrap{gap:8px;padding-top:6px;padding-bottom:6px}.site-nav{order:3;width:100%;margin-left:0}.site-nav a{padding:4px 8px;font-size:13px}.lang-toggle{margin-left:auto;box-shadow:inset 0 0 0 2px #8a7fd6}
- .stage-bar .px-wrap{flex-wrap:wrap;gap:4px 10px;font-size:12px}.stage-bar .sb-mid{width:100%;order:3;margin:0}.stage-bar .sb-title{display:none}}
+.stage-bar .s{display:none}
+@media (max-width:760px){
+ .site-header .px-wrap{gap:6px;padding:0 8px 0 10px;min-height:44px}
+ .site-brand{font-size:13px;letter-spacing:.1em;gap:7px}.site-brand canvas{width:24px;height:24px}
+ .site-nav{gap:0}.site-nav a{padding:0 8px;font-size:13px}
+ .lang-toggle{box-shadow:inset 0 0 0 2px #8a7fd6}.lang-toggle button{padding:0 6px;min-width:36px;font-size:11px}
+ .stage-bar .px-wrap{padding:0 4px;gap:0;font-size:12.5px}
+ .stage-bar a{padding:0 8px}
+ .stage-bar .sb-title,.stage-bar .dots{display:none}
+ .stage-bar .l{display:none}.stage-bar .s{display:inline}
+}
+@media (max-width:520px){.site-brand .bt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
 html[data-lang="ko"] body [lang="en"]{display:none!important}
 html[data-lang="en"] body [lang="ko"]{display:none!important}
-.en-note{position:relative;z-index:2;max-width:1140px;margin:8px auto 0;padding:0 16px;font-size:13px;color:#a9a1e0}
+.en-note{position:relative;z-index:2;margin:0;padding:4px 12px;font:500 11.5px/1.35 "Pretendard Variable",Pretendard,sans-serif;color:#a9a1e0;background:#0e0a2a;border-bottom:2px solid #221a5e;text-align:center}
+
+/* 사이트판: 시제품 표기와 작가용 기록 단추는 방문자에게 보이지 않는다 */
+body > footer{display:none}
 </style>
 </head>
 <body>
-<header class="site-header"><div class="px-wrap"><a class="site-brand" href="../../index.html"><canvas data-logo aria-hidden="true"></canvas>COSMIC ATLAS</a><nav class="site-nav" aria-label="주요 메뉴"><a href="../../index.html#archive"><span lang="ko">노트</span><span lang="en">Notes</span></a><a href="../index.html" aria-current="page"><span lang="ko">게임</span><span lang="en">Play</span></a><a href="../green-star/index.html"><span lang="ko">우주 연금술</span><span lang="en">Cosmic Alchemy</span></a><a href="../../practice/index.html"><span lang="ko">소개</span><span lang="en">About</span></a></nav><div class="lang-toggle" role="group" aria-label="Language / 언어"><button type="button" data-set-lang="ko" aria-pressed="true">KO</button><button type="button" data-set-lang="en" aria-pressed="false">EN</button></div></div></header>
-<nav class="stage-bar" aria-label="행성 이동"><div class="px-wrap"><a href="../index.html"><span lang="ko">← 행성 목록</span><span lang="en">← All planets</span></a><span class="sb-mid"><b>STAGE 01</b><span>/ 08</span><span class="sb-title">· 모래 하늘</span><span class="dots"><i data-d="sand-sky" class=cur></i><i data-d="green-star"></i><i data-d="apep"></i><i data-d="iron-rain"></i><i data-d="carbon-world"></i><i data-d="salt-clouds"></i><i data-d="janus"></i><i data-d="long-pulse"></i></span></span><a href="../../notes/sand-cycle/index.html"><span lang="ko">이 행성의 노트</span><span lang="en">Planet note</span></a><a href="../green-star/index.html" data-next><span lang="ko">다음 행성 →</span><span lang="en">Next planet →</span></a></div></nav>
-<p class="en-note" lang="en">This puzzle’s text is in Korean for now; goals and cards are drawn as pictures.</p>
+<header class="site-header"><div class="px-wrap"><a class="site-brand" href="../../index.html" aria-label="COSMIC ATLAS"><canvas data-logo aria-hidden="true"></canvas><span class="bt">COSMIC ATLAS</span></a><nav class="site-nav" aria-label="주요 메뉴"><a href="../../index.html#archive"><span lang="ko">행성 노트</span><span lang="en">Notes</span></a><a href="../index.html" aria-current="page"><span lang="ko">게임</span><span lang="en">Play</span></a><a href="../../practice/index.html"><span lang="ko">소개</span><span lang="en">About</span></a></nav><div class="lang-toggle" role="group" aria-label="Language / 언어"><button type="button" data-set-lang="ko" aria-pressed="true">KO</button><button type="button" data-set-lang="en" aria-pressed="false">EN</button></div></div></header>
+<nav class="stage-bar" aria-label="행성 이동"><div class="px-wrap"><a href="../index.html"><span lang="ko"><span class="l">← 행성 목록</span><span class="s">← 목록</span></span><span lang="en"><span class="l">← All planets</span><span class="s">← List</span></span></a><span class="sb-mid"><b>STAGE 01</b><span class="sb-title">· 모래 하늘</span><span class="dots"><i data-d="sand-sky" class=cur></i><i data-d="green-star"></i></span></span><a href="../../notes/sand-cycle/index.html"><span lang="ko"><span class="l">이 행성의 노트</span><span class="s">노트</span></span><span lang="en"><span class="l">Planet note</span><span class="s">Note</span></span></a><a href="../green-star/index.html" data-next><span lang="ko"><span class="l">다음 행성 →</span><span class="s">다음 →</span></span><span lang="en"><span class="l">Next planet →</span><span class="s">Next →</span></span></a></div></nav>
+<p class="en-note" lang="en">Game text is in Korean for now.</p>
 <script>
 (function(){
   var K='cosmic-atlas-lang', r=document.documentElement, l=null;
   try { l=localStorage.getItem(K); } catch(e){}
   if (l!=='ko' && l!=='en') l=(navigator.language||'ko').toLowerCase().indexOf('ko')===0?'ko':'en';
   function ap(){ r.setAttribute('data-lang', l); document.querySelectorAll('.lang-toggle [data-set-lang]').forEach(function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-set-lang')===l)); }); }
-  ap();
-  document.addEventListener('click', function(e){ var b=e.target.closest && e.target.closest('.lang-toggle [data-set-lang]'); if(!b) return; l=b.getAttribute('data-set-lang'); try { localStorage.setItem(K, l); } catch(err){} ap(); });
+  /* 머리띠 높이를 게임에 알려 준다: 게임은 100dvh - var(--ca-top) 로 높이를 잡는다 */
+  function top(){ var h=0; document.querySelectorAll('header.site-header,nav.stage-bar,p.en-note').forEach(function(e){ h+=e.getBoundingClientRect().height; }); r.style.setProperty('--ca-top', Math.round(h)+'px'); }
+  ap(); top(); window.addEventListener('resize', top); window.addEventListener('orientationchange', top); window.addEventListener('load', top);
+  document.addEventListener('click', function(e){ var b=e.target.closest && e.target.closest('.lang-toggle [data-set-lang]'); if(!b) return; l=b.getAttribute('data-set-lang'); try { localStorage.setItem(K, l); } catch(err){} ap(); top(); window.dispatchEvent(new Event('resize')); });
   var B=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(function(v){return (v+.5)/16;}), bay=function(x,y){return B[((y&3)<<2)|(x&3)];};
   document.querySelectorAll('canvas[data-logo]').forEach(function(cv){
     cv.width=cv.height=12; var g=cv.getContext('2d');
@@ -240,6 +320,7 @@ html[data-lang="en"] body [lang="ko"]{display:none!important}
   var PK='cosmic-atlas-progress-v1', ME="sand-sky", NEXT="../green-star/index.html";
   function rd(){ try { return JSON.parse(localStorage.getItem(PK)||'{}')||{}; } catch(e){ return {}; } }
   function wr(p){ try { localStorage.setItem(PK, JSON.stringify(p)); } catch(e){} }
+  var OPENED=true; if(!OPENED) return;
   var p=rd(); p[ME]=p[ME]||{}; p[ME].visited=true; wr(p); paint();
   function paint(){ var q=rd(); document.querySelectorAll('.stage-bar .dots i').forEach(function(i){ var d=i.getAttribute('data-d'); i.classList.toggle('on', !!(q[d]&&q[d].cleared)); }); }
   function cleared(){ var q=rd(); if(q[ME]&&q[ME].cleared) return; q[ME].cleared=true; q[ME].at=Date.now(); wr(q); paint(); }
@@ -247,7 +328,7 @@ html[data-lang="en"] body [lang="ko"]{display:none!important}
     var els=document.querySelectorAll('button,a,div,span,h2,h3,p'); for (var i=0;i<els.length;i++){ var t=els[i].textContent||''; if(t.length<40 && /성공\s*·\s*다음 행성/.test(t) && els[i].offsetParent!==null) return cleared(); } }
   var mo=new MutationObserver(function(){ clearTimeout(mo._t); mo._t=setTimeout(scan,120); });
   document.addEventListener('DOMContentLoaded', function(){ mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden','style']}); scan(); });
-  document.addEventListener('click', function(e){ var b=e.target.closest&&e.target.closest('button,a'); if(!b||b.closest('.stage-bar')||b.closest('.site-header'))return; var t=(b.textContent||'').trim(); if(t.length<30 && /다음 행성/.test(t)){ e.preventDefault(); e.stopPropagation(); cleared(); location.href=NEXT; } }, true);
+  document.addEventListener('click', function(e){ var b=e.target.closest&&e.target.closest('button,a'); if(!b||b.closest('.stage-bar')||b.closest('.site-header'))return; var t=(b.textContent||'').trim(); if(b.id==='next' || (t.length<30 && /다음 행성/.test(t))){ e.preventDefault(); e.stopPropagation(); cleared(); location.href=NEXT; } }, true);
 })();
 </script>
 

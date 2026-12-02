@@ -27,7 +27,7 @@ button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 canvas.px,img.px{image-rendering:pixelated;image-rendering:crisp-edges}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-#sky{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:0;pointer-events:none;opacity:.82}
+#sky{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:0;pointer-events:none}
 /* 규칙 6: 하늘 바로 위에 놓이는 글은 픽셀 외곽선을 두른다 */
 .px-outline,.px-page .lede,.px-page .px-label,.px-page .hub-rec>span,.px-page .hub-foot{text-shadow:1px 1px 0 var(--ink),-1px 1px 0 var(--ink),1px -1px 0 var(--ink),-1px -1px 0 var(--ink),0 2px 0 var(--ink)}
 .px-page{position:relative;z-index:1}
@@ -76,7 +76,8 @@ html[data-lang="en"] body [lang="ko"]{display:none!important}
 .lang-toggle{display:inline-flex;box-shadow:inset 0 0 0 var(--u) var(--lav);background:var(--ink)}
 .lang-toggle button{border:0;background:none;cursor:pointer;font-family:var(--f-pix);font-size:13px;letter-spacing:.08em;color:var(--lav-2);padding:6px 10px}
 .lang-toggle button[aria-pressed="true"]{background:var(--accent-2);color:var(--ink)}
-@media (max-width:760px){.site-header .px-wrap{gap:8px;padding-top:6px;padding-bottom:6px}.site-nav{order:3;width:100%;margin-left:0}.site-nav a{padding:4px 8px;font-size:13px}.lang-toggle{margin-left:auto}}
+/* 모바일: 로고 · 메뉴 3개 · KO/EN이 한 줄에 들어온다 (글자 상표는 숨기고 작은 행성 로고만) */
+@media (max-width:760px){.site-header .px-wrap{gap:4px 6px;padding:5px 10px;min-height:50px}.site-brand{font-size:0;letter-spacing:0;gap:0}.site-brand .brand-text{display:none}.site-brand canvas{width:28px;height:28px}.site-nav{margin-left:auto;flex-wrap:nowrap;gap:0}.site-nav a{padding:8px 7px;font-size:13.5px;white-space:nowrap}.lang-toggle{margin-left:2px}.lang-toggle button{padding:7px 7px;font-size:12px}}
 
 /* 공통 바닥글 */
 .site-footer{position:relative;z-index:1;margin-top:48px;border-top:var(--u) solid var(--violet);background:rgba(7,5,26,.9)}

@@ -1,56 +1,66 @@
-/* 게임 목록(play/index.html) — '별 지도': 행성 카드 8장이 밤하늘 위에 떠 있고, 썸네일 둘레에 십자 반짝이. 공통 틀 pixel.css 위에 얹는다. */
-.play-hub{padding-top:calc(var(--u)*10)}
-.hub-hero{max-width:44em;margin-bottom:calc(var(--u)*10)}
-.hub-hero h1{font-size:clamp(30px,4.4vw,48px);margin:6px 0 14px}
-.hub-hero .lede{font-size:clamp(15px,1.5vw,18px);line-height:1.7;color:var(--lav-3);margin:0 0 18px}
-.hub-rec{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:0;font-size:14px;color:var(--lav-2)}
+/* 게임 로비(play/index.html): 오늘의 우주 한 줄 → 열린 행성(큰 카드, 바로 플레이) → 곧 열리는 행성. 공통 틀 pixel.css 위에 얹는다. */
+.play-hub{padding-top:calc(var(--u)*8);padding-bottom:calc(var(--u)*10);gap:calc(var(--u)*10)}
 
-/* 별 지도: 2열 격자, 카드 사이를 점선 궤도가 잇는다 */
-.planet-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(var(--u)*5);position:relative}
-.planet-list::before{content:"";position:absolute;left:calc(50% - var(--u)/2);top:calc(var(--u)*6);bottom:calc(var(--u)*6);width:var(--u);background:repeating-linear-gradient(180deg,var(--violet-3) 0 var(--u),transparent var(--u) calc(var(--u)*4));opacity:.6;pointer-events:none}
-.planet{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;background:var(--night);box-shadow:inset 0 0 0 var(--u) var(--violet),0 0 0 var(--u) var(--ink)}
-.planet:hover,.planet:focus-within{box-shadow:inset 0 0 0 var(--u) var(--accent),0 0 0 var(--u) var(--ink)}
-.planet-link{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;gap:4px 18px;align-items:center;padding:calc(var(--u)*6);text-decoration:none;color:var(--paper);min-width:0}
+/* 오늘의 우주 한 줄 */
+.today{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;padding:12px 16px;background:var(--night);color:var(--lav-3);text-decoration:none;font-size:15px;line-height:1.6}
+.today b{font-size:12.5px;font-weight:800;letter-spacing:.04em;color:var(--ink);background:var(--accent-2);padding:2px 8px;white-space:nowrap}
+.today span{flex:1 1 16em;min-width:0;color:var(--paper);font-weight:600}
+.today i{font-style:normal;font-size:13.5px;font-weight:700;color:var(--accent);white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
+.today:hover{background:var(--deep)}
 
-/* 썸네일 + 둘레 반짝이 (CSS 픽셀 십자, steps로 깜박임) */
-.pl-art-wrap{position:relative;grid-row:1/3;width:calc(var(--u)*40);height:calc(var(--u)*40);background:#0a0720;box-shadow:inset 0 0 0 var(--u) var(--deep)}
-.pl-art{display:block;width:100%!important;height:100%!important;image-rendering:pixelated;image-rendering:crisp-edges}
-.pl-art-wrap::before,.pl-art-wrap::after{content:"";position:absolute;width:var(--u);height:var(--u);background:var(--lav-3);box-shadow:var(--u) 0 0 var(--lav),calc(var(--u)*-1) 0 0 var(--lav),0 var(--u) 0 var(--lav),0 calc(var(--u)*-1) 0 var(--lav);animation:pl-twinkle 2.8s steps(1) infinite;pointer-events:none}
-.pl-art-wrap::before{left:calc(var(--u)*4);top:calc(var(--u)*5)}
-.pl-art-wrap::after{right:calc(var(--u)*5);bottom:calc(var(--u)*6);animation-delay:-1.3s;animation-duration:3.6s}
-.pl-no{position:absolute;left:0;top:0;transform:translate(calc(var(--u)*-2),calc(var(--u)*-2));font-family:var(--f-pix);font-size:13px;line-height:1;letter-spacing:.06em;color:var(--ink);background:var(--accent);padding:3px 6px;z-index:1}
-@keyframes pl-twinkle{0%,38%{opacity:0}40%,60%{opacity:1}62%,100%{opacity:0}}
-.planet.is-done .pl-art-wrap::before,.planet.is-done .pl-art-wrap::after{background:var(--accent-l);box-shadow:var(--u) 0 0 var(--accent),calc(var(--u)*-1) 0 0 var(--accent),0 var(--u) 0 var(--accent),0 calc(var(--u)*-1) 0 var(--accent)}
+.hub-hero{display:grid;gap:12px}
+.hub-hero h1{font-size:clamp(28px,4.2vw,46px)}
+.hub-rec{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;margin:0;font-size:14.5px;color:var(--lav-3);min-height:24px}
+.hub-count b{color:var(--accent);margin-right:10px;font-weight:800}
+.hub-next{color:var(--accent);font-weight:700;text-underline-offset:4px;padding:6px 0}
+.hub-all{color:var(--lav-2)}
 
-.pl-text{display:grid;gap:4px;min-width:0;grid-column:2}
-.pl-planet{font-family:var(--f-pix);font-size:12.5px;letter-spacing:.08em;color:var(--muted)}
-.pl-title{font-size:19px;font-weight:800;line-height:1.25}
-.pl-line{font-size:14px;color:var(--lav-3);line-height:1.55}
-.pl-how{font-size:12.5px;color:var(--muted)}
+/* 열린 행성: 큰 썸네일 카드 */
+.open-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(var(--u)*6)}
+.game{display:grid;grid-template-rows:auto 1fr;background:var(--night);min-width:0}
+.game-art{position:relative;display:block;aspect-ratio:16/9;background:#0a0720;overflow:hidden}
+.game-art .pl-art{position:absolute;left:50%;top:50%;height:100%!important;width:auto!important;aspect-ratio:1;transform:translate(-50%,-50%)}
+.pl-art{display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+.game-art .pl-state{position:absolute;left:0;top:0}
+.game:hover .game-art .pl-art{transform:translate(-50%,-50%) scale(1.04)}
+.game-body{display:grid;gap:8px;padding:calc(var(--u)*7);align-content:start}
+.pl-planet{font-family:var(--f-pix);font-size:12.5px;letter-spacing:.08em;color:var(--muted);margin:0}
+.pl-title{font-size:clamp(21px,2.4vw,26px);font-weight:800;line-height:1.25;color:var(--paper)}
+.pl-tease{font-size:16px;font-weight:700;line-height:1.5;color:var(--accent)}
+.pl-line{font-size:14.5px;color:var(--lav-3);line-height:1.6}
+.game-go{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:8px}
+.game-go .px-btn{font-size:18px;padding:14px 26px;min-height:52px}
+.pl-note{font-size:14px;font-weight:700;color:var(--lav-2);text-underline-offset:4px;padding:10px 0}
+.pl-note:hover{color:var(--accent)}
 
-/* 상태: 아직(흐린 테두리) · 하는 중(주황) · ★ 완성(노랑 채움) */
-.pl-state{grid-column:2;justify-self:start;font-family:var(--f-pix);font-size:12px;letter-spacing:.06em;padding:3px 10px;margin-top:6px;background:var(--ink);color:var(--muted);box-shadow:inset 0 0 0 1px var(--violet-3);white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
-.pl-state::before{content:"";width:calc(var(--u)*2);height:calc(var(--u)*2);background:var(--violet-3)}
-.planet.is-seen .pl-state{color:var(--accent-2);box-shadow:inset 0 0 0 1px var(--accent-2)}
-.planet.is-seen .pl-state::before{background:var(--accent-2);animation:px-blink 1.4s steps(1) infinite}
-@keyframes px-blink{50%{opacity:.25}}
-.planet.is-done .pl-state{background:var(--accent);color:var(--ink);box-shadow:none;font-weight:700}
-.planet.is-done .pl-state::before{background:var(--ink)}
-.planet.is-done{box-shadow:inset 0 0 0 var(--u) var(--accent-d),0 0 0 var(--u) var(--ink)}
+/* 상태 배지: 새 게임 · 하는 중 · ★ 완성 · 준비 중 */
+.pl-state{font-size:12.5px;font-weight:800;letter-spacing:.02em;line-height:1;padding:7px 10px;background:var(--accent-2);color:var(--ink);white-space:nowrap}
+.game.is-seen .pl-state{background:var(--lav-3)}
+.game.is-done .pl-state{background:var(--accent)}
 
-.pl-note{align-self:start;margin:calc(var(--u)*6) calc(var(--u)*6) 0 0;font-size:13px;color:var(--lav-2);text-decoration:none;padding:5px 10px;box-shadow:inset 0 0 0 1px var(--violet-3);position:relative;z-index:1;white-space:nowrap}
-.pl-note:hover{background:var(--gold);color:var(--ink)}
-.hub-foot{margin:calc(var(--u)*8) 0 0;font-size:13px;color:var(--muted)}
+/* 곧 열리는 행성 */
+.soon{display:grid;gap:8px}
+.soon h2{font-size:clamp(19px,2.2vw,24px);font-weight:800;color:var(--paper)}
+.soon-sub{font-size:14.5px;color:var(--muted);margin-bottom:8px}
+.soon-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(var(--u)*4)}
+.soon-card{min-width:0}
+.soon-card a{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;height:100%;padding:14px;background:rgba(14,10,42,.6);color:var(--paper);text-decoration:none}
+.soon-card a:hover{background:var(--night)}
+.soon-art{width:72px;height:72px;background:#0a0720;overflow:hidden;opacity:.55}
+.soon-card a:hover .soon-art{opacity:.9}
+.soon-art .pl-art{width:100%!important;height:100%!important}
+.soon-text{display:grid;gap:5px;min-width:0}
+.soon-q{font-size:15.5px;font-weight:700;line-height:1.45;color:var(--lav-3)}
+.soon-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:2px}
+.soon-card .pl-state{background:transparent;color:var(--lav-2);box-shadow:inset 0 0 0 1px var(--violet-3);font-weight:700;padding:5px 8px}
+.soon-read{font-size:12.5px;font-weight:700;color:var(--accent)}
+.hub-foot{margin:0;font-size:13px;color:var(--muted)}
 
-@media (max-width:900px){
-  .planet-list{grid-template-columns:1fr}
-  .planet-list::before{display:none}
-}
+@media (max-width:1000px){.soon-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:760px){
-  .planet{grid-template-columns:1fr}
-  .planet-link{grid-template-columns:auto minmax(0,1fr);gap:4px 14px;padding:calc(var(--u)*6) calc(var(--u)*5)}
-  .pl-art-wrap{width:calc(var(--u)*40);height:calc(var(--u)*40)}
-  .pl-title{font-size:17px}
-  .pl-note{position:absolute;right:calc(var(--u)*5);bottom:calc(var(--u)*6);margin:0}
+  .open-list,.soon-list{grid-template-columns:1fr}
+  .game-body{padding:16px}
+  .game-go .px-btn{flex:1 1 100%;justify-content:center}
+  .today{padding:12px 14px}
 }
-@media (prefers-reduced-motion:reduce){.pl-art-wrap::before,.pl-art-wrap::after,.planet.is-seen .pl-state::before{animation:none;opacity:.7}}
+@media (prefers-reduced-motion:reduce){.game:hover .game-art .pl-art{transform:translate(-50%,-50%)}}

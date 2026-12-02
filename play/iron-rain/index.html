@@ -1,142 +1,76 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko" data-site="1">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>철의 저녁 · STAGE 04 — COSMIC ATLAS</title>
+<title>철의 저녁 · 준비 중 — COSMIC ATLAS</title>
 <link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
 <style>
-@font-face{font-family:"Pretendard Variable";font-weight:45 920;font-style:normal;font-display:swap;src:url("../../assets/fonts/PretendardVariable.woff2") format("woff2-variations"),url("../../assets/fonts/PretendardVariable.woff2") format("woff2")}
-:root{
-  --ink:#0b0820; --night:#120d30; --deep:#1a1442; --violet:#2f2475; --lav:#8a7fd6; --lav2:#b9b0f0; --lav3:#e4e0ff; --paper:#fffbea;
-  --gold:#ffd36e; --ember:#ff8a4c; --rose:#ff5fa2; --gray:#8b8798; --blue:#8fb8ff;
-  --f:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
-  color-scheme:dark;
-}
-*{box-sizing:border-box}
-html,body{margin:0;min-height:100%}
-body{background:radial-gradient(120% 80% at 50% 0%,#1f1650 0%,var(--night) 55%,var(--ink) 100%) fixed;color:var(--paper);font-family:var(--f);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
-canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
-button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
-button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.app{max-width:1180px;margin:0 auto;padding:10px 12px 24px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:34px}
-.ttl{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
-.ttl b{color:var(--ember);font-weight:800;font-size:13px;letter-spacing:.06em}
-.ttl h1{margin:0;font-size:17px;font-weight:800}
-.ttl .p{color:var(--lav2);font-size:13px}
-.chips{display:flex;align-items:center;gap:6px}
-.chip{font-size:13px;padding:4px 9px;border-radius:999px;background:rgba(138,127,214,.16);color:var(--lav3);white-space:nowrap}
-.chip b{color:var(--gold)}
-.chip.gonext{background:var(--gold);color:#2a1400;font-weight:800;display:none}
-.chip.gonext.on{display:inline-block;animation:glow 1.2s ease-in-out infinite alternate}
-@keyframes glow{from{box-shadow:0 0 0 0 rgba(255,211,110,.0)}to{box-shadow:0 0 18px 2px rgba(255,211,110,.55)}}
-@media (max-width:520px){.ttl .p{display:none}}
-.say{margin:6px 2px 8px;min-height:24px;font-size:16px;font-weight:600;color:var(--lav3)}
-.say.ok{color:var(--gold)}.say.bad{color:#ffb0d0}.say.gray{color:var(--gray)}
-
-.main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
-@media (max-width:900px){.main{grid-template-columns:1fr;gap:10px}}
-
-.stage{position:relative;width:100%;max-width:768px;aspect-ratio:3/2;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:6px;overflow:hidden;background:#000}
-.stage canvas{width:100%;height:100%;cursor:crosshair}
-.lbl{position:absolute;font-size:12px;font-weight:700;pointer-events:none;white-space:nowrap;text-shadow:0 1px 0 #000a,0 0 6px #0008}
-.lbl.eve{color:var(--blue)}.lbl.mor{color:#ffb0a0}.lbl.day{color:#ffe9a0}.lbl.nite{color:var(--lav2)}
-.flash{position:absolute;top:0;bottom:0;width:7.3%;pointer-events:none;opacity:0;background:rgba(255,95,162,.45);transition:opacity .2s}
-.flash.on{opacity:1;animation:blink .35s steps(2) 4}
-@keyframes blink{50%{opacity:0}}
-
-.tools{display:grid;gap:10px}
-.pal{display:flex;gap:6px;flex-wrap:wrap}
-.pal button{display:flex;align-items:center;gap:7px;padding:7px 10px;border-radius:10px;background:rgba(138,127,214,.14);font-size:14px;font-weight:700;color:var(--lav3)}
-.pal button.on{background:rgba(255,211,110,.22);color:var(--paper);box-shadow:inset 0 0 0 2px var(--gold)}
-.sw{width:16px;height:16px;border-radius:3px;image-rendering:pixelated}
-.pal small{font-weight:600;color:var(--lav2);font-size:11px}
-.dial{display:grid;grid-template-columns:64px 1fr 76px;align-items:center;gap:8px;font-size:13px;color:var(--lav2)}
-.dial b{color:var(--paper);font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
-input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:26px;background:transparent;margin:0}
-input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,#2f2475,#8a7fd6)}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-7px;border-radius:4px;background:var(--gold);box-shadow:0 2px 0 #7a5a00}
-input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:linear-gradient(90deg,#2f2475,#8a7fd6)}
-input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:4px;background:var(--gold)}
-#wind::-webkit-slider-runnable-track{background:linear-gradient(90deg,#8b8798,#8fb8ff)}
-#temp::-webkit-slider-runnable-track{background:linear-gradient(90deg,#3a2a90,#ff8a4c)}
-
-.obs{display:flex;align-items:center;gap:10px}
-.obs button{flex:1;padding:12px;border-radius:12px;background:var(--ember);color:#2a1400;font-weight:800;font-size:16px}
-.obs button.pulse{animation:glow 1s ease-in-out infinite alternate}
-.obs button:disabled{opacity:.5;cursor:default}
-#lanes{width:100%;max-width:300px;aspect-ratio:300/96;border-radius:6px;background:rgba(0,0,0,.25)}
-.ends{display:flex;gap:4px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--lav2)}
-.ends i{display:inline-block;width:14px;height:14px;border-radius:3px;background:rgba(138,127,214,.18);font-style:normal;text-align:center;line-height:14px;font-size:9px;color:var(--gray)}
-.ends i.ok{background:var(--gold);color:#2a1400}.ends i.bad{background:var(--rose);color:#fff}.ends i.gray{background:var(--gray);color:#fff}
-.result{display:none;margin-top:4px;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.28);font-size:14px;color:var(--lav3)}
-.result.on{display:block}
-.result .nm{font-weight:800;font-size:15px;color:var(--paper)}
-.result .sci{margin-top:4px;font-size:12px;color:var(--lav2)}
-.result .row{display:flex;gap:8px;margin-top:8px}
-.result .row button{padding:8px 12px;border-radius:10px;background:rgba(138,127,214,.25);font-weight:700}
-.result .row button.pri{background:var(--gold);color:#2a1400}
-.foot{margin-top:14px;font-size:12px;color:var(--gray)}
-.foot details{margin-top:6px}.foot summary{cursor:pointer;color:var(--lav2)}
+@font-face{font-family:"Pretendard Variable";src:url("../../assets/fonts/PretendardVariable.woff2") format("woff2");font-weight:45 920;font-display:swap}
+*{box-sizing:border-box}html,body{margin:0}
+body{min-height:100vh;min-height:100dvh;background:#1b1446;color:#e4e0ff;font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;-webkit-text-size-adjust:100%}
+.soon{max-width:520px;margin:0 auto;padding:56px 20px 64px;text-align:center}
+.soon canvas{width:144px;height:144px;image-rendering:pixelated;display:block;margin:0 auto 22px}
+.soon .k{font-size:12px;font-weight:700;letter-spacing:.14em;color:#ffd36e;margin:0 0 8px}
+.soon h1{font-size:28px;line-height:1.2;margin:0 0 12px;color:#fffbea;font-weight:800}
+.soon p{font-size:15.5px;line-height:1.65;margin:0 0 26px;color:#b9b0f0}
+.soon .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.soon .btns a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;font-size:15px;font-weight:800;text-decoration:none;background:#ffd36e;color:#07051a;box-shadow:inset -3px -3px 0 #c98a2e}
+.soon .btns a.sec{background:#33287c;color:#fffbea;box-shadow:inset -3px -3px 0 #221a5e}
+.soon .btns a:hover{filter:brightness(1.08)}
+@media (max-width:520px){.soon{padding:36px 18px 48px}.soon canvas{width:120px;height:120px}.soon h1{font-size:24px}.soon .btns a{flex:1 1 140px}}
 
 /* ---------- 사이트 공통 머리띠 + 행성 줄 ---------- */
-header.site-header{display:block;position:relative;z-index:60;background:rgba(7,5,26,.94);border-bottom:3px solid #2f2475;height:auto;min-height:0;padding:0;margin:0;gap:0;box-shadow:none;border-radius:0;width:auto;max-width:none}
+header.site-header{display:block;position:relative;z-index:60;background:rgba(7,5,26,.96);border-bottom:3px solid #2f2475;height:auto;min-height:0;padding:0;margin:0;gap:0;box-shadow:none;border-radius:0;width:auto;max-width:none}
 nav.stage-bar{display:block;height:auto;min-height:0;padding:0;margin:0}
-.site-header .px-wrap{max-width:1140px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:18px;min-height:56px;flex-wrap:wrap}
-.site-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fffbea;font-family:"Pretendard Variable",Pretendard,sans-serif;font-weight:800;font-size:16px;letter-spacing:.14em}
-.site-brand canvas{width:30px;height:30px;image-rendering:pixelated}
-.site-nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
-.site-nav a{font-family:"Pretendard Variable",Pretendard,sans-serif;font-size:14px;font-weight:600;color:#e4e0ff;text-decoration:none;padding:6px 10px;line-height:1.4}
+.site-header .px-wrap{max-width:1140px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:18px;min-height:56px;flex-wrap:nowrap}
+.site-brand{display:flex;align-items:center;gap:10px;min-height:40px;text-decoration:none;color:#fffbea;font-family:"Pretendard Variable",Pretendard,sans-serif;font-weight:800;font-size:16px;letter-spacing:.14em;white-space:nowrap;flex:none}
+.site-brand canvas{width:30px;height:30px;image-rendering:pixelated;flex:none}
+.site-nav{display:flex;gap:4px;flex-wrap:nowrap;margin-left:auto;min-width:0}
+.site-nav a{display:inline-flex;align-items:center;min-height:40px;box-sizing:border-box;font-family:"Pretendard Variable",Pretendard,sans-serif;font-size:14px;font-weight:600;color:#e4e0ff;text-decoration:none;padding:0 10px;line-height:1.2;white-space:nowrap}
 .site-nav a:hover,.site-nav a[aria-current="page"]{color:#07051a;background:#ffd36e}
-.lang-toggle{display:inline-flex;box-shadow:inset 0 0 0 3px #8a7fd6;background:#07051a}
-.lang-toggle button{border:0;background:none;cursor:pointer;font-family:"Pretendard Variable",Pretendard,sans-serif;font-weight:700;font-size:12px;letter-spacing:.08em;color:#b9b0f0;padding:6px 10px;box-shadow:none;min-height:0;line-height:1.4;border-radius:0}
+.lang-toggle{display:inline-flex;flex:none;box-shadow:inset 0 0 0 3px #8a7fd6;background:#07051a}
+.lang-toggle button{border:0;background:none;cursor:pointer;font-family:"Pretendard Variable",Pretendard,sans-serif;font-weight:700;font-size:12px;letter-spacing:.08em;color:#b9b0f0;padding:0 10px;min-width:40px;min-height:40px;height:40px;width:auto;box-shadow:none;line-height:1;border-radius:0;margin:0}
 .lang-toggle button[aria-pressed="true"]{background:#ff8a4c;color:#07051a}
 .stage-bar{position:relative;z-index:59;background:#0e0a2a;border-bottom:2px solid #221a5e}
-.stage-bar .px-wrap{max-width:1140px;margin:0 auto;padding:5px 16px;display:flex;align-items:center;gap:14px;font-family:"Pretendard Variable",Pretendard,sans-serif;font-size:13px;color:#b9b0f0}
-.stage-bar a{color:#e4e0ff;text-decoration:none;padding:3px 8px;font-weight:600}
+.stage-bar .px-wrap{max-width:1140px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:6px;min-height:40px;flex-wrap:nowrap;font-family:"Pretendard Variable",Pretendard,sans-serif;font-size:13px;color:#b9b0f0;white-space:nowrap}
+.stage-bar a{display:inline-flex;align-items:center;justify-content:center;min-height:40px;min-width:40px;box-sizing:border-box;color:#e4e0ff;text-decoration:none;padding:0 9px;font-weight:600;flex:none}
 .stage-bar a:hover{background:#ffd36e;color:#07051a}
-.stage-bar .sb-mid{margin:0 auto;display:flex;gap:8px;align-items:center}
+.stage-bar .sb-mid{margin:0 auto;display:flex;gap:6px;align-items:center;min-width:0;overflow:hidden}
+.stage-bar .sb-title{overflow:hidden;text-overflow:ellipsis}
 .stage-bar b{color:#ffd36e;font-weight:800}
 .stage-bar .dots{display:inline-flex;gap:3px;margin-left:6px}.stage-bar .dots i{width:7px;height:7px;background:#2f2475;display:block}.stage-bar .dots i.on{background:#ffd36e}.stage-bar .dots i.cur{box-shadow:0 0 0 2px #ff8a4c}
-@media (max-width:760px){.site-header .px-wrap{gap:8px;padding-top:6px;padding-bottom:6px}.site-nav{order:3;width:100%;margin-left:0}.site-nav a{padding:4px 8px;font-size:13px}.lang-toggle{margin-left:auto;box-shadow:inset 0 0 0 2px #8a7fd6}
- .stage-bar .px-wrap{flex-wrap:wrap;gap:4px 10px;font-size:12px}.stage-bar .sb-mid{width:100%;order:3;margin:0}.stage-bar .sb-title{display:none}}
+.stage-bar .s{display:none}
+@media (max-width:760px){
+ .site-header .px-wrap{gap:6px;padding:0 8px 0 10px;min-height:44px}
+ .site-brand{font-size:13px;letter-spacing:.1em;gap:7px}.site-brand canvas{width:24px;height:24px}
+ .site-nav{gap:0}.site-nav a{padding:0 8px;font-size:13px}
+ .lang-toggle{box-shadow:inset 0 0 0 2px #8a7fd6}.lang-toggle button{padding:0 6px;min-width:36px;font-size:11px}
+ .stage-bar .px-wrap{padding:0 4px;gap:0;font-size:12.5px}
+ .stage-bar a{padding:0 8px}
+ .stage-bar .sb-title,.stage-bar .dots{display:none}
+ .stage-bar .l{display:none}.stage-bar .s{display:inline}
+}
+@media (max-width:520px){.site-brand .bt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
 html[data-lang="ko"] body [lang="en"]{display:none!important}
 html[data-lang="en"] body [lang="ko"]{display:none!important}
-.en-note{position:relative;z-index:2;max-width:1140px;margin:8px auto 0;padding:0 16px;font-size:13px;color:#a9a1e0}
-
-/* ---------- 게임 설명 (모래 하늘의 시작 설명과 같은 틀) ---------- */
-.ca-guide{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(7,5,26,.86)}
-.ca-guide.on{display:flex}
-.ca-guide .box{position:relative;width:min(640px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#0e0a2a;box-shadow:0 0 0 3px #2f2475,0 0 0 6px #07051a;padding:26px 28px 22px;font-family:"Pretendard Variable",Pretendard,sans-serif;color:#fffbea;line-height:1.6}
-.ca-guide .k{font-size:12px;letter-spacing:.14em;color:#ffd36e;font-weight:700;margin:0 0 4px;text-transform:uppercase}
-.ca-guide h2{font-size:24px;margin:0 0 12px;line-height:1.2}
-.ca-guide .pm{font-size:15px;color:#e4e0ff;margin:0 0 16px}
-.ca-guide h3{font-size:13px;letter-spacing:.08em;color:#b9b0f0;margin:14px 0 6px;font-weight:700}
-.ca-guide ul{margin:0;padding:0 0 0 18px;font-size:14.5px;color:#fffbea}
-.ca-guide ul li{margin:3px 0}
-.ca-guide ul.win li::marker{color:#ffd36e}.ca-guide ul.how{list-style:decimal}.ca-guide ul.how li::marker{color:#ff8a4c;font-weight:700}
-.ca-guide ul.facts{list-style:none;padding:0}.ca-guide ul.facts li{padding-left:16px;position:relative;color:#e4e0ff;font-size:14px}.ca-guide ul.facts li::before{content:"";position:absolute;left:0;top:9px;width:7px;height:7px;background:#ffd36e;transform:rotate(45deg)}
-.ca-guide .src{font-size:12px;color:#a9a1e0;margin:14px 0 0}
-.ca-guide .go{display:block;width:100%;margin:18px 0 0;padding:12px;border:0;cursor:pointer;background:#ffd36e;color:#07051a;font:800 16px "Pretendard Variable",Pretendard,sans-serif;box-shadow:inset -3px -3px 0 #c98a2e}
-.ca-guide .go:hover{filter:brightness(1.06)}
-.ca-guide .x{position:absolute;top:10px;right:12px;border:0;background:none;color:#b9b0f0;font-size:20px;cursor:pointer;line-height:1}
-.stage-bar a.sb-guide{color:#ffd36e}.stage-bar a.sb-guide:hover{color:#07051a}
-@media (max-width:760px){.ca-guide .box{padding:20px 18px 16px}.ca-guide h2{font-size:21px}}
+.en-note{position:relative;z-index:2;margin:0;padding:4px 12px;font:500 11.5px/1.35 "Pretendard Variable",Pretendard,sans-serif;color:#a9a1e0;background:#0e0a2a;border-bottom:2px solid #221a5e;text-align:center}
 </style>
 </head>
 <body>
-<header class="site-header"><div class="px-wrap"><a class="site-brand" href="../../index.html"><canvas data-logo aria-hidden="true"></canvas>COSMIC ATLAS</a><nav class="site-nav" aria-label="주요 메뉴"><a href="../../index.html#archive"><span lang="ko">노트</span><span lang="en">Notes</span></a><a href="../index.html" aria-current="page"><span lang="ko">게임</span><span lang="en">Play</span></a><a href="../green-star/index.html"><span lang="ko">우주 연금술</span><span lang="en">Cosmic Alchemy</span></a><a href="../../practice/index.html"><span lang="ko">소개</span><span lang="en">About</span></a></nav><div class="lang-toggle" role="group" aria-label="Language / 언어"><button type="button" data-set-lang="ko" aria-pressed="true">KO</button><button type="button" data-set-lang="en" aria-pressed="false">EN</button></div></div></header>
-<nav class="stage-bar" aria-label="행성 이동"><div class="px-wrap"><a href="../index.html"><span lang="ko">← 행성 목록</span><span lang="en">← All planets</span></a><span class="sb-mid"><b>STAGE 04</b><span>/ 08</span><span class="sb-title">· 철의 저녁</span><span class="dots"><i data-d="sand-sky"></i><i data-d="green-star"></i><i data-d="apep"></i><i data-d="iron-rain" class=cur></i><i data-d="carbon-world"></i><i data-d="salt-clouds"></i><i data-d="janus"></i><i data-d="long-pulse"></i></span></span><a href="#" class="sb-guide" data-guide-open><span lang="ko">게임 설명</span><span lang="en">How to play</span></a><a href="../../notes/iron-rain/index.html"><span lang="ko">이 행성의 노트</span><span lang="en">Planet note</span></a><a href="../carbon-world/index.html" data-next><span lang="ko">다음 행성 →</span><span lang="en">Next planet →</span></a></div></nav>
-<p class="en-note" lang="en">This puzzle’s text is in Korean for now; goals and cards are drawn as pictures.</p>
+<header class="site-header"><div class="px-wrap"><a class="site-brand" href="../../index.html" aria-label="COSMIC ATLAS"><canvas data-logo aria-hidden="true"></canvas><span class="bt">COSMIC ATLAS</span></a><nav class="site-nav" aria-label="주요 메뉴"><a href="../../index.html#archive"><span lang="ko">행성 노트</span><span lang="en">Notes</span></a><a href="../index.html" aria-current="page"><span lang="ko">게임</span><span lang="en">Play</span></a><a href="../../practice/index.html"><span lang="ko">소개</span><span lang="en">About</span></a></nav><div class="lang-toggle" role="group" aria-label="Language / 언어"><button type="button" data-set-lang="ko" aria-pressed="true">KO</button><button type="button" data-set-lang="en" aria-pressed="false">EN</button></div></div></header>
+<nav class="stage-bar" aria-label="행성 이동"><div class="px-wrap"><a href="../index.html"><span lang="ko"><span class="l">← 행성 목록</span><span class="s">← 목록</span></span><span lang="en"><span class="l">← All planets</span><span class="s">← List</span></span></a><span class="sb-mid"><b>STAGE 04</b><span class="sb-title">· 철의 저녁</span><span class="dots"></span></span><a href="../../notes/iron-rain/index.html"><span lang="ko"><span class="l">이 행성의 노트</span><span class="s">노트</span></span><span lang="en"><span class="l">Planet note</span><span class="s">Note</span></span></a></div></nav>
+<p class="en-note" lang="en">Game text is in Korean for now.</p>
 <script>
 (function(){
   var K='cosmic-atlas-lang', r=document.documentElement, l=null;
   try { l=localStorage.getItem(K); } catch(e){}
   if (l!=='ko' && l!=='en') l=(navigator.language||'ko').toLowerCase().indexOf('ko')===0?'ko':'en';
   function ap(){ r.setAttribute('data-lang', l); document.querySelectorAll('.lang-toggle [data-set-lang]').forEach(function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-set-lang')===l)); }); }
-  ap();
-  document.addEventListener('click', function(e){ var b=e.target.closest && e.target.closest('.lang-toggle [data-set-lang]'); if(!b) return; l=b.getAttribute('data-set-lang'); try { localStorage.setItem(K, l); } catch(err){} ap(); });
+  /* 머리띠 높이를 게임에 알려 준다: 게임은 100dvh - var(--ca-top) 로 높이를 잡는다 */
+  function top(){ var h=0; document.querySelectorAll('header.site-header,nav.stage-bar,p.en-note').forEach(function(e){ h+=e.getBoundingClientRect().height; }); r.style.setProperty('--ca-top', Math.round(h)+'px'); }
+  ap(); top(); window.addEventListener('resize', top); window.addEventListener('orientationchange', top); window.addEventListener('load', top);
+  document.addEventListener('click', function(e){ var b=e.target.closest && e.target.closest('.lang-toggle [data-set-lang]'); if(!b) return; l=b.getAttribute('data-set-lang'); try { localStorage.setItem(K, l); } catch(err){} ap(); top(); window.dispatchEvent(new Event('resize')); });
   var B=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(function(v){return (v+.5)/16;}), bay=function(x,y){return B[((y&3)<<2)|(x&3)];};
   document.querySelectorAll('canvas[data-logo]').forEach(function(cv){
     cv.width=cv.height=12; var g=cv.getContext('2d');
@@ -144,9 +78,10 @@ html[data-lang="en"] body [lang="ko"]{display:none!important}
     g.fillStyle='#8a7fd6'; for (var x2=0;x2<12;x2++){ var y2=Math.round(7-(x2-6)*.35); if (Math.hypot(x2+.5-6,y2+.5-6)>3.6) g.fillRect(x2,y2,1,1); }
   });
   /* 진행 기록 */
-  var PK='cosmic-atlas-progress-v1', ME="iron-rain", NEXT="../carbon-world/index.html";
+  var PK='cosmic-atlas-progress-v1', ME="iron-rain", NEXT="../index.html";
   function rd(){ try { return JSON.parse(localStorage.getItem(PK)||'{}')||{}; } catch(e){ return {}; } }
   function wr(p){ try { localStorage.setItem(PK, JSON.stringify(p)); } catch(e){} }
+  var OPENED=false; if(!OPENED) return;
   var p=rd(); p[ME]=p[ME]||{}; p[ME].visited=true; wr(p); paint();
   function paint(){ var q=rd(); document.querySelectorAll('.stage-bar .dots i').forEach(function(i){ var d=i.getAttribute('data-d'); i.classList.toggle('on', !!(q[d]&&q[d].cleared)); }); }
   function cleared(){ var q=rd(); if(q[ME]&&q[ME].cleared) return; q[ME].cleared=true; q[ME].at=Date.now(); wr(q); paint(); }
@@ -154,360 +89,25 @@ html[data-lang="en"] body [lang="ko"]{display:none!important}
     var els=document.querySelectorAll('button,a,div,span,h2,h3,p'); for (var i=0;i<els.length;i++){ var t=els[i].textContent||''; if(t.length<40 && /성공\s*·\s*다음 행성/.test(t) && els[i].offsetParent!==null) return cleared(); } }
   var mo=new MutationObserver(function(){ clearTimeout(mo._t); mo._t=setTimeout(scan,120); });
   document.addEventListener('DOMContentLoaded', function(){ mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden','style']}); scan(); });
-  document.addEventListener('click', function(e){ var b=e.target.closest&&e.target.closest('button,a'); if(!b||b.closest('.stage-bar')||b.closest('.site-header'))return; var t=(b.textContent||'').trim(); if(t.length<30 && /다음 행성/.test(t)){ e.preventDefault(); e.stopPropagation(); cleared(); location.href=NEXT; } }, true);
+  document.addEventListener('click', function(e){ var b=e.target.closest&&e.target.closest('button,a'); if(!b||b.closest('.stage-bar')||b.closest('.site-header'))return; var t=(b.textContent||'').trim(); if(b.id==='next' || (t.length<30 && /다음 행성/.test(t))){ e.preventDefault(); e.stopPropagation(); cleared(); location.href=NEXT; } }, true);
 })();
 </script>
-<div class="ca-guide" id="caGuide" role="dialog" aria-modal="true" aria-labelledby="caGuideTitle"><div class="box"><button class="x" type="button" data-guide-close aria-label="닫기">✕</button><p class="k">WASP-76 b · 게임 설명</p><h2 id="caGuideTitle">철의 저녁</h2><p class="pm">WASP-76 b는 한쪽 면이 늘 별을 보는 뜨거운 거대 행성입니다. 2020년 ESPRESSO 분광기가 행성이 별 앞을 지날 때 가장자리 빛을 읽었더니, 저녁 쪽에는 철 증기가 있고 아침 쪽에는 없었습니다. 처음 해석은 &quot;밤에 철이 응결해 비로 내린다&quot;. 그 뒤 &quot;아침 쪽이 더 차갑고 구름에 가려졌을 뿐&quot;이라는 설명도 나왔습니다. 아직 결론이 없습니다.</p><h3>이기는 법</h3><ul class="win"><li>관측과 같은 빛: 저녁에 철 신호 있음, 아침에 없음</li><li>★ 같은 빛을 내는 세계가 둘(철비 / 구름 덮인 아침)이라는 것까지 찾기</li></ul><h3>하는 법</h3><ul class="how"><li>낮 쪽에 철을 붓습니다. 바람이 저녁을 지나 밤으로 실어 갑니다.</li><li>바람과 밤 온도 손잡이를 정합니다. 1,800 K 아래에서 철은 방울이 되어 떨어집니다.</li><li>🔭 관측을 누르면 저녁·아침 창의 철 증기를 셉니다. 실패하면 이유가 한 줄로 나오고 바로 다시.</li></ul><h3>알아 두면 풀립니다</h3><ul class="facts"><li>낮 쪽은 약 2,400 K로 철도 기체입니다. 바람이 초속 몇 km로 낮의 열을 저녁 쪽으로 밀어, 저녁이 아침보다 뜨겁습니다.</li><li>철은 약 1,800 K 아래에서 응결합니다. 밤이 그보다 차가우면 비가 되고, 뜨거우면 기체로 남아 아침까지 갑니다.</li><li>철보다 먼저 굳는 재료(산화알루미늄·타이타늄)가 구름이 되어 아침 쪽 철을 가릴 수도 있습니다. 2020년 관측만으로는 두 설명을 가를 수 없습니다.</li></ul><p class="src">출처 · Ehrenreich 외 2020, Nature · Wardenier 외 2021 · Savel 외 2022</p><button class="go" type="button" data-guide-close>시작 ◆</button></div></div><script>(function(){var K="cosmic-atlas-guide-seen",ME="iron-rain";function seen(){try{return JSON.parse(localStorage.getItem(K)||"{}")||{};}catch(e){return {};}}function open(){document.getElementById("caGuide").classList.add("on");}function close(){document.getElementById("caGuide").classList.remove("on");var s=seen();s[ME]=1;try{localStorage.setItem(K,JSON.stringify(s));}catch(e){}}document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("[data-guide-close]"))return close();if(e.target.closest&&e.target.closest("[data-guide-open]")){e.preventDefault();open();}if(e.target.id==="caGuide")close();});document.addEventListener("keydown",function(e){if(e.key==="Escape")close();});document.addEventListener("DOMContentLoaded",function(){if(!seen()[ME])open();});})();</script>
-
-<div class="app">
-  <div class="top">
-    <div class="ttl"><b>STAGE 04</b><h1>철의 저녁</h1><span class="p">WASP-76 b · 입자 세계</span></div>
-    <div class="chips">
-      <span class="chip" id="endsChip">결말 <b id="endsN">0</b>/8</span>
-      <button class="chip gonext" id="next">성공 · 다음 행성 →</button>
-    </div>
-  </div>
-  <div class="say" id="say">낮의 철을 부어 ESPRESSO가 본 두 경계의 빛을 다시 만드세요.</div>
-
-  <div class="main">
-    <div>
-      <div class="stage" id="stage">
-        <canvas class="px" id="cv" width="96" height="64" aria-label="행성 대기 단면. 재료를 칠하는 캔버스"></canvas>
-        <div class="flash" id="flashE" style="left:21.9%"></div>
-        <div class="flash" id="flashM" style="left:71.9%"></div>
-        <span class="lbl day" style="left:1.5%;top:3%">낮 ☀</span>
-        <span class="lbl eve" style="left:21%;top:3%">저녁 ◐</span>
-        <span class="lbl nite" style="left:46%;top:3%">밤</span>
-        <span class="lbl mor" style="left:70.5%;top:3%">아침 ◑</span>
-        <span class="lbl day" style="right:1.5%;top:3%">☀ 낮</span>
-        <span class="lbl nite" id="isoFe" style="top:12%;left:30%">1,800 K · 철 응결</span>
-      </div>
-      <div class="ends" id="ends" aria-label="결말 도감"></div>
-    </div>
-
-    <div class="tools">
-      <div class="pal" id="pal">
-        <button data-b="fe" class="on"><canvas class="sw px" width="4" height="4" data-sw="fe"></canvas>철 <small>기체 → 1,800 K 아래 방울</small></button>
-        <button data-b="al"><canvas class="sw px" width="4" height="4" data-sw="al"></canvas>구름 재료 <small>Al₂O₃·Ti · 2,000 K 아래 알갱이</small></button>
-        <button data-b="er"><canvas class="sw px" width="4" height="4" data-sw="er"></canvas>지우개</button>
-      </div>
-      <label class="dial">바람 →<input type="range" id="wind" min="0" max="10" step="0.2" value="2"><b id="windV">2.0 km/s</b></label>
-      <label class="dial">밤 온도<input type="range" id="temp" min="1300" max="2500" step="10" value="2300"><b id="tempV">2,300 K</b></label>
-      <div class="obs"><button id="observe" class="pulse">관측 🔭</button></div>
-      <canvas id="lanes" width="300" height="96" aria-label="저녁·아침 경계의 철 흡수선"></canvas>
-      <div class="result" id="result" aria-live="polite">
-        <div class="nm" id="rNm"></div>
-        <div class="sci" id="rSci"></div>
-        <div class="row"><button id="again" class="pri">다시</button><button id="other" style="display:none">다른 세계?</button></div>
-      </div>
-    </div>
-  </div>
-
-  <div class="foot">
-    <details><summary>ⓘ 이 세계의 규칙은 어디서 왔나</summary>
-      <div>철 증기는 1,800 K 아래에서 방울이 된다(Wardenier+2021). 바람이 낮의 열을 밤으로 나르고(Komacek & Showman 2016), 저녁 신호 −11 km/s는 자전 5.3 + 바람이다(Ehrenreich+2020). Ti·Al 같은 재료는 더 높은 온도에서 굳어 구름이 되고 밤에 빠진다(Pelletier+2023, Savel+2022). 검출 한계 아래 신호는 '없음'으로 읽힌다. 2020년 관측만으로는 철비와 구름·온도 비대칭을 가를 수 없다.</div>
-    </details>
-  </div>
-</div>
-
+<main class="soon">
+<canvas id="soonPlanet" aria-hidden="true"></canvas>
+<p class="k">STAGE 04</p>
+<h1><span lang="ko">철의 저녁</span><span lang="en">Iron Evening</span></h1>
+<p><span lang="ko">이 행성의 게임은 준비 중입니다.<br>그동안 이 행성의 이야기를 노트로 읽어 보세요.</span><span lang="en">This planet’s game is not open yet.<br>Meanwhile, you can read its planet note.</span></p>
+<div class="btns"><a href="../../notes/iron-rain/index.html"><span lang="ko">노트 읽기</span><span lang="en">Read the note</span></a><a class="sec" href="../index.html"><span lang="ko">게임 목록</span><span lang="en">All games</span></a></div>
+</main>
 <script>
-'use strict';
-/* ========== 0. 난수 (검증과 같은 결과를 내기 위해 시드 가능) ========== */
-function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-
-/* ========== 1. 입자 규칙 (행성 물리) ========== */
-const W=96,H=64;
-const E=0,FEV=1,FEL=2,FES=3,ALV=4,ALC=5;
-const T_FE=1800, T_AL=2000, T_DAY=2700;
-const THR=0.18;              // 검출 한계(무늬 깊이)
-const ROT=5.3;               // 적도 자전 km/s
-const TARGET=-11, TOL=1.3;   // ESPRESSO 2020 저녁 신호
-const EVE=[21,27], MOR=[69,75]; // 관측 창(x)
-const NIGHT=[28,84];         // 비·웅덩이를 세는 밤 영역
-
-function makeSim(seed){
-  const rnd=mulberry32(seed||1);
-  const g=new Uint8Array(W*H), mv=new Uint8Array(W*H);
-  const Tx=new Float32Array(W);
-  const S={g, wind:2, tn:2300, tick:0, rnd, Tx, pool:0};
-  S.setParams=function(wind,tn){
-    S.wind=wind; S.tn=tn;
-    const tnEff=tn+20*wind;                       // 바람이 밤을 데운다 [게임 계수]
-    const d=wind*3.5;                              // 뜨거운 점이 바람 아래쪽으로 밀린다
-    for(let x=0;x<W;x++){
-      const lam=x/W*360-d;
-      const c=Math.cos(lam*Math.PI/180);
-      const gg=c>0?Math.pow(c,0.6):0;
-      Tx[x]=tnEff+(T_DAY-tnEff)*gg;
-    }
-    S.tnEff=tnEff;
-  };
-  S.setParams(2,2300);
-  S.clear=function(){g.fill(0);S.tick=0};
-  S.paint=function(cx,cy,b,n){ // 붓: 5×5 안에 n개 뿌리기
-    for(let i=0;i<n;i++){
-      const x=((cx+Math.floor(rnd()*5)-2)+W)%W, y=cy+Math.floor(rnd()*5)-2;
-      if(y<0||y>=H) continue;
-      const k=y*W+x;
-      if(b==='er'){g[k]=E;continue}
-      if(g[k]!==E) continue;
-      if(b==='fe') g[k]=Tx[x]<T_FE?FEL:FEV;
-      else if(b==='al') g[k]=Tx[x]<T_AL?ALC:ALV;
-    }
-  };
-  function gasMove(x,y,k,T){
-    // 바람: 낮→밤 방향(+x)으로 민다
-    if(rnd()<Math.min(0.6,0.06*S.wind)){const nx=(x+1)%W, nk=y*W+nx; if(g[nk]===E){g[nk]=g[k];g[k]=E;mv[nk]=1;return}}
-    // 척도 높이: 뜨거우면 위로 부풀고 차가우면 가라앉는다
-    const h=Math.max(0,Math.min(1,(T-T_FE)/900));
-    const wu=1+2*h, wd=1+2*(1-h), tot=wu+wd+2;
-    let r=rnd()*tot, dx=0, dy=0;
-    if(r<wu) dy=-1; else if(r<wu+wd) dy=1; else if(r<wu+wd+1) dx=-1; else dx=1;
-    const ny=y+dy; if(ny<0||ny>=H) return;
-    const nx=(x+dx+W)%W, nk=ny*W+nx;
-    if(g[nk]===E){g[nk]=g[k];g[k]=E;mv[nk]=1}
-  }
-  S.step=function(){
-    mv.fill(0); S.tick++;
-    let pool=0;
-    for(let y=H-1;y>=0;y--){
-      const x0=Math.floor(rnd()*W);
-      for(let i=0;i<W;i++){
-        const x=(x0+i)%W, k=y*W+x, c=g[k];
-        if(c===E||mv[k]) continue;
-        const T=Tx[x];
-        if(c===FEV){
-          if(T<T_FE){ if(rnd()<0.06){g[k]=FEL;continue} }   // 식은 곳에서 천천히 방울이 맺힌다
-          else {gasMove(x,y,k,T);continue}
-          // 아직 기체인 채로 차가운 곳을 떠돈다(가라앉으며)
-          const r=rnd(); if(r<0.5){const bk=k+W; if(y+1<H&&g[bk]===E){g[bk]=FEV;g[k]=E;mv[bk]=1}} else gasMove(x,y,k,T);
-          continue;
-        }else if(c===ALV){
-          if(T<T_AL){ if(rnd()<0.2){g[k]=ALC} continue }
-          gasMove(x,y,k,T);
-        }else if(c===FEL){
-          if(T>=T_FE){ if(rnd()<0.25){g[k]=FEV} continue }
-          if(y===H-1){g[k]=FES;continue}
-          if(rnd()<0.04*S.wind){const nk=y*W+(x+1)%W; if(g[nk]===E){g[nk]=FEL;g[k]=E;mv[nk]=1;continue}} // 바람에 비껴 내린다
-          const bk=k+W;
-          if(g[bk]===E){g[bk]=FEL;g[k]=E;mv[bk]=1;continue}
-          if(g[bk]===FES){ // 웅덩이에 떨어져 고인다(너무 깊으면 깊은 대기로 사라진다)
-            let d=0; for(let yy=y+1;yy<H&&g[yy*W+x]===FES;yy++) d++;
-            g[k]= d<10?FES:E; continue;
-          }
-          const sx=rnd()<0.5?-1:1, dk=(y+1)*W+((x+sx+W)%W);
-          if(g[dk]===E){g[dk]=FEL;g[k]=E;mv[dk]=1}
-        }else if(c===FES){
-          pool++;
-          if(T>=T_FE){ if(rnd()<0.1) g[k]=FEV; continue }   // 뜨거운 곳의 고인 철은 다시 증기
-          if(y<H-1 && rnd()<0.5){ // 고인 철은 액체처럼 옆으로 퍼진다
-            const sx=rnd()<0.5?-1:1, nx=(x+sx+W)%W, nk=y*W+nx;
-            if(g[nk]===E && g[nk+W]!==E){g[nk]=FES;g[k]=E;mv[nk]=1}
-            else if(g[nk]===E && g[nk+W]===E){g[nk+W]=FES;g[k]=E;mv[nk+W]=1}
-          }
-        }else if(c===ALC){
-          if(T>=T_AL){ if(rnd()<0.25){g[k]=ALV} continue }
-          if(y===H-1){ if(rnd()<0.05) g[k]=E; continue } // 콜드 트랩: 밑으로 빠진다
-          const r=rnd();
-          if(r<0.09*S.wind){const nk=y*W+(x+1)%W; if(g[nk]===E){g[nk]=ALC;g[k]=E;mv[nk]=1} }
-          else if(r<0.09*S.wind+0.06){const bk=k+W; if(g[bk]===E){g[bk]=ALC;g[k]=E;mv[bk]=1}}
-          else if(r<0.09*S.wind+0.16){
-            const dirs=[[0,-1],[-1,0],[1,0]], d=dirs[Math.floor(rnd()*3)], ny=y+d[1];
-            if(ny>=0){const nk=ny*W+((x+d[0]+W)%W); if(g[nk]===E){g[nk]=ALC;g[k]=E;mv[nk]=1}}
-          }
-        }
-      }
-    }
-    S.pool=pool;
-  };
-  // 관측: 두 경계 창의 철 증기(위쪽일수록 잘 보임), 구름 아래는 가려진다
-  function column(xs){
-    let vis=0,hid=0;
-    for(let x=xs[0];x<=xs[1];x++){
-      let cl=0;
-      for(let y=0;y<H;y++){
-        const c=g[y*W+x];
-        if(c===ALC) cl++;
-        else if(c===FEV){ const w=1+(1-y/H); if(cl>=1) hid+=w; else vis+=w; }
-      }
-    }
-    return {vis:vis/60, hid:hid/60};
-  }
-  S.observe=function(){
-    const e=column(EVE), m=column(MOR);
-    let rain=0;
-    for(let y=0;y<H;y++) for(let x=NIGHT[0];x<=NIGHT[1];x++){const c=g[y*W+x]; if(c===FEL||c===FES) rain++;}
-    const shift=-(ROT+S.wind);
-    const o={eve:e.vis, eveHid:e.hid, mor:m.vis, morHid:m.hid, rain, shift, wind:S.wind, tn:S.tn, tnEff:S.tnEff};
-    o.end=judge(o);
-    return o;
-  };
-  return S;
-}
-
-/* ========== 2. 판정: 결말 8개 ========== */
-const ENDS={
-  rain:  {ok:1, nm:'✓ 철비 내리는 밤', say:'밤에 철이 비로 내려 아침 공기에서 빠졌다.', sci:'Ehrenreich+2020 해석: 아침 경계에 철 신호가 없으니 밤에서 응결했을 것.'},
-  cloud: {ok:1, nm:'✓ 구름 덮인 아침', say:'철은 남았지만 식은 아침을 구름이 덮어 가렸다.', sci:'Wardenier+2021, Savel+2022, Maguire+2024: 온도 비대칭과 불투명한 구름만으로도 같은 빛이 난다.'},
-  warm:  {ok:0, nm:'✗ 철이 남은 아침', say:'밤이 따뜻해 아침 경계에도 철 기체가 남았다.', sci:'두 해석 모두 이 세계를 배제한다. 아침에는 신호가 검출 한계 아래여야 한다.'},
-  slow:  {ok:0, nm:'✗ 느린 바람', say:'바람이 약해 저녁 무늬가 −11 km/s까지 밀리지 않았다.', sci:'청색 이동 = 자전 5.3 km/s + 낮→밤 바람 (Ehrenreich+2020).'},
-  fast:  {ok:0, nm:'✗ 거센 바람', say:'바람이 너무 세 저녁 무늬가 −11 km/s를 지나쳤다.', sci:'같은 식. 실제 추정 바람은 5~10 km/s 사이 (Gandhi+2022).'},
-  still: {ok:0, gray:1, nm:'멈춘 바람', say:'바람이 멈추면 저녁과 아침이 거울처럼 같다.', sci:'자전만 있으면 ±5.3 km/s로 대칭이다 (Wardenier+2021).'},
-  empty: {ok:0, nm:'✗ 빈 저녁', say:'저녁 경계에 철 증기가 없다. 낮에서 흘러와야 한다.', sci:'저녁 신호 628 ppm이 관측의 출발점이다 (Ehrenreich+2020).'},
-  early: {ok:0, nm:'✗ 이른 관측', say:'철이 아직 아침에 닿지도, 비로 내리지도 않았다. 조금 더 흘려보내자.', sci:'통과 관측은 자리 잡은 대기를 본다. 몇 초 더 돌린 뒤 다시.'},
-};
-const ORDER=['rain','cloud','warm','slow','fast','still','empty','early'];
-function judge(o){
-  if(o.wind<1) return 'still';
-  if(o.wind>7.0) return 'fast';
-  if(o.eve<THR) return 'empty';
-  if(o.mor>=THR) return 'warm';
-  if(o.wind<4.4) return 'slow';
-  if(o.morHid>=THR) return 'cloud';
-  if(o.rain>=6) return 'rain';
-  return 'early';
-}
-
-/* ========== 3. 검증용 헤드리스 시뮬레이션 ========== */
-// 플레이어 흉내: 낮(x 2~10, y 8~56)에 철을 pourTicks 동안 붓고, cloud면 구름 재료도 붓는다. 그 뒤 ticks까지 돌리고 관측.
-function simulate(p){
-  const S=makeSim(p.seed||7); S.setParams(p.wind,p.tn);
-  const ticks=p.ticks||600, pour=p.pourTicks||300;
-  for(let t=0;t<ticks;t++){
-    if(t<pour){
-      S.paint(6,8+Math.floor(S.rnd()*48),'fe',6);
-      if(p.cloud) S.paint(6,8+Math.floor(S.rnd()*48),'al',4);
-    }
-    S.step();
-  }
-  return S.observe();
-}
-
-/* ========== 4. 화면 ========== */
-const $=s=>document.querySelector(s);
-const cv=$('#cv'), ctx=cv.getContext('2d'), img=ctx.createImageData(W,H), px=img.data;
-const lanes=$('#lanes'), lc=lanes.getContext('2d');
-const sim=makeSim((Date.now()&0xffff)|1);
-const st={brush:'fe', down:false, px:0, py:0, found:new Set(), cleared:false, last:null, tickAcc:0, lastT:0, frames:0, fps:30};
-const KEY='cosmic.iron-rain.v2';
-try{const d=JSON.parse(localStorage.getItem(KEY)||'null'); if(d){(d.found||[]).forEach(e=>st.found.add(e)); st.cleared=!!d.cleared;}}catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify({found:[...st.found],cleared:st.cleared}))}catch(e){}}
-
-function tempColor(T){ // 1300 보라 → 1800 남보라 → 2000 자주 → 2700 주황노랑
-  const stops=[[1300,26,20,66],[1800,58,40,120],[2000,120,46,110],[2400,210,96,60],[2700,255,190,90]];
-  if(T<=stops[0][0]) return stops[0].slice(1);
-  for(let i=1;i<stops.length;i++){ if(T<=stops[i][0]){const a=stops[i-1],b=stops[i],f=(T-a[0])/(b[0]-a[0]); return [a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f,a[3]+(b[3]-a[3])*f]} }
-  return stops[stops.length-1].slice(1);
-}
-const bg=new Uint8ClampedArray(W*3);
-function rebuildBg(){ for(let x=0;x<W;x++){const c=tempColor(sim.Tx[x]); bg[x*3]=c[0];bg[x*3+1]=c[1];bg[x*3+2]=c[2]} placeIso(); }
-function placeIso(){
-  // 1,800 K 선의 위치(저녁 쪽) 라벨
-  let xi=-1; for(let x=1;x<W/2;x++){ if(sim.Tx[x-1]>=T_FE&&sim.Tx[x]<T_FE){xi=x;break} }
-  const el=$('#isoFe'); if(xi<0){el.style.display='none'} else {el.style.display='';el.style.left=(xi/W*100+1)+'%'}
-}
-function render(){
-  const g=sim.g, f=st.frames;
-  for(let y=0;y<H;y++){
-    const sh=1-(y/H)*0.35; // 아래로 갈수록 어둡게(깊은 대기)
-    for(let x=0;x<W;x++){
-      const k=y*W+x, c=g[k]; let r,gg,b;
-      if(c===E){ r=bg[x*3]*sh; gg=bg[x*3+1]*sh; b=bg[x*3+2]*sh;
-        if((x===24||x===72)&&(y+f>>1)%3===0){r=r*0.6+90;gg=gg*0.6+90;b=b*0.6+120} }
-      else if(c===FEV){ const tw=((x*7+y*13+f)%5)<2; r=255;gg=tw?230:200;b=tw?140:90; }
-      else if(c===FEL){ r=225;gg=232;b=255; }
-      else if(c===FES){ r=170;gg=178;b=210; }
-      else if(c===ALV){ r=220;gg=170;b=200; }
-      else { r=215;gg=210;b=230; }
-      const o=k*4; px[o]=r;px[o+1]=gg;px[o+2]=b;px[o+3]=255;
-    }
-  }
-  // 별빛: 왼쪽 가장자리
-  for(let y=0;y<H;y++) for(let x=0;x<3;x++){const o=(y*W+x)*4; if(sim.g[y*W+x]===E){px[o]=255;px[o+1]=240;px[o+2]=180}}
-  ctx.putImageData(img,0,0);
-}
-// 줄 그림: 저녁(위)·아침(아래) 흡수선. x축 −18 ~ +8 km/s
-function drawLanes(o){
-  const w=lanes.width,h=lanes.height; lc.clearRect(0,0,w,h);
-  const vx=v=>((v+18)/26)*(w-70)+60;
-  const lane=(y0,label,depth,vel,target,hid)=>{
-    lc.fillStyle='#b9b0f0';lc.font='700 11px sans-serif';lc.textBaseline='middle';lc.fillText(label,6,y0+18);
-    lc.strokeStyle='rgba(185,176,240,.35)';lc.beginPath();lc.moveTo(60,y0+10);lc.lineTo(w-8,y0+10);lc.stroke();
-    if(target!==null){ lc.fillStyle='rgba(255,138,76,.28)'; lc.fillRect(vx(target-TOL),y0+4,vx(target+TOL)-vx(target-TOL),36); lc.strokeStyle='#ff8a4c';lc.setLineDash([2,3]);lc.beginPath();lc.moveTo(vx(target),y0+4);lc.lineTo(vx(target),y0+40);lc.stroke();lc.setLineDash([]); }
-    // 검출 한계
-    lc.strokeStyle='rgba(139,135,152,.6)';lc.setLineDash([1,3]);lc.beginPath();lc.moveTo(60,y0+10+THR*30);lc.lineTo(w-8,y0+10+THR*30);lc.stroke();lc.setLineDash([]);
-    if(depth>0){
-      const d=Math.min(1,depth)*30, x=vx(vel);
-      lc.fillStyle=depth>=THR?'#ffd36e':'rgba(139,135,152,.8)';
-      lc.beginPath();lc.moveTo(x-9,y0+10);lc.quadraticCurveTo(x,y0+10+d*2.2,x+9,y0+10);lc.fill();
-    }
-    if(hid>0){ const x=vx(vel); lc.strokeStyle='rgba(215,210,230,.9)';lc.setLineDash([2,2]);lc.beginPath();lc.moveTo(x-9,y0+10);lc.quadraticCurveTo(x,y0+10+Math.min(1,hid)*30*2.2,x+9,y0+10);lc.stroke();lc.setLineDash([]); }
-  };
-  lc.fillStyle='#8b8798';lc.font='600 10px sans-serif';
-  [-15,-11,-5.3,0,5.3].forEach(v=>{lc.fillText(v>0?'+'+v:String(v),vx(v)-8,h-6)});
-  if(o){ lane(2,'저녁',o.eve,o.shift,TARGET,o.eveHid); lane(48,'아침',o.mor,+ROT-sim.wind*0.3,null,o.morHid); }
-  else { lane(2,'저녁',0,0,TARGET,0); lane(48,'아침',0,0,null,0); }
-}
-function drawEnds(){
-  const el=$('#ends'); el.innerHTML='';
-  ORDER.forEach(id=>{const e=ENDS[id], i=document.createElement('i'); const seen=st.found.has(id); i.className=seen?(e.ok?'ok':(e.gray?'gray':'bad')):''; i.textContent=seen?(e.ok?'✓':'✗'):'?'; i.title=seen?e.nm:'???'; el.appendChild(i)});
-  const s=document.createElement('span'); s.textContent=st.cleared?'★ 두 세계, 같은 빛':''; s.style.color='var(--gold)'; el.appendChild(s);
-  $('#endsN').textContent=st.found.size;
-}
-
-/* 입력 */
-const stage=$('#stage');
-function toCell(ev){const r=cv.getBoundingClientRect(); return [Math.floor((ev.clientX-r.left)/r.width*W), Math.floor((ev.clientY-r.top)/r.height*H)]}
-stage.addEventListener('pointerdown',ev=>{ if(ev.button!==undefined&&ev.button>0) return; st.down=true; [st.px,st.py]=toCell(ev); stage.setPointerCapture(ev.pointerId); hideResult(); });
-stage.addEventListener('pointermove',ev=>{ if(!st.down) return; [st.px,st.py]=toCell(ev); });
-const up=()=>{st.down=false}; stage.addEventListener('pointerup',up); stage.addEventListener('pointercancel',up);
-document.querySelectorAll('#pal button').forEach(b=>b.addEventListener('click',()=>{st.brush=b.dataset.b; document.querySelectorAll('#pal button').forEach(x=>x.classList.toggle('on',x===b))}));
-document.querySelectorAll('[data-sw]').forEach(c=>{const x=c.getContext('2d'); const col={fe:'#ffd36e',al:'#d7d2e6',er:'#2f2475'}[c.dataset.sw]; x.fillStyle=col; x.fillRect(0,0,4,4); if(c.dataset.sw==='er'){x.fillStyle='#b9b0f0';x.fillRect(1,1,2,2)}});
-const windEl=$('#wind'), tempEl=$('#temp');
-function onDial(){ sim.setParams(parseFloat(windEl.value),parseInt(tempEl.value,10)); rebuildBg(); $('#windV').textContent=sim.wind.toFixed(1)+' km/s'; $('#tempV').textContent=sim.tnEff.toLocaleString('ko-KR')+' K'; hideResult(); }
-windEl.addEventListener('input',onDial); tempEl.addEventListener('input',onDial);
-
-/* 관측·결말 */
-function hideResult(){ $('#result').classList.remove('on'); $('#flashE').classList.remove('on'); $('#flashM').classList.remove('on'); }
-function observe(){
-  const o=sim.observe(); st.last=o; const e=ENDS[o.end];
-  drawLanes(o);
-  const say=$('#say'); say.textContent=e.say; say.className='say '+(e.ok?'ok':(e.gray?'gray':'bad'));
-  $('#rNm').textContent=e.nm; $('#rSci').textContent=e.sci; $('#result').classList.add('on');
-  $('#observe').classList.remove('pulse');
-  if(o.end==='warm'){$('#flashM').classList.add('on')} if(o.end==='empty'){$('#flashE').classList.add('on')}
-  const isNew=!st.found.has(o.end); st.found.add(o.end);
-  if(e.ok){
-    $('#next').classList.add('on');
-    const both=st.found.has('rain')&&st.found.has('cloud');
-    if(both&&!st.cleared){ st.cleared=true; say.textContent='★ 같은 빛을 내는 세계가 둘: 2020년 관측만으로는 고를 수 없다.'; }
-    $('#other').style.display=both?'none':'inline-block';
-  }
-  save(); drawEnds();
-  window.__IR.log.push(o);
-}
-$('#observe').addEventListener('click',observe);
-$('#again').addEventListener('click',()=>{ sim.clear(); hideResult(); drawLanes(null); $('#say').textContent='낮의 철을 부어 ESPRESSO가 본 두 경계의 빛을 다시 만드세요.'; $('#say').className='say'; });
-$('#other').addEventListener('click',()=>{ hideResult(); $('#say').textContent='같은 빛을 내는 다른 세계가 하나 더 있다. 밤을 덜 식히고, 다른 재료를 써 보자.'; $('#say').className='say'; });
-$('#next').addEventListener('click',()=>{ $('#say').textContent='성공 · 다음 행성 (시제품은 여기까지)'; $('#say').className='say ok'; });
-
-/* 루프: 30틱/초 고정, 그리기는 화면 주기 */
-function loop(t){
-  if(!st.lastT) st.lastT=t;
-  let dt=Math.min(100,t-st.lastT); st.lastT=t; st.tickAcc+=dt;
-  while(st.tickAcc>=1000/30){ st.tickAcc-=1000/30; if(st.down) sim.paint(st.px,st.py,st.brush,st.brush==='er'?25:6); sim.step(); }
-  st.frames++; render();
-  requestAnimationFrame(loop);
-}
-rebuildBg(); drawLanes(null); drawEnds(); onDial();
-requestAnimationFrame(loop);
-
-/* 테스트·검증 훅 */
-window.__IR={sim, st, simulate, judge, ENDS, ORDER, THR, log:[],
-  cellXY(x,y){const r=cv.getBoundingClientRect(); return {x:r.left+(x+0.5)/W*r.width, y:r.top+(y+0.5)/H*r.height}},
-  setDials(w,tn){windEl.value=w; tempEl.value=tn; onDial();},
-  reset(){ st.found.clear(); st.cleared=false; save(); drawEnds(); sim.clear(); hideResult(); }
-};
+(function(){ /* 잠든 행성: 저해상도 픽셀 원반 + 디더 그늘 */
+  var cv=document.getElementById('soonPlanet'); if(!cv) return; var N=48; cv.width=cv.height=N; var g=cv.getContext('2d');
+  var B=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5], bay=function(x,y){return (B[((y&3)<<2)|(x&3)]+.5)/16;};
+  var s=7, rnd=function(){ s=(s*16807)%2147483647; return s/2147483647; };
+  for(var k=0;k<26;k++){ g.fillStyle=k%5===0?'#ffd36e':'#8a7fd6'; g.fillRect(Math.floor(rnd()*N),Math.floor(rnd()*N),1,1); }
+  for(var y=0;y<N;y++) for(var x=0;x<N;x++){ var dx=x+.5-24, dy=y+.5-24, d=Math.sqrt(dx*dx+dy*dy); if(d>15) continue;
+    var l=(-dx-dy)/15*.5+.5-(d/15)*.25; g.fillStyle = l>bay(x,y)*.6+.45 ? '#8a7fd6' : (l>bay(x,y)*.5+.12 ? '#4a3fa0' : '#2f2475'); g.fillRect(x,y,1,1); }
+})();
 </script>
 </body>
 </html>

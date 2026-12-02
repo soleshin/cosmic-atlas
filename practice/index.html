@@ -4,136 +4,65 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>소개 — COSMIC ATLAS</title>
-  <meta name="description" content="COSMIC ATLAS가 관측에서 상상으로, 상상에서 플레이로 옮겨가는 방법.">
+  <meta name="description" content="COSMIC ATLAS는 실제로 관측된 여덟 행성과 별을 짧은 기사로 읽고, 그중 두 행성을 작은 게임으로 플레이하는 곳입니다.">
   <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400..800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../pixel.css">
   <script src="../pixel.js"></script>
   <link rel="stylesheet" href="../pages.css">
-  <script src="../research.js" defer></script>
-  <script src="../games/meta.js" defer></script>
-  <script src="../planets.js" defer></script>
 </head>
 <body>
 <canvas id="sky" class="px" aria-hidden="true"></canvas>
 <header class="site-header"><div class="px-wrap">
   <a class="site-brand" href="../index.html"><canvas data-logo aria-hidden="true"></canvas>COSMIC ATLAS</a>
-  <nav class="site-nav" data-i18n-attr="aria-label" data-ko-aria-label="주요 메뉴" data-en-aria-label="Main menu">
-    <a href="../index.html#archive"><span lang="ko">노트</span><span lang="en">Notes</span></a>
+  <nav class="site-nav" data-i18n-attr="aria-label" data-ko-aria-label="주요 메뉴" data-en-aria-label="Main menu" aria-label="주요 메뉴">
+    <a href="../index.html#archive"><span lang="ko">행성 노트</span><span lang="en">Planet Notes</span></a>
     <a href="../play/index.html"><span lang="ko">게임</span><span lang="en">Play</span></a>
-    <a href="../play/green-star/index.html"><span lang="ko">우주 연금술</span><span lang="en">Cosmic Alchemy</span></a>
     <a href="index.html" aria-current="page"><span lang="ko">소개</span><span lang="en">About</span></a>
   </nav>
   <div class="lang-toggle" role="group" aria-label="Language / 언어"><button type="button" data-set-lang="ko" aria-pressed="true">KO</button><button type="button" data-set-lang="en" aria-pressed="false">EN</button></div>
 </div></header>
 
 <div class="px-page">
-<main class="px-wrap doc">
+<main class="px-wrap doc about">
 
-  <section class="px-frame doc-hero" aria-labelledby="aboutTitle">
-    <div class="px-pad">
-      <p class="px-label">ABOUT · COSMIC ATLAS</p>
-      <h1 id="aboutTitle" class="px-title"><span lang="ko">관측된 사실에서 상상한 세계로.</span><span lang="en">From observed facts to imagined worlds.</span></h1>
-      <p class="lede"><span lang="ko">COSMIC ATLAS는 실제 우주 관측에서 관계 하나를 골라, 그 관계를 규칙으로 삼은 SF 세계를 상상하고 직접 플레이하게 하는 아카이브입니다.</span><span lang="en">COSMIC ATLAS is an archive that takes one relationship from a real cosmic observation, imagines an SF world that runs on it, and lets you play that world.</span></p>
+  <section class="about-hero" aria-labelledby="aboutTitle">
+    <p class="px-label">ABOUT</p>
+    <h1 id="aboutTitle" class="px-title"><span lang="ko">읽고, 플레이하는 우주.</span><span lang="en">A universe to read, then play.</span></h1>
+    <p class="lede"><span lang="ko">COSMIC ATLAS는 실제로 관측된 낯선 행성과 별 여덟 곳을 소개하는 작은 우주 지도입니다. 여덟 곳 모두 짧은 과학 기사로 읽을 수 있고, 그중 두 행성은 그 관측을 규칙으로 삼은 1분짜리 게임으로 지금 플레이할 수 있습니다.</span><span lang="en">COSMIC ATLAS is a small map of eight strange planets and stars that have really been observed. All eight have a short science note, and two of them can be played right now as one-minute games whose rules come from the observation.</span></p>
+  </section>
+
+  <section class="about-sec" aria-labelledby="howTitle">
+    <h2 id="howTitle"><span lang="ko">즐기는 방법</span><span lang="en">How to enjoy it</span></h2>
+    <ol class="about-steps">
+      <li><span class="step-no">01</span><div><h3><span lang="ko">읽기</span><span lang="en">Read</span></h3><p><span lang="ko">행성 노트에서 무엇이 발견됐는지, 어떻게 알아냈는지, 아직 모르는 것은 무엇인지 읽습니다. 한 편에 3분이면 충분합니다.</span><span lang="en">A planet note tells you what was found, how we know, and what is still unknown. Three minutes is enough for one.</span></p><a class="px-btn is-small" href="../index.html#archive"><span lang="ko">행성 노트 보기</span><span lang="en">Browse planet notes</span></a></div></li>
+      <li><span class="step-no">02</span><div><h3><span lang="ko">플레이</span><span lang="en">Play</span></h3><p><span lang="ko">지금은 모래 하늘과 녹색 별, 두 행성이 열려 있습니다. 노트 끝의 카드에서 바로 넘어갈 수 있고, 나머지 여섯 행성의 게임은 준비 중입니다. 진행 기록은 이 브라우저에만 저장됩니다.</span><span lang="en">Two planets are open now: Sand Sky and Green Star. The card at the end of their notes takes you straight in; games for the other six are coming soon. Progress is saved in this browser only.</span></p><a class="px-btn is-small" href="../play/index.html"><span lang="ko">게임 보기</span><span lang="en">Go to the games</span></a></div></li>
+    </ol>
+    <p class="about-note"><span lang="ko">기사는 연구 발표와 논문을 바탕으로 썼고, 관측된 것과 해석을 나눠 적었습니다. 게임은 관측된 관계를 그대로 두고 시간의 빠르기와 크기만 줄인 창작입니다.</span><span lang="en">Notes are written from press releases and papers, with observation and interpretation kept apart. The games are creative works: the observed relationship stays, only time and scale are compressed.</span></p>
+  </section>
+
+  <section class="about-sec" aria-labelledby="makerTitle">
+    <h2 id="makerTitle"><span lang="ko">만든 사람</span><span lang="en">Made by</span></h2>
+    <div class="about-maker">
+      <p><b>Sole</b> · <span lang="ko">3D와 AI로 SF 애니메이션과 미디어아트를 만드는 작가입니다.</span><span lang="en">an artist making SF animation and media art with 3D and AI.</span></p>
+      <a class="px-btn is-small" href="https://solethemoonwatcher.vercel.app/?lang=ko#work" target="_blank" rel="noopener noreferrer"><span lang="ko">포트폴리오 보기</span><span lang="en">View portfolio</span></a>
     </div>
   </section>
 
-  <section class="px-frame doc-sec" aria-labelledby="intentTitle">
-    <div class="px-pad">
-      <p class="px-label">INTENT</p>
-      <h2 id="intentTitle" class="px-title is-lav"><span lang="ko">우주의 규칙을 감각과 관계의 경험으로.</span><span lang="en">Turning cosmic rules into felt experience.</span></h2>
-      <div class="prose">
-        <p><span lang="ko">낯선 별을 알게 된 다음에는 질문을 몸 가까이 가져옵니다. ‘무슨 색인가’에서 ‘어떤 조건이 무엇을 보게 하는가’로, ‘어떤 비가 오는가’에서 ‘환경의 변화가 몸의 움직임을 어떻게 바꾸는가’로 옮겨갑니다.</span><span lang="en">Once we meet a strange star, we bring the question closer to the body: from “what colour is it?” to “what conditions let us see what?”, and from “what kind of rain falls?” to “how does a changing environment change how a body moves?”</span></p>
-        <p><span lang="ko">이때 과학은 세계를 움직이는 조건이 됩니다. 노트마다 관측된 관계 하나를 골라 무엇을 남기고 무엇을 바꿀지 정하고, 그 규칙으로 작은 세계를 상상합니다.</span><span lang="en">Science then becomes the condition that runs a world. For each note we pick one observed relationship, decide what to keep and what to change, and imagine a small world with that rule.</span></p>
-      </div>
-    </div>
-  </section>
-
-  <section class="px-frame doc-sec" aria-labelledby="readTitle">
-    <div class="px-pad">
-      <p class="px-label">HOW TO READ</p>
-      <h2 id="readTitle" class="px-title is-lav"><span lang="ko">세 가지로 읽기</span><span lang="en">Three ways in</span></h2>
-      <div class="read-steps">
-        <div class="px-box step"><span class="step-no">01</span><h3><span lang="ko">관측</span><span lang="en">Observe</span></h3><p><span lang="ko">연구 발표와 논문을 바탕으로 쓴 짧은 과학 기사입니다. 망원경이 직접 잰 것과 연구진의 해석을 나눠 적고, 근거 링크를 기사 끝에 둡니다.</span><span lang="en">A short science note based on press releases and papers. What telescopes measured and what researchers interpret are written apart, with source links at the end.</span></p></div>
-        <div class="px-box step"><span class="step-no">02</span><h3><span lang="ko">상상</span><span lang="en">Imagine</span></h3><p><span lang="ko">관측에서 가져온 관계를 규칙으로 삼아 상상한 SF 세계입니다. 과학적 사실이 아니라 창작이며, 무엇을 바꿨는지 함께 적습니다.</span><span lang="en">An SF world imagined with the observed relationship as its rule. It is fiction, not scientific fact, and we say what we changed.</span></p></div>
-        <div class="px-box step"><span class="step-no">03</span><h3><span lang="ko">플레이</span><span lang="en">Play</span></h3><p><span lang="ko">연구자가 그 사실을 알아낸 방법이 곧 조작 방법입니다. 행성마다 1–2분짜리 퍼즐 스테이지가 하나씩 있고, 여덟 행성이 한 게임으로 이어집니다. 기록은 이 브라우저에만 저장됩니다.</span><span lang="en">How researchers found the fact becomes how you play. Each planet has a 1–2 minute puzzle stage, and the eight planets join up as one game. Records are kept only in this browser.</span></p></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="px-frame doc-sec" aria-labelledby="gamesTitle">
-    <div class="px-pad">
-      <p class="px-label">GAMES</p>
-      <h2 id="gamesTitle" class="px-title is-lav"><span lang="ko">행성 퍼즐 8개</span><span lang="en">Eight planet puzzles</span></h2>
-      <ol class="game-index" id="gameIndex"></ol>
-    </div>
-  </section>
-
-  <section class="px-frame doc-sec" aria-labelledby="boundTitle">
-    <div class="px-pad">
-      <p class="px-label">BOUNDARY</p>
-      <h2 id="boundTitle" class="px-title is-lav"><span lang="ko">과학과 상상의 경계</span><span lang="en">Where science ends and imagination begins</span></h2>
-      <div class="bound">
-        <div class="px-box"><span class="k"><span lang="ko">관측된 사실</span><span lang="en">OBSERVED</span></span><h3><span lang="ko">잰 것과 해석</span><span lang="en">Measured and interpreted</span></h3><p><span lang="ko">연구진이 발표한 측정값과 해석입니다. 기사에 쓴 사실은 연구 발표를 기준으로 확인했고, 새로운 관측으로 해석이 바뀔 수 있습니다.</span><span lang="en">Measurements and interpretations published by researchers. Facts are checked against the published research and may change with new observations.</span></p></div>
-        <div class="px-box"><span class="k"><span lang="ko">상상</span><span lang="en">IMAGINED</span></span><h3><span lang="ko">관계 하나를 규칙으로</span><span lang="en">One relationship as a rule</span></h3><p><span lang="ko">관측된 관계 하나를 규칙으로 삼은 SF 세계입니다. 과학적 사실이 아니라 창작입니다.</span><span lang="en">An SF world that uses one observed relationship as its rule. It is fiction, not scientific fact.</span></p></div>
-        <div class="px-box"><span class="k"><span lang="ko">게임 규칙</span><span lang="en">GAME RULE</span></span><h3><span lang="ko">빠르기와 크기만 바꾸기</span><span lang="en">Only speed and scale change</span></h3><p><span lang="ko">관측된 관계는 그대로 두고 시간의 빠르기, 크기, 시점, 플레이어의 역할만 바꿨습니다. 예를 들어 21분 주기의 전파는 약 1초로 줄였습니다. 각 노트의 경계 상자에 무엇을 바꿨는지 적었습니다.</span><span lang="en">The observed relationship stays; only time speed, size, viewpoint and the player’s role change. For example, a 21-minute radio period becomes about one second. Each note’s boundary box says what changed.</span></p></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="px-frame doc-sec" aria-labelledby="makerTitle">
-    <div class="px-pad maker">
-      <div>
-        <p class="px-label">MAKER</p>
-        <h2 id="makerTitle" class="px-title is-lav">Sole</h2>
-      </div>
-      <div class="prose">
-        <p><span lang="ko">3D와 AI로 SF 애니메이션과 미디어아트를 만드는 작가입니다. COSMIC ATLAS는 우주 연구를 읽고, 상상하고, 작은 게임으로 만들어 보는 개인 리서치 프로젝트입니다.</span><span lang="en">An artist making SF animation and media art with 3D and AI. COSMIC ATLAS is a personal research project: reading cosmic research, imagining from it, and turning it into small games.</span></p>
-        <p><a class="px-btn is-small is-lav" href="https://solethemoonwatcher.vercel.app/?lang=ko#work" target="_blank" rel="noopener noreferrer"><span lang="ko">포트폴리오 보기 ↗</span><span lang="en">View portfolio ↗</span></a></p>
-      </div>
-    </div>
+  <section class="about-sec" aria-labelledby="creditTitle">
+    <h2 id="creditTitle"><span lang="ko">출처와 라이선스</span><span lang="en">Sources and licences</span></h2>
+    <h3 class="cr-h"><span lang="ko">과학 출처</span><span lang="en">Science sources</span></h3>
+    <ul class="credits"><li><a class="cr-note" href="../notes/green-star/index.html"><span lang="ko">별은 어떻게 녹색이 될까?</span><span lang="en">How does a star turn green?</span></a><span class="cr-cat">WD J1330+6435</span><span class="cr-links"><a href="https://warwick.ac.uk/news/pressreleases/astronomers-reveal-true-colours-of-white-dwarf-stars/" target="_blank" rel="noopener noreferrer"><span lang="ko">University of Warwick 연구 발표 ↗</span><span lang="en">University of Warwick press release ↗</span></a><a href="https://doi.org/10.1093/rasti/rzag069" target="_blank" rel="noopener noreferrer"><span lang="ko">연구 논문 ↗</span><span lang="en">Research paper ↗</span></a></span></li><li><a class="cr-note" href="../notes/salt-clouds/index.html"><span lang="ko">이 구름의 재료는 소금입니다</span><span lang="en">These clouds are made of salt</span></a><span class="cr-cat">GJ 504 b</span><span class="cr-links"><a href="https://news.northwestern.edu/stories/2026/06/famous-pink-planet-harbors-a-salty-surprise?fj=1" target="_blank" rel="noopener noreferrer"><span lang="ko">Northwestern University 연구 발표 ↗</span><span lang="en">Northwestern University press release ↗</span></a></span></li><li><a class="cr-note" href="../notes/sand-cycle/index.html"><span lang="ko">모래가 비처럼 내리는 하늘</span><span lang="en">A sky where sand falls like rain</span></a><span class="cr-cat">WASP-107 b</span><span class="cr-links"><a href="https://fys.kuleuven.be/ster/news/2023/james-webb-space-telescope-detects-water-vapour-sulfur-dioxide-and-sand-clouds-in-the-atmosphere-of-a-nearby-exoplanet-1" target="_blank" rel="noopener noreferrer"><span lang="ko">KU Leuven 연구 발표 ↗</span><span lang="en">KU Leuven press release ↗</span></a><a href="https://doi.org/10.1038/s41586-023-06849-0" target="_blank" rel="noopener noreferrer"><span lang="ko">연구 논문 ↗</span><span lang="en">Research paper ↗</span></a></span></li><li><a class="cr-note" href="../notes/apep/index.html"><span lang="ko">별의 만남은 먼지에 남습니다</span><span lang="en">A meeting of stars, written in dust</span></a><span class="cr-cat">Wolf–Rayet Apep</span><span class="cr-links"><a href="https://science.nasa.gov/missions/webb/webb-first-to-show-4-dust-shells-spiraling-apep-limits-long-orbit/" target="_blank" rel="noopener noreferrer"><span lang="ko">NASA / Webb 연구 발표 ↗</span><span lang="en">NASA / Webb press release ↗</span></a></span></li><li><a class="cr-note" href="../notes/janus/index.html"><span lang="ko">15분마다 다른 얼굴을 보이는 별</span><span lang="en">A star that shows another face every 15 minutes</span></a><span class="cr-cat">ZTF J203349.8+322901.1</span><span class="cr-links"><a href="https://www.caltech.edu/about/news/two-faced-star-exposed" target="_blank" rel="noopener noreferrer"><span lang="ko">Caltech 연구 발표 ↗</span><span lang="en">Caltech press release ↗</span></a><a href="https://authors.library.caltech.edu/records/y1te6-tsv53" target="_blank" rel="noopener noreferrer"><span lang="ko">연구 논문 ↗</span><span lang="en">Research paper ↗</span></a></span></li><li><a class="cr-note" href="../notes/long-pulse/index.html"><span lang="ko">21분마다 켜지는 우주의 신호</span><span lang="en">A cosmic signal that switches on every 21 minutes</span></a><span class="cr-cat">GPM J1839−10</span><span class="cr-links"><a href="https://www.icrar.org/binary-dance/" target="_blank" rel="noopener noreferrer"><span lang="ko">ICRAR 연구 발표 ↗</span><span lang="en">ICRAR press release ↗</span></a><a href="https://doi.org/10.1038/s41550-025-02760-y" target="_blank" rel="noopener noreferrer"><span lang="ko">연구 논문 ↗</span><span lang="en">Research paper ↗</span></a></span></li><li><a class="cr-note" href="../notes/iron-rain/index.html"><span lang="ko">이곳의 저녁에는 철이 내릴까요?</span><span lang="en">Does iron fall here in the evening?</span></a><span class="cr-cat">WASP-76 b</span><span class="cr-links"><a href="https://www.eso.org/public/unitedkingdom/news/eso2005/" target="_blank" rel="noopener noreferrer"><span lang="ko">ESO 연구 발표 ↗</span><span lang="en">ESO press release ↗</span></a></span></li><li><a class="cr-note" href="../notes/carbon-world/index.html"><span lang="ko">레몬처럼 늘어난 세계의 수수께끼</span><span lang="en">The puzzle of a world stretched like a lemon</span></a><span class="cr-cat">PSR J2322−2650 b</span><span class="cr-links"><a href="https://science.nasa.gov/missions/webb/nasas-webb-observes-exoplanet-whose-composition-defies-explanation/" target="_blank" rel="noopener noreferrer"><span lang="ko">NASA / Webb 연구 발표 ↗</span><span lang="en">NASA / Webb press release ↗</span></a></span></li></ul>
+    <h3 class="cr-h"><span lang="ko">그림과 글꼴</span><span lang="en">Images and fonts</span></h3>
+    <ul class="cr-list">
+      <li><span lang="ko">사이트의 그림은 모두 관측 사진이 아니라, 관측에서 출발해 직접 그린 픽셀 그림입니다.</span><span lang="en">All images on this site are original pixel art drawn from the observations, not observation photographs.</span></li>
+      <li>Pretendard · SIL Open Font License 1.1 · <a href="../assets/fonts/OFL.txt"><span lang="ko">라이선스 전문</span><span lang="en">licence text</span></a></li>
+      <li>Pixelify Sans · SIL Open Font License 1.1 · <a href="https://fonts.google.com/specimen/Pixelify+Sans/license" target="_blank" rel="noopener noreferrer">Google Fonts ↗</a></li>
+    </ul>
   </section>
 </main>
 </div>
 
 <footer class="site-footer"><div class="px-wrap"><span class="wordmark">COSMIC ATLAS</span><span><span lang="ko">Sole의 우주 리서치 아카이브 · 관측에서 상상으로, 상상에서 플레이로.</span><span lang="en">Sole's cosmic research archive · from observation to imagination to play.</span></span><a href="https://solethemoonwatcher.vercel.app/?lang=ko#work" target="_blank" rel="noopener noreferrer"><span lang="ko">Sole 포트폴리오 ↗</span><span lang="en">Sole portfolio ↗</span></a></div></footer>
 
-<script>
-/* 게임 목록: 행성 퍼즐 스테이지 1–8 (meta.js의 COSMIC_STAGES) + 우주 연금술 */
-document.addEventListener('DOMContentLoaded', () => {
-  const L = window.CosmicLang, PL = window.CosmicPlanets, G = window.COSMIC_GAMES || {}, RES = window.COSMIC_RESEARCH || [];
-  const box = document.getElementById('gameIndex'); if (!L || !box) return;
-  const T = o => L.t(o), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const EN = {
-    'green-star': ['The Remaining Light', 'Erase', 'Erase light to match the colour of the star.'],
-    'salt-clouds': ['Salt Cloud Route', 'Pass through', 'Where you pass becomes cloud. Find the light through the haze.'],
-    'apep': ['Reading Dust Shells', 'Read backward', 'Trace a past orbit from the pattern left today.'],
-    'janus': ['The Two-faced Star', 'Rotate', 'Show the hydrogen face to hydrogen and the helium face to helium.'],
-    'long-pulse': ['The 21-minute Signal', 'Wait', 'Press only when the beam reaches the companion. Never press on silence.'],
-    'iron-rain': ['Iron Evening', 'Cross', 'By day it rises as gas; by night it falls as heavy drops.'],
-    'carbon-world': ['Lemon World', 'Stretch', 'The closer you go, the longer you get. Get as near as you can before tearing.']
-  };
-  function render(){
-    const ST = window.COSMIC_STAGES || [];
-    const stages = ST.map(st => {
-      const p = window.cosmicStageProgress ? window.cosmicStageProgress(st.id) : null;
-      const prog = p && p.clear ? T({ ko: '★ 완성', en: '★ Solved' }) : p && p.visited ? T({ ko: '하는 중', en: 'In progress' }) : esc(T(st.verb));
-      return `<li class="gi${p && p.clear ? ' is-stage' : ''}" data-planet="${st.id}"><canvas data-thumb="${st.id}" aria-hidden="true"></canvas><div><span class="gi-no">STAGE ${String(st.no).padStart(2, '0')} · ${esc(st.planet)}</span><h3><a href="../play/${st.dir}/index.html">${esc(T({ ko: st.ko, en: st.en }))}</a></h3><p>${esc(T(st.line))}</p></div><span class="px-tag ${p && p.clear ? 'is-gold ' : ''}gi-verb">${prog}</span></li>`;
-    }).join('');
-    box.innerHTML = stages;
-    box.querySelectorAll('canvas[data-thumb]').forEach((cv, i) => {
-      if (PL && cv.dataset.thumb !== 'lab') { PL.thumb(cv, cv.dataset.thumb, 20, 1.7 + i * 0.7); return; }
-      // 우주 연금술: 네 재료 칸
-      cv.width = cv.height = 20; const g = cv.getContext('2d'); g.fillStyle = '#0a0720'; g.fillRect(0, 0, 20, 20);
-      [['#ecebe6', 3, 3], ['#9fc4ff', 11, 3], ['#ffc98a', 3, 11], ['#ffd36e', 11, 11]].forEach(([c, x, y]) => { g.fillStyle = c; g.fillRect(x, y, 6, 6); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(x + 5, y + 1, 1, 5); g.fillRect(x + 1, y + 5, 5, 1); });
-      cv.classList.add('px'); cv.style.width = cv.style.height = 'calc(var(--u) * 20)';
-    });
-  }
-  render(); window.addEventListener('cosmic:lang', render);
-});
-</script>
 </body>
 </html>

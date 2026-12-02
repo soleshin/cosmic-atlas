@@ -39,44 +39,29 @@
   const unit = () => matchMedia('(max-width:760px)').matches ? 2 : 3;
   window.CosmicPixel = { bay, hex2u, pick, fbm, hsh, unit };
 
-  /* ---------- 공통 하늘: 보라 성운 소용돌이 + 십자 반짝이 + 드문 혜성 (한 장면 16색) ----------
-     바탕(우주 그라데이션·성운)은 한 번만 그려 두고, 그 위에 반짝이와 혜성만 초당 12번 덧그린다. 저해상도(1/4) 캔버스. */
-  const SPACE = ['#07051a','#0c0824','#120d33','#1a1446','#241b5c'].map(hex2u);           // 5
-  const NEB   = ['#2f2475','#46309a','#6439a8','#8a46ad'].map(hex2u);                     // 4 보라 구름
-  const PINK  = ['#9a5f8c','#cf98b8'].map(hex2u);                                         // 2 연한 분홍 기운 (UI 경고 핑크보다 채도 낮음)
-  const TEAL  = ['#2f6a78','#4f9aa6'].map(hex2u);                                         // 2 청록 기운
-  const STAR  = ['#8a7fd6','#c8bff5','#fffbea'].map(hex2u);                               // 3  → 합계 16색
+  /* ---------- 공통 하늘: 깊은 보라 그라데이션(디더링 3단) + 드문 작은 별 + 십자 반짝이 몇 개 + 드문 혜성 ----------
+     성운 구름은 없다. 색 단 사이의 좁은 띠에서만 디더링하고 나머지는 평평하게 칠해 글이 잘 읽히게 한다.
+     바탕은 한 번만 그려 두고, 그 위에 반짝이와 혜성만 초당 12번 덧그린다. 저해상도(1/4) 캔버스. */
+  const SPACE = ['#07051a','#0b0822','#100b2e','#17113f'].map(hex2u);   // 위(칠흑) → 아래(깊은 보라)
+  const STAR  = ['#8a7fd6','#c8bff5','#fffbea'].map(hex2u);
+  const DIM   = ['#2f2475','#4b3d8a','#8a7fd6'].map(hex2u);
   const reduced = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
-  // 성운 덩어리 3개: 가운데(가로비·세로비), 반지름(화면 높이 기준), 소용돌이 세기, 노이즈 배율, 색 기운
-  const CLOUDS = [
-    { cx:0.08, cy:0.58, r:0.44, swirl:2.6, f:0.9, tint:PINK, seed:3 },
-    { cx:0.86, cy:0.72, r:0.50, swirl:-2.1, f:0.8, tint:TEAL, seed:11 },
-    { cx:0.70, cy:0.06, r:0.30, swirl:1.6, f:1.2, tint:PINK, seed:19 }
-  ];
   const sky = { cv:null, g:null, base:null, W:0, H:0, sparks:[], comet:null, nextComet:0, last:0, raf:0 };
   function paintSkyBase(){
     const { W, H } = sky; const base = document.createElement('canvas'); base.width = W; base.height = H;
     const g = base.getContext('2d'), img = g.createImageData(W,H), buf = new Uint32Array(img.data.buffer);
-    const aspect = W / H;
+    const n = SPACE.length - 1, w = 0.17;
     for (let y=0;y<H;y++) for (let x=0;x<W;x++){
-      const nx=x/W, ny=y/H; let c = pick(SPACE, 0.08 + 0.42*ny + 0.12*(1-nx), x,y);
-      let v = 0, tint = null, tv = 0;
-      for (const k of CLOUDS){
-        const dx = (nx - k.cx) * aspect, dy = ny - k.cy, d = Math.hypot(dx, dy) / k.r; if (d > 1.6) continue;
-        const a = Math.atan2(dy, dx) + d * k.swirl, sx = Math.cos(a) * d * 3.2 * k.f, sy = Math.sin(a) * d * 3.2 * k.f;
-        const env = Math.exp(-d * d * 2.2), n = fbm(sx + k.seed * 7.1, sy + k.seed * 3.3), ridge = 1 - Math.abs(n * 2 - 1);
-        const body = Math.max(0, env * (n * 1.25 - 0.56)), fil = env * ridge * ridge * ridge * 0.55, val = body + fil; if (val <= v) continue; v = val;
-        const n2 = vn(sx * 1.4 + k.seed, sy * 1.4 + 40); if (fil > 0.16 && n2 > 0.5){ tint = k.tint; tv = (n2 - 0.5) * 1.6 + fil; } else tint = null;
-      }
-      if (aspect < 0.9) v *= 0.8; // 세로 화면은 구름이 더 넓게 덮이므로 조금 옅게
-      if (v > 0.04 && (v - 0.04) * 2.2 > bay(x,y)) c = tint ? pick(tint, tv, x,y) : pick(NEB, Math.min(0.78, v * 1.1), x,y);
-      if (hsh(x+0.3,y+0.7) < 0.0045) c = STAR[hsh(y,x)>0.7?2:0];
+      const f = Math.max(0, Math.min(1, 0.04 + 0.92 * (y / H) + 0.06 * (x / W - 0.5))) * n; let i = Math.floor(f); const fr = f - i;
+      if (fr > 0.5 + w) i++; else if (fr > 0.5 - w && bay(x,y) < (fr - 0.5 + w) / (2 * w)) i++;
+      let c = SPACE[Math.min(n, i)];
+      const s = hsh(x+0.3,y+0.7); if (s < 0.0026) c = DIM[s < 0.0003 ? 2 : s < 0.0011 ? 1 : 0];
       buf[y*W+x] = c;
     }
     g.putImageData(img,0,0); sky.base = base;
   }
   function seedSparks(){
-    const { W, H } = sky, n = W < 160 ? 7 : 13; sky.sparks = [];
+    const { W, H } = sky, n = W < 160 ? 4 : 7; sky.sparks = [];
     for (let i=0;i<n;i++){ const r1 = hsh(i*1.7+W, i*3.1+H), r2 = hsh(i*2.3+H, i*5.7+W);
       sky.sparks.push({ x: Math.floor(4 + r1 * (W - 8)), y: Math.floor(3 + r2 * (H * 0.9)), ph: r1 * 6.28, per: 2600 + r2 * 3200 }); }
   }
@@ -100,7 +85,7 @@
     if (!sky.comet && t > sky.nextComet){ const r = hsh(t, 1.3); sky.comet = { x0: W * (0.45 + r * 0.6), y0: -2 + hsh(t, 2.2) * H * 0.3, t0: t, len: W * (0.28 + r * 0.2) }; }
     if (sky.comet){
       const c = sky.comet, p = (t - c.t0) / 1300;
-      if (p > 1){ sky.comet = null; sky.nextComet = t + 22000 + hsh(t, 4.4) * 26000; }
+      if (p > 1){ sky.comet = null; sky.nextComet = t + 40000 + hsh(t, 4.4) * 40000; }
       else { const hx = c.x0 - c.len * p, hy = c.y0 + c.len * 0.62 * p;
         for (let k=0;k<9;k++){ const q = k / 9; g.fillStyle = CSS_STAR[k === 0 ? 2 : k < 4 ? 1 : 0]; if (k > 5 && bay(k, Math.floor(hy)) > 0.5) continue; g.fillRect(Math.round(hx + c.len * 0.11 * q), Math.round(hy - c.len * 0.068 * q), 1, 1); } }
     }
@@ -113,7 +98,7 @@
     const cv = document.getElementById('sky'); if (!cv) return;
     const q = 4; sky.cv = cv; sky.W = Math.ceil(innerWidth/q); sky.H = Math.ceil(innerHeight/q);
     cv.width = sky.W; cv.height = sky.H; sky.g = cv.getContext('2d'); sky.g.imageSmoothingEnabled = false;
-    paintSkyBase(); seedSparks(); sky.nextComet = performance.now() + 9000; drawSkyFrame(performance.now());
+    paintSkyBase(); seedSparks(); sky.nextComet = performance.now() + 20000; drawSkyFrame(performance.now());
     if (!sky.raf && !reduced()) sky.raf = requestAnimationFrame(skyLoop);
   }
   function dither(){
