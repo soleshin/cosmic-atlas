@@ -92,7 +92,7 @@ function labelWorlds(){
   });
 }
 function showWorld(i){
-  if (active === i) return; active = i; const w = worlds[i];
+  if (active === i) return; active = i; const w = worlds[i]; window.caTrack&&caTrack('planet',{i:i+1,id:w.id},{once:1});
   const pr = window.cosmicStageProgress ? window.cosmicStageProgress(w.id) : null, done = !!(pr && pr.clear);
   $('#stopLabel').innerHTML = `<b>${pad(i + 1)}</b><i>/ ${pad(N)}</i><span>${esc(w.st.planet)}</span>` + (done ? `<em>★ ${esc(T({ ko: '완성', en: 'Solved' }))}</em>` : '');
   $('#stopName').textContent = headline(w);

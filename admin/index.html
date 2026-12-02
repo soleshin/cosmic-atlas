@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>관제실 — COSMIC ATLAS</title>
+<style>
+@font-face{font-family:"Pretendard Variable";src:url("../assets/fonts/PretendardVariable.woff2") format("woff2");font-weight:45 920;font-display:swap}
+:root{--bg:#120d33;--card:#1c1550;--line:#33287c;--ink:#07051a;--t1:#fffbea;--t2:#e4e0ff;--t3:#a79fe0;--y:#ffd36e;--o:#ff8a4c;--p:#ff9ec4;--g:#9fe6a0}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--t2);font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo",sans-serif;font-size:14.5px;line-height:1.5;-webkit-text-size-adjust:100%}
+main{max-width:980px;margin:0 auto;padding:14px 14px 60px}
+h1{font-size:19px;margin:4px 0 2px;color:var(--t1);letter-spacing:.02em}
+h2{font-size:15px;margin:0 0 10px;color:var(--y);letter-spacing:.04em}
+h3{font-size:13.5px;margin:14px 0 6px;color:var(--t1)}
+.sub{color:var(--t3);font-size:12.5px;margin:0 0 12px}
+.bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 0;background:var(--bg)}
+button,select,input{font:inherit}
+.chip{appearance:none;border:0;cursor:pointer;padding:7px 12px;background:var(--card);color:var(--t2);box-shadow:inset 0 0 0 1px var(--line);font-weight:700;font-size:13px}
+.chip[aria-pressed=true]{background:var(--y);color:var(--ink);box-shadow:none}
+.sp{flex:1}
+.tog{display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--t3)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:12px}
+.kpi{background:var(--card);padding:12px;box-shadow:inset 0 0 0 1px var(--line)}
+.kpi b{display:block;font-size:24px;color:var(--t1);line-height:1.15}
+.kpi span{font-size:12px;color:var(--t3)}
+.kpi i{font-style:normal;font-size:12px;color:var(--g);margin-left:4px}
+section.card{background:var(--card);padding:14px;margin:0 0 10px;box-shadow:inset 0 0 0 1px var(--line)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:640px){.cols{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:6px 4px;text-align:left;border-bottom:1px solid #2a2168;vertical-align:top}
+th{color:var(--t3);font-weight:600;font-size:12px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.k{word-break:break-all}
+.hb{display:grid;grid-template-columns:minmax(90px,38%) 1fr 44px;gap:8px;align-items:center;font-size:13px;margin:3px 0}
+.hb .l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--t2)}
+.hb .b{height:12px;background:#2a2168;position:relative}
+.hb .b i{position:absolute;left:0;top:0;bottom:0;background:var(--y)}
+.hb .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--t1)}
+.days{display:flex;gap:3px;align-items:flex-end;height:110px;padding-top:6px}
+.days div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;min-width:0}
+.days i{display:block;width:100%;background:var(--y)}
+.days i.s{background:var(--p);opacity:.7}
+.days small{font-size:10px;color:var(--t3)}
+.funnel .hb .b i{background:var(--o)}
+.note{font-size:12px;color:var(--t3);margin:6px 0 0}
+.ses{display:grid;gap:6px}
+.ses button{appearance:none;border:0;cursor:pointer;text-align:left;background:var(--ink);color:var(--t2);padding:9px 10px;box-shadow:inset 0 0 0 1px #2a2168;font-size:13px}
+.ses button b{color:var(--t1)}
+.steps{margin:4px 0 8px;padding:8px 10px;background:#0d0a28;font-size:12.5px;font-family:ui-monospace,Menlo,monospace;white-space:pre-wrap;color:var(--t2);max-height:360px;overflow:auto}
+.gb{display:grid;gap:6px}
+.gb div{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:start;background:var(--ink);padding:8px 10px}
+.gb p{margin:0;white-space:pre-line;overflow-wrap:anywhere}
+.gb small{color:var(--t3)}
+.del{appearance:none;border:0;cursor:pointer;background:#4a1f3a;color:var(--p);padding:6px 10px;font-weight:700}
+.login{max-width:360px;margin:12vh auto;padding:20px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+.login input{width:100%;padding:12px;margin:10px 0;border:0;background:var(--ink);color:var(--t1);font-size:16px;box-shadow:inset 0 0 0 1px var(--line)}
+.login button{width:100%;padding:12px;border:0;background:var(--y);color:var(--ink);font-weight:800;cursor:pointer}
+.err{color:var(--p);font-size:13px;min-height:1.4em;margin:8px 0 0}
+a{color:var(--y)}
+.empty{color:var(--t3);font-size:13px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+(function(){
+'use strict';
+var API='/api/admin', KK='ca-admin-key', app=document.getElementById('app');
+var key=localStorage.getItem(KK)||'', days=7, D=null;
+var STAGES={'/':'홈','/play/':'게임 목록','/guestbook/':'방명록','/practice/':'소개','/play/sand-sky/':'게임 · 모래 하늘','/play/green-star/':'게임 · 녹색 별','/notes/sand-cycle/':'노트 · 모래 하늘','/notes/green-star/':'노트 · 녹색 별','/notes/apep/':'노트 · Apep','/notes/iron-rain/':'노트 · WASP-76 b','/notes/carbon-world/':'노트 · 레몬 세계','/notes/salt-clouds/':'노트 · GJ 504 b','/notes/janus/':'노트 · 야누스','/notes/long-pulse/':'노트 · GPM J1839−10'};
+var nm=function(p){return STAGES[p]||p;};
+var NM={"ssc": {"L": "별빛", "A": "성긴 대기", "H": "뜨거운 속", "D": "모래", "S": "이산화황", "M": "메테인"}, "sse": {"perfect": "완전한 모래 하늘", "flat": "납작한 행성", "methane": "메테인 하늘", "dark": "빛이 닿지 않는 깊은 곳", "veiled": "모래에 가린 하늘", "cold": "식은 행성", "twin": "메테인을 품은 쌍둥이"}, "gs": {"wd": null, "time": null, "he": null, "h": null, "rock": null, "c": null, "eye": null, "wd1": null, "wd2": null, "wdh": null, "debris": null, "dense": null, "thin": null, "ywd": null, "nab": null, "na2": null, "c2": null, "h2he": null, "sky": null, "white": null, "orange": null, "yellow": null, "pink": null, "cyan": null, "blue": null, "lime": null}, "pl": {"sand-cycle": "모래 하늘(WASP-107 b)", "green-star": "녹색 별", "apep": "Apep", "iron-rain": "WASP-76 b", "carbon-world": "레몬 세계", "salt-clouds": "GJ 504 b", "janus": "야누스", "long-pulse": "GPM J1839−10"}};
+var tr=function(d){return function(k){return d[k]||k;};};
+var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+function call(body){return fetch(API,{method:'POST',headers:{'Content-Type':'application/json','x-ca-key':key},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){j.__s=r.status;return j;});});}
+
+function loginView(st){
+  var claim=st&&st.canClaim&&!st.claimed;
+  app.innerHTML='<div class="login"><h1>관제실</h1><p class="sub">'+(claim?'처음 쓸 비밀번호를 정하세요 (8자 이상). 이 비밀번호로만 들어올 수 있습니다.':'비밀번호를 넣으세요.')+'</p>'+
+  '<input id="pw" type="password" autocomplete="'+(claim?'new-password':'current-password')+'" placeholder="비밀번호">'+(claim?'<input id="pw2" type="password" autocomplete="new-password" placeholder="한 번 더">':'')+
+  '<button id="go">'+(claim?'정하고 들어가기':'들어가기')+'</button><p class="err" id="er"></p></div>';
+  var go=function(){var pw=document.getElementById('pw').value,er=document.getElementById('er');
+    if(claim){ if(pw.length<8){er.textContent='8자 이상으로 정해 주세요.';return;} if(pw!==document.getElementById('pw2').value){er.textContent='두 칸이 다릅니다.';return;}
+      call({act:'claim',pw:pw}).then(function(j){ if(!j.ok){er.textContent=j.error==='claimed'?'이미 정해졌습니다. 비밀번호로 들어오세요.':'정할 수 있는 시간이 지났습니다.';return;} key=pw; localStorage.setItem(KK,key); localStorage.setItem('ca-track-off','1'); load(); }); }
+    else { key=pw; call({act:'stats',days:1}).then(function(j){ if(j.ok){localStorage.setItem(KK,key); load();} else er.textContent=j.__s===429?'잠시 잠겼습니다. 15분 뒤에.':'비밀번호가 다릅니다.'; }); } };
+  document.getElementById('go').onclick=go; document.querySelectorAll('.login input').forEach(function(i){i.onkeydown=function(e){if(e.key==='Enter')go();};});
+}
+function start(){ if(key) return load(); call({act:'status'}).then(loginView).catch(function(){loginView(null);}); }
+
+function load(){
+  app.innerHTML='<p class="sub">불러오는 중…</p>';
+  call({act:'stats',days:days}).then(function(j){ if(!j.ok){ if(j.__s===401){localStorage.removeItem(KK);key='';return start();} app.innerHTML='<p class="err">불러오지 못했습니다 ('+esc(j.error||j.__s)+')</p>'; return;} D=j; render(); });
+}
+
+/* ---------- 계산 ---------- */
+function sum(){ var o={}; D.perDay.forEach(function(d){for(var k in d)o[k]=(o[k]||0)+d[k];}); return o; }
+function pick(o,pre){ var r=[]; for(var k in o) if(k.indexOf(pre)===0) r.push([k.slice(pre.length),o[k]]); return r.sort(function(a,b){return b[1]-a[1];}); }
+function bars(rows,max,lab){ if(!rows.length) return '<p class="empty">아직 없음</p>'; var m=max||Math.max.apply(null,rows.map(function(r){return r[1];}))||1;
+  return rows.map(function(r){return '<div class="hb"><span class="l" title="'+esc(r[0])+'">'+esc(lab?lab(r[0]):r[0])+'</span><span class="b"><i style="width:'+Math.round(r[1]/m*100)+'%"></i></span><span class="v">'+r[1]+'</span></div>';}).join(''); }
+var pct=function(a,b){return b?Math.round(a/b*100)+'%':'–';};
+var fmt=function(s){s=Math.round(s);return s<60?s+'초':Math.floor(s/60)+'분 '+(s%60)+'초';};
+
+function render(){
+  var A=sum(), ses=A.ses||0, pv=A['ev:view']||0, ret=A['ses:ret']||0, tsum=0,tcnt=0;
+  pick(A,'tsum:').forEach(function(r){tsum+=r[1];}); pick(A,'tcnt:').forEach(function(r){tcnt+=r[1];});
+  var h='';
+  h+='<h1>관제실</h1><p class="sub">익명 방문 기록 · 한국 시간 기준 · '+esc(D.days[0])+' ~ '+esc(D.days[D.days.length-1])+'</p>';
+  h+='<div class="bar">'+[1,7,30].map(function(n){return '<button class="chip" data-d="'+n+'" aria-pressed="'+(days===n)+'">'+(n===1?'오늘':n+'일')+'</button>';}).join('')+
+     '<button class="chip" id="rf">새로고침</button><span class="sp"></span><label class="tog"><input type="checkbox" id="me" '+(localStorage.getItem('ca-track-off')==='1'?'checked':'')+'> 이 기기 방문 제외</label></div>';
+  h+='<div class="grid">'+
+    kpi(D.uv,'방문자 (기기)')+kpi(ses,'세션')+kpi(pv,'페이지 조회')+kpi(pct(ret,ses),'재방문 세션')+kpi(tcnt?fmt(tsum/tcnt):'–','페이지당 머문 시간')+kpi(ses?(pv/ses).toFixed(1):'–','세션당 페이지')+kpi(D.gbLive,'방명록 글')+kpi(A['gb:like']||0,'별 주기')+
+  '</div>';
+  /* 날짜별 */
+  var mx=Math.max.apply(null,D.uvDay.concat(D.perDay.map(function(d){return d.ses||0;})).concat([1]));
+  h+='<section class="card"><h2>날짜별 (노랑 = 방문자, 분홍 = 세션)</h2><div class="days">'+D.days.map(function(d,i){var u=D.uvDay[i]||0,s=D.perDay[i].ses||0;
+    return '<div title="'+d+' · 방문자 '+u+' · 세션 '+s+'"><span style="display:flex;gap:2px;align-items:flex-end;width:100%;height:84px"><i style="height:'+Math.round(u/mx*84)+'px"></i><i class="s" style="height:'+Math.round(s/mx*84)+'px"></i></span><small>'+d.slice(8)+'</small></div>';}).join('')+'</div></section>';
+  /* 게임 흐름 */
+  h+='<section class="card funnel"><h2>게임으로 가는 길</h2>'+bars([
+    ['세션',ses],['홈 조회',A['pv:/']||0],['게임 목록 조회',A['pv:/play/']||0],['모래 하늘 열기',A['pv:/play/sand-sky/']||0],['모래 하늘 시작',A['g:sand-sky:start']||0],['모래 하늘 결말까지',A['g:sand-sky:runs']||0],
+    ['녹색 별 열기',A['pv:/play/green-star/']||0],['녹색 별 시작',A['g:green-star:start']||0],['녹색 별 성공',A['g:green-star:clear']||0],['방명록 조회',A['pv:/guestbook/']||0],['방명록 글쓰기',A['gb:post']||0]],ses||1)+
+    '<p class="note">세션 대비 숫자입니다. 같은 세션에서 여러 번 열면 여러 번 셉니다.</p></section>';
+  /* 게임별 */
+  var ss=A['g:sand-sky:runs']||0;
+  h+='<div class="cols"><section class="card"><h2>모래 하늘</h2><div class="grid">'+kpi(A['g:sand-sky:start']||0,'시작')+kpi(ss,'결말까지 간 판')+kpi(A['g:sand-sky:clear']||0,'성공 화면')+kpi(A['g:sand-sky:firstclear']||0,'첫 성공')+kpi(ss?fmt((A['g:sand-sky:runsec']||0)/ss):'–','한 판 평균')+kpi(A['g:sand-sky:restart']||0,'중간에 다시')+'</div>'+
+     '<h3>결말</h3>'+bars(pick(A,'g:sand-sky:ending:'),0,tr(NM.sse))+'<h3>첫 카드</h3>'+bars(pick(A,'g:sand-sky:cardpos:1:'),0,tr(NM.ssc))+'<h3>많이 쓴 카드</h3>'+bars(pick(A,'g:sand-sky:card:'),0,tr(NM.ssc))+'<h3>관측과 맞은 개수</h3>'+bars(pick(A,'g:sand-sky:hits:'),0,function(k){return k+'개';})+'</section>';
+  h+='<section class="card"><h2>녹색 별</h2><div class="grid">'+kpi(A['g:green-star:start']||0,'시작')+kpi(A['g:green-star:win']||0,'연두 완성')+kpi(A['g:green-star:clear']||0,'성공 화면')+kpi(A['g:green-star:firstclear']||0,'첫 성공')+kpi(A['g:green-star:hint']||0,'힌트')+kpi(A['g:green-star:undo']||0,'되돌리기')+kpi(A['g:green-star:restart']||0,'처음부터')+'</div>'+
+     '<h3>넣은 재료</h3>'+bars(pick(A,'g:green-star:mat:'),0,tr(NM.gs))+'<h3>발견</h3>'+bars(pick(A,'g:green-star:disc:'),0,tr(NM.gs))+'<h3>성공까지 걸린 시간 (세션 시작부터)</h3>'+bars(pick(A,'g:green-star:clearsec:'))+'</section></div>';
+  /* 페이지 */
+  var pages=pick(A,'pv:');
+  h+='<section class="card"><h2>페이지</h2><table><tr><th>페이지</th><th class="n">조회</th><th class="n">평균 머묾</th><th class="n">끝까지</th><th class="n">절반 이상</th></tr>'+
+    (pages.length?pages.map(function(r){var p=r[0],c=A['tcnt:'+p]||0;return '<tr><td class="k">'+esc(nm(p))+'</td><td class="n">'+r[1]+'</td><td class="n">'+(c?fmt((A['tsum:'+p]||0)/c):'–')+'</td><td class="n">'+pct(A['dep:'+p+':100']||0,c)+'</td><td class="n">'+pct((A['dep:'+p+':50']||0)+(A['dep:'+p+':75']||0)+(A['dep:'+p+':100']||0),c)+'</td></tr>';}).join(''):'<tr><td colspan="5" class="empty">아직 없음</td></tr>')+'</table>'+
+    '<h3>머문 시간 분포 (전체)</h3>'+bars((function(){var o={};pick(A,'tb:').forEach(function(r){var b=r[0].split(':').pop();o[b]=(o[b]||0)+r[1];});return ['0-5','5-15','15-30','30-60','60-180','180-600','600+'].map(function(b){return [b+'초',o[b]||0];});})())+'</section>';
+  /* 홈 스크롤 */
+  h+='<div class="cols"><section class="card"><h2>홈에서 몇 번째 행성까지 봤나</h2>'+bars(pick(A,'planet:').sort(function(a,b){return parseInt(a[0])-parseInt(b[0]);}),0,function(k){var x=k.split(':');return x[0]+'. '+(NM.pl[x[1]]||x[1]);})+'</section>';
+  h+='<section class="card"><h2>페이지 이동</h2>'+bars(pick(A,'flow:').slice(0,15),0,function(k){var x=k.split('>');return nm(x[0])+' → '+nm(x[1]);})+'</section></div>';
+  /* 클릭 */
+  h+='<section class="card"><h2>무엇을 눌렀나</h2>'+bars(pick(A,'clk:').slice(0,25),0,function(k){var i=k.indexOf(':');return nm(k.slice(0,i))+' · '+k.slice(i+1);})+'</section>';
+  /* 유입 */
+  h+='<div class="cols"><section class="card"><h2>어디서 왔나</h2>'+bars(pick(A,'ref:'))+'<h3>처음 들어온 페이지</h3>'+bars(pick(A,'land:'),0,nm)+'<h3>앱 안 브라우저 (인스타·카톡 등)</h3>'+bars([['앱 안',A.inapp||0],['그 밖',ses-(A.inapp||0)]])+'</section>';
+  h+='<section class="card"><h2>누가 왔나</h2>'+bars([['처음',A['ses:new']||0],['다시',A['ses:ret']||0]])+'<h3>몇 번째 방문</h3>'+bars(['1','2','3','4-5','6-10','11+'].map(function(b){return [b+'번째',A['visitn:'+b]||0];}))+
+     '<h3>지난 방문 뒤 며칠 만에</h3>'+bars(['0','1','2-6','7-29','30+'].map(function(b){return [b+'일',A['gap:'+b]||0];}))+'<h3>기기 · 언어</h3>'+bars(pick(A,'dev:').concat(pick(A,'lang:')))+'</section></div>';
+  h+='<section class="card"><h2>들어온 시각</h2>'+bars(Array.from({length:24},function(_,i){return [i+'시',A['hr:'+i]||0];}))+'</section>';
+  h+='<section class="card"><h2>새 기능 반응</h2>'+bars(pick(A,'ui:').slice(0,30))+'</section>';
+  /* 오류 */
+  var errs=pick(A,'err:');
+  h+='<section class="card"><h2>화면 오류</h2>'+(errs.length?bars(errs):'<p class="empty">없음</p>')+'</section>';
+  /* 최근 동선 */
+  h+='<section class="card"><h2>최근 방문 동선</h2><div class="ses" id="ses">'+(D.sessions.length?D.sessions.slice(0,60).map(function(s){var d=new Date(s.at+9*3600e3);
+    return '<button data-s="'+esc(s.s)+'"><b>'+(d.getUTCMonth()+1)+'/'+d.getUTCDate()+' '+String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0')+'</b> · '+(s.nv?'처음':s.k+'번째')+' · '+(s.dev==='m'?'폰':'PC')+(s.inapp?' (앱 안)':'')+' · '+esc(s.ref||'직접')+' → '+esc(nm(s.land))+'</button><div class="steps" hidden></div>';}).join(''):'<p class="empty">아직 없음</p>')+'</div><p class="note">동선은 7일 동안만 남습니다. 방문자는 기기마다 무작위 번호로만 구분합니다.</p></section>';
+  /* 방명록 */
+  h+='<section class="card"><h2>방명록 관리</h2><div class="gb" id="gb"><button class="chip" id="gbload">글 불러오기</button></div></section>';
+  /* 사용량 */
+  h+='<section class="card"><h2>사용량</h2><p>이번 달 저장소 명령(방문 기록분): <b>'+D.cmdsMonth.toLocaleString()+'</b> / 500,000 (무료 한도, 방명록 읽기·쓰기는 따로)</p><p class="note">페이지 조회 수·유입·국가는 <a href="https://vercel.com/soleshin11-5944/cosmic-atlas/analytics" target="_blank" rel="noopener">Vercel Analytics</a>에서도 볼 수 있습니다 (월 5만 건 무료).</p><p><button class="chip" id="out">로그아웃</button></p></section>';
+  app.innerHTML=h;
+  app.querySelectorAll('[data-d]').forEach(function(b){b.onclick=function(){days=Number(b.dataset.d);load();};});
+  document.getElementById('rf').onclick=load;
+  document.getElementById('me').onchange=function(){localStorage.setItem('ca-track-off',this.checked?'1':'0');};
+  document.getElementById('out').onclick=function(){localStorage.removeItem(KK);key='';start();};
+  app.querySelectorAll('#ses button').forEach(function(b){b.onclick=function(){var box=b.nextElementSibling; if(!box.hidden){box.hidden=true;return;} box.hidden=false; box.textContent='…';
+    call({act:'session',sid:b.dataset.s}).then(function(j){ box.textContent=(j.steps||[]).map(function(x){var p=x.split('|');var t=Number(p[0]);var nmz={view:'열기',leave:'떠남',click:'누름',planet:'행성',run_start:'게임 시작',card:'카드',ending:'결말',restart:'다시',mat:'재료',discover:'발견',hint:'힌트',undo:'되돌리기',win:'완성',clear:'성공',gb_post:'방명록 글',gb_like:'별 주기',err:'오류',ui:'기능'}[p[1]]||p[1];
+      var dt=p[3]||''; if(p[1]==='mat'||p[1]==='discover') dt=NM.gs[dt]||dt; else if(p[1]==='ending') dt=(NM.sse[dt.split(' ')[0]]||dt.split(' ')[0])+' '+(dt.split(' ')[1]||''); else if(p[1]==='card'){var q=dt.split('.');dt=q[0]+'. '+(NM.ssc[q[1]]||q[1]);} else if(p[1]==='planet') dt=NM.pl[dt]||dt; else if(p[1]==='view'&&dt) dt='← '+nm(dt);
+      return (t<60?t+'s':Math.floor(t/60)+'m'+(t%60)+'s').padStart(7)+'  '+nmz.padEnd(5)+' '+nm(p[2])+(dt?'  · '+dt:'');}).join('\n')||'(기록 없음)'; });};});
+  document.getElementById('gbload').onclick=gbLoad;
+}
+function kpi(v,l){return '<div class="kpi"><b>'+esc(v)+'</b><span>'+esc(l)+'</span></div>';}
+function gbLoad(){ var box=document.getElementById('gb'); box.textContent='…';
+  call({act:'gb'}).then(function(j){ box.innerHTML=(j.items||[]).map(function(it){var d=new Date(it.t+9*3600e3);return '<div><span><p>'+esc(it.m)+'</p><small>#'+it.id+' · '+esc(it.n||'이름 없는 별')+' · '+(d.getUTCMonth()+1)+'/'+d.getUTCDate()+' '+String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0')+' · 별 '+(it.l||0)+'</small></span><button class="del" data-id="'+it.id+'">지우기</button></div>';}).join('')||'<p class="empty">글 없음</p>';
+    box.querySelectorAll('.del').forEach(function(b){b.onclick=function(){ if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='한 번 더';return;} call({act:'gbdel',id:b.dataset.id}).then(gbLoad); };}); }); }
+start();
+})();
+</script>
+</body>
+</html>

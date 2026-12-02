@@ -90,6 +90,7 @@
   }
   function like(it, btn) {
     if (liked[it.id] || it.local || it.host) return;
+    window.caTrack&&caTrack('gb_like',{id:it.id});
     liked[it.id] = 1; try { localStorage.setItem('cosmic-atlas-guestbook-liked', JSON.stringify(liked)); } catch (e) {}
     it.l = (it.l || 0) + 1; btn.setAttribute('aria-pressed', 'true'); btn.textContent = String(it.l); btn.classList.add('pop');
     if (online) fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ like: it.id }) }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.ok && j.l) { it.l = j.l; btn.textContent = String(j.l); } }).catch(function () {});
@@ -145,6 +146,7 @@
   function nudge() { var f = $('gbForm'); f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake'); }
 
   function added(it) {
+    window.caTrack&&caTrack('gb_post',{len:Array.from(msg(it)).length,shape:it.i,planet:it.p,local:it.local?1:0});
     items.unshift(it); if (!it.local) total = Math.max(total, it.id); mine[it.id] = 1; try { localStorage.setItem(MINE, JSON.stringify(mine)); } catch (e) {}
     fresh = { id: it.id, t0: (performance.now() - t0) / 1000 }; shown = Math.max(shown, 12); renderList(); if (reduce) drawSky(1);
     $('gbMsg').value = ''; count(); status('');

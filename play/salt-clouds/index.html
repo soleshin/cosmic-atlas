@@ -57,6 +57,7 @@ html[data-lang="en"] body [lang="ko"]{display:none!important}
 .en-note{position:relative;z-index:2;margin:0;padding:4px 12px;font:500 11.5px/1.35 "Pretendard Variable",Pretendard,sans-serif;color:#a9a1e0;background:#0e0a2a;border-bottom:2px solid #221a5e;text-align:center}
 </style>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script><script defer src="/_vercel/insights/script.js"></script>
+<script src="/track.js"></script>
 </head>
 <body>
 <header class="site-header"><div class="px-wrap"><a class="site-brand" href="../../index.html" aria-label="COSMIC ATLAS"><canvas data-logo aria-hidden="true"></canvas><span class="bt">COSMIC ATLAS</span></a><nav class="site-nav" aria-label="Menu / 주요 메뉴"><a href="../../index.html#archive"><span lang="ko">행성 노트</span><span lang="en">Notes</span></a><a href="../index.html" aria-current="page"><span lang="ko">게임</span><span lang="en">Play</span></a><a href="../../practice/index.html"><span lang="ko">소개</span><span lang="en">About</span></a><a href="../../guestbook/index.html"><span lang="ko">방명록</span><span lang="en">Guestbook</span></a></nav><div class="lang-toggle" role="group" aria-label="Language / 언어"><button type="button" data-set-lang="ko" aria-pressed="true">KO</button><button type="button" data-set-lang="en" aria-pressed="false">EN</button></div></div></header>
@@ -84,7 +85,7 @@ html[data-lang="en"] body [lang="ko"]{display:none!important}
   var OPENED=false; if(!OPENED) return;
   var p=rd(); p[ME]=p[ME]||{}; p[ME].visited=true; wr(p); paint();
   function paint(){ var q=rd(); document.querySelectorAll('.stage-bar .dots i').forEach(function(i){ var d=i.getAttribute('data-d'); i.classList.toggle('on', !!(q[d]&&q[d].cleared)); }); }
-  function cleared(){ var q=rd(); if(q[ME]&&q[ME].cleared) return; q[ME].cleared=true; q[ME].at=Date.now(); wr(q); paint(); }
+  function cleared(){ var q=rd(); var first=!(q[ME]&&q[ME].cleared); if(!window.__caCl){ window.__caCl=1; window.caTrack&&caTrack('clear',{g:ME,first:first?1:0}); } if(!first) return; q[ME].cleared=true; q[ME].at=Date.now(); wr(q); paint(); }
   function scan(){ var n=document.getElementById('next'); if(n && n.offsetParent!==null) return cleared();
     var els=document.querySelectorAll('button,a,div,span,h2,h3,p'); for (var i=0;i<els.length;i++){ var t=els[i].textContent||''; if(t.length<40 && /성공\s*·\s*다음 행성/.test(t) && els[i].offsetParent!==null) return cleared(); } }
   var mo=new MutationObserver(function(){ if(mo._t) return; mo._t=setTimeout(function(){ mo._t=0; scan(); },200); });

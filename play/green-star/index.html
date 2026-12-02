@@ -230,6 +230,7 @@ html.ca-guide-open,html.ca-guide-open body{overflow:hidden!important}
 @media (max-width:760px){.ca-guide .hd{padding:14px 56px 10px 18px}.ca-guide .bd{padding:12px 18px 14px}.ca-guide .ft{padding:8px 18px 12px}.ca-guide h2{font-size:20px}.ca-guide .pm{font-size:14.5px}}
 </style>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script><script defer src="/_vercel/insights/script.js"></script>
+<script src="/track.js"></script>
 </head>
 <body>
 <header class="site-header"><div class="px-wrap"><a class="site-brand" href="../../index.html" aria-label="COSMIC ATLAS"><canvas data-logo aria-hidden="true"></canvas><span class="bt">COSMIC ATLAS</span></a><nav class="site-nav" aria-label="Menu / 주요 메뉴"><a href="../../index.html#archive"><span lang="ko">행성 노트</span><span lang="en">Notes</span></a><a href="../index.html" aria-current="page"><span lang="ko">게임</span><span lang="en">Play</span></a><a href="../../practice/index.html"><span lang="ko">소개</span><span lang="en">About</span></a><a href="../../guestbook/index.html"><span lang="ko">방명록</span><span lang="en">Guestbook</span></a></nav><div class="lang-toggle" role="group" aria-label="Language / 언어"><button type="button" data-set-lang="ko" aria-pressed="true">KO</button><button type="button" data-set-lang="en" aria-pressed="false">EN</button></div></div></header>
@@ -257,7 +258,7 @@ html.ca-guide-open,html.ca-guide-open body{overflow:hidden!important}
   var OPENED=true; if(!OPENED) return;
   var p=rd(); p[ME]=p[ME]||{}; p[ME].visited=true; wr(p); paint();
   function paint(){ var q=rd(); document.querySelectorAll('.stage-bar .dots i').forEach(function(i){ var d=i.getAttribute('data-d'); i.classList.toggle('on', !!(q[d]&&q[d].cleared)); }); }
-  function cleared(){ var q=rd(); if(q[ME]&&q[ME].cleared) return; q[ME].cleared=true; q[ME].at=Date.now(); wr(q); paint(); }
+  function cleared(){ var q=rd(); var first=!(q[ME]&&q[ME].cleared); if(!window.__caCl){ window.__caCl=1; window.caTrack&&caTrack('clear',{g:ME,first:first?1:0}); } if(!first) return; q[ME].cleared=true; q[ME].at=Date.now(); wr(q); paint(); }
   function scan(){ var n=document.getElementById('next'); if(n && n.offsetParent!==null) return cleared();
     var els=document.querySelectorAll('button,a,div,span,h2,h3,p'); for (var i=0;i<els.length;i++){ var t=els[i].textContent||''; if(t.length<40 && /성공\s*·\s*다음 행성/.test(t) && els[i].offsetParent!==null) return cleared(); } }
   var mo=new MutationObserver(function(){ if(mo._t) return; mo._t=setTimeout(function(){ mo._t=0; scan(); },200); });
@@ -743,8 +744,8 @@ async function play(S, m, R) {
 /* ---------- 재료 넣기 ---------- */
 async function apply(m) {
   if (busy || modal() || !avail().includes(m)) return null;
-  busy = true; last = performance.now(); hint = null; acted = true; markHint();
-  const S = cur, R = trans(S, m);
+  busy = true; last = performance.now(); hint = null; if (!acted) window.caTrack&&caTrack('run_start',{g:'green-star'}); acted = true; markHint();
+  const S = cur, R = trans(S, m); window.caTrack&&caTrack('mat',{g:'green-star',m:m,from:S});
   toast({ t: () => info(m).n + ' ·', s: () => T('now')[m] });      // 연출 동안: 지금 일어나는 일 한 줄(직전 문구를 남기지 않는다)
   renderState();
   await play(S, m, R);
@@ -781,7 +782,7 @@ let foundThen = null, foundAt = 0, foundArg = null;
 function showFound(ids, R, win) {
   const order = id => id === cur && E[id].kind === 'mid' ? 0 : id === 'debris' ? 1 : id === 'sink' ? 2 : E[id] && E[id].kind === 'mid' ? 3 : 4;
   ids = ids.slice().sort((a, b) => order(a) - order(b));
-  foundArg = { ids, R, win }; renderFound();
+  foundArg = { ids, R, win }; renderFound(); window.caTrack&&caTrack('discover',{g:'green-star',id:ids[0],n:ids.length,win:win?1:0});
   found.classList.add('show'); foundAt = performance.now(); foundThen = win ? showWin : null;
   const main = ids[0];
   if (R && R.block != null && R.to === cur) toast({ warn: true, t: () => T('sameT'), s: () => bmsg(R.block) }); else toast({ id: main, gold: true, t: () => T('newT') + info(main).n, s: () => info(main).line || info(main).why });
@@ -823,8 +824,8 @@ async function jump(to, msg) {
   const a = V, b = tv(to); await tween(280, p => { V = mixView(a, b, p); });
   busy = false; cur = to; V = b; gauge = 1; renderState(); const at = cur; toast({ id: at, t: () => T(msg), s: () => info(at).n + ' · ' + fmtK(Tof(at)) });
 }
-$('#undoBtn').addEventListener('click', () => { if (!prev) return; const to = prev; prev = null; jump(to, 'undoT'); });
-$('#restart').addEventListener('click', () => { prev = null; wonRun = false; jump(START, 'restartT'); });
+$('#undoBtn').addEventListener('click', () => { if (!prev) return; window.caTrack&&caTrack('undo',{g:'green-star'}); const to = prev; prev = null; jump(to, 'undoT'); });
+$('#restart').addEventListener('click', () => { window.caTrack&&caTrack('restart',{g:'green-star'}); prev = null; wonRun = false; jump(START, 'restartT'); });
 
 /* ---------- 끌기 + 탭 (재료에만 touch-action:none) ---------- */
 let drag = null;
@@ -856,6 +857,7 @@ document.addEventListener('pointerdown', () => { last = performance.now(); }, tr
 
 /* ---------- 힌트 ---------- */
 function showHint() {
+  window.caTrack&&caTrack('hint',{g:'green-star'});
   if (busy || modal()) return; const h = nextHint(); last = performance.now();
   if (!h) { toast({ gold: true, t: () => T('allT'), s: () => T('allS') }); return; }
   hint = h; markHint(); wiggle(matEl(h), 'nudge');
@@ -874,6 +876,7 @@ let sheetKind = null;      // 'win' | 'book' (언어가 바뀌면 열린 시트�
 function closeSheet() { sheet.classList.remove('show'); scenes = null; sheetKind = null; last = performance.now(); }
 function unlockMore() { if (SAVE.more) return; SAVE.more = true; save(); renderTray(); renderState(); const n = dex.size + '/' + DEX_TOTAL; toast({ gold: true, t: () => T('freeT', LATER.map(id => info(id).n).join(' · ')), s: () => T('freeS', n) }); }
 function showWin() {
+  window.caTrack&&caTrack('win',{g:'green-star'});
   const e = info(P.target), keep = sheetKind === 'win' && scenes ? scenes.t0 : 0;
   sheet.setAttribute('aria-label', T('winAria'));
   sheetIn.innerHTML = `
