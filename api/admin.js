@@ -33,17 +33,18 @@ module.exports = async (req, res) => {
     if (b.act === 'claim') {
       if (rec) return send(409, { ok: false, error: 'claimed' });
       if (Date.now() >= CLAIM_UNTIL) return send(403, { ok: false, error: 'expired' });
-      const pw = String(b.pw || ''); if (pw.length < 8) return send(400, { ok: false, error: 'short' });
+      const pw = String(b.pw || ''); if (!/^\d{6}$/.test(pw)) return send(400, { ok: false, error: 'pin' });
       const salt = crypto.randomBytes(12).toString('hex');
       const [setOk] = await redis([['SET', PW, JSON.stringify({ salt, h: hash(salt, pw), at: Date.now() }), 'NX']]);
       return setOk ? send(200, { ok: true }) : send(409, { ok: false, error: 'claimed' });
     }
     // 그 밖의 모든 요청은 비밀번호 확인
-    if (Number(fails) >= 10) return send(429, { ok: false, error: 'locked' });
+    const [gfail] = await redis([['GET', FAIL + ':all']]);
+    if (Number(fails) >= 5 || Number(gfail) >= 30) return send(429, { ok: false, error: 'locked' });
     const key = String(req.headers['x-ca-key'] || b.key || '');
     const envKey = process.env.ADMIN_KEY || process.env.GUESTBOOK_ADMIN_KEY || '';
     const okKey = !!key && ((envKey && eq(key, envKey)) || (rec && eq(hash(rec.salt, key), rec.h)));
-    if (!okKey) { await redis([['INCR', ipk], ['EXPIRE', ipk, 900]]); return send(401, { ok: false, error: 'auth' }); }
+    if (!okKey) { await redis([['INCR', ipk], ['EXPIRE', ipk, 900], ['INCR', FAIL + ':all'], ['EXPIRE', FAIL + ':all', 900]]); return send(401, { ok: false, error: 'auth' }); }
 
     if (b.act === 'stats') {
       const days = Math.max(1, Math.min(60, Number(b.days) || 7)), list = [];

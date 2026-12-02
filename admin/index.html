@@ -79,13 +79,13 @@ function call(body){return fetch(API,{method:'POST',headers:{'Content-Type':'app
 
 function loginView(st){
   var claim=st&&st.canClaim&&!st.claimed;
-  app.innerHTML='<div class="login"><h1>관제실</h1><p class="sub">'+(claim?'처음 쓸 비밀번호를 정하세요 (8자 이상). 이 비밀번호로만 들어올 수 있습니다.':'비밀번호를 넣으세요.')+'</p>'+
-  '<input id="pw" type="password" autocomplete="'+(claim?'new-password':'current-password')+'" placeholder="비밀번호">'+(claim?'<input id="pw2" type="password" autocomplete="new-password" placeholder="한 번 더">':'')+
+  app.innerHTML='<div class="login"><h1>관제실</h1><p class="sub">'+(claim?'처음 쓸 비밀번호를 정하세요 (숫자 6자리). 이 번호로만 들어올 수 있습니다.':'비밀번호 6자리를 넣으세요.')+'</p>'+
+  '<input id="pw" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="'+(claim?'new-password':'current-password')+'" placeholder="비밀번호">'+(claim?'<input id="pw2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password" placeholder="한 번 더">':'')+
   '<button id="go">'+(claim?'정하고 들어가기':'들어가기')+'</button><p class="err" id="er"></p></div>';
   var go=function(){var pw=document.getElementById('pw').value,er=document.getElementById('er');
-    if(claim){ if(pw.length<8){er.textContent='8자 이상으로 정해 주세요.';return;} if(pw!==document.getElementById('pw2').value){er.textContent='두 칸이 다릅니다.';return;}
+    if(claim){ if(!/^\d{6}$/.test(pw)){er.textContent='숫자 6자리로 정해 주세요.';return;} if(pw!==document.getElementById('pw2').value){er.textContent='두 칸이 다릅니다.';return;}
       call({act:'claim',pw:pw}).then(function(j){ if(!j.ok){er.textContent=j.error==='claimed'?'이미 정해졌습니다. 비밀번호로 들어오세요.':'정할 수 있는 시간이 지났습니다.';return;} key=pw; localStorage.setItem(KK,key); localStorage.setItem('ca-track-off','1'); load(); }); }
-    else { key=pw; call({act:'stats',days:1}).then(function(j){ if(j.ok){localStorage.setItem(KK,key); load();} else er.textContent=j.__s===429?'잠시 잠겼습니다. 15분 뒤에.':'비밀번호가 다릅니다.'; }); } };
+    else { key=pw; call({act:'stats',days:1}).then(function(j){ if(j.ok){localStorage.setItem(KK,key); load();} else er.textContent=j.__s===429?'여러 번 틀려서 잠겼습니다. 15분 뒤에 다시.':'비밀번호가 다릅니다.'; }); } };
   document.getElementById('go').onclick=go; document.querySelectorAll('.login input').forEach(function(i){i.onkeydown=function(e){if(e.key==='Enter')go();};});
 }
 function start(){ if(key) return load(); call({act:'status'}).then(loginView).catch(function(){loginView(null);}); }
