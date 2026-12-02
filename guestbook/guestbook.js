@@ -37,7 +37,6 @@
   /* ---- 상태 ---- */
   var items = [], total = 0, online = true, shown = 12, sel = { i: 0, p: -1 }, fresh = null, mine = {};
   try { mine = JSON.parse(localStorage.getItem(MINE) || '{}') || {}; } catch (e) {}
-  var HOST = { id: 0, host: true, i: 0, p: -1, t: 0, n: 'COSMIC ATLAS', m: { ko: '와 줘서 고마워요. 첫 줄은 제가 써 둘게요.', en: 'Thanks for coming. I will write the first line.' } };
   function localItems() { try { return JSON.parse(localStorage.getItem(LOCAL) || '[]') || []; } catch (e) { return []; } }
 
   /* ---- 하늘 ---- */
@@ -97,7 +96,7 @@
   }
   function renderList() {
     var ul = $('gbList'); ul.textContent = '';
-    var all = items.concat([HOST]);
+    var all = items.slice();
     all.slice(0, shown).forEach(function (it) {
       var li = document.createElement('li'); li.className = 'gb-item' + (it.host ? ' host' : '') + (fresh && fresh.id === it.id ? ' new' : '');
       var d = document.createElement('div'), hd = document.createElement('div'), b = document.createElement('b'), p = document.createElement('p');
@@ -176,7 +175,7 @@
       .catch(function () { online = false; items = localItems(); total = items.length; renderList(); if (reduce) drawSky(1); });
   }
   var lastLang = null;
-  function relang() { if (lastLang === k()) return; lastLang = k(); buildPickers(); renderList(); if (active) showBubble(active); document.title = L('정거장 — COSMIC ATLAS', 'Station — COSMIC ATLAS'); }
+  function relang() { if (lastLang === k()) return; lastLang = k(); buildPickers(); renderList(); if (active) showBubble(active); document.title = L('방명록 — COSMIC ATLAS', 'Guestbook — COSMIC ATLAS'); }
   window.addEventListener('cosmic:lang', relang);
   new MutationObserver(relang).observe(document.documentElement, { attributes: true, attributeFilter: ['data-lang'] });
   lastLang = k(); buildPickers(); count(); renderList(); load();
