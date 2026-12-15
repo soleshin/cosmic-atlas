@@ -384,7 +384,7 @@
       box.append(b);
     });
     var tg = $('gbTags'); tg.textContent = '';
-    TAGK.forEach(function (kk) { var b = el('button', 'gb-chip k-' + kk); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(sel.k === kk)); b.setAttribute('aria-label', L(TAGS[kk].ko, TAGS[kk].en)); b.title = L(TAGS[kk].ko, TAGS[kk].en); b.append(sprite(TAGS[kk].px));
+    TAGK.forEach(function (kk) { var b = el('button', 'gb-chip k-' + kk); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(sel.k === kk)); b.setAttribute('aria-label', L(TAGS[kk].ko, TAGS[kk].en)); b.title = L(TAGS[kk].ko, TAGS[kk].en); b.append(sprite(TAGS[kk].px), el('span', 'gb-chip-t', L(TAGS[kk].ko, TAGS[kk].en)));
       b.addEventListener('click', function () { sel.k = sel.k === kk ? '' : kk; if (sel.k) track('gb-tag', sel.k); buildPickers(); }); tg.append(b); });
     $('gbForm').dataset.k = sel.k;
     var fv = $('gbFavs'); fv.textContent = '';

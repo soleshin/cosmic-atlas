@@ -250,3 +250,90 @@ a.gb-world:hover,a.gb-world:focus-visible{box-shadow:inset 0 0 0 1px #8aaea1}
 @media (prefers-reduced-motion:reduce){.gb-item.gone,.gb-item.shake,.gb-ebox.shake{animation:none;transition:none}}
 
 .gb-focus{box-shadow:inset 0 0 0 var(--u) var(--accent),0 0 0 var(--u) var(--accent)!important;transition:box-shadow .3s steps(3)}
+
+/* ===== 2026-12-15 게임 화면 정리: 지역 제목 카드 · 별 하늘 창 · 검은 대화 상자 하나씩 =====
+   카드 안의 카드, 체크무늬 테두리, 크림색 말상자를 걷어내고 사이트 공통 대화 상자(검정 + 라벤더 두 줄)로 통일 */
+.gb{--dlg:inset 0 0 0 2px var(--ui-7),inset 0 0 0 4px var(--ui-3),0 0 0 2px var(--ui-0);max-width:1120px;display:grid;gap:22px;grid-template-columns:minmax(0,1fr);padding-top:36px}
+@media (min-width:960px){
+  .gb{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);grid-template-areas:"area area" "sky feed" "form feed" ". feed";align-items:start;column-gap:28px}
+  .gb-area{grid-area:area}.gb-skybox{grid-area:sky}.gb-compose{grid-area:form}.gb-listbox{grid-area:feed}
+  .gb-anchor{position:absolute}
+}
+.gb-area h1{margin:0;display:inline-block;font:400 32px/40px var(--f-body);color:var(--c-title);text-shadow:0 3px 0 #000;padding-bottom:6px;background:linear-gradient(var(--c-title),var(--c-title)) left bottom/100% 2px no-repeat}
+.gb-area p{margin:8px 0 0;font:400 12px/16px var(--f-pix);color:var(--muted)}
+.gb-who{margin:0;font:400 12px/16px var(--f-pix);color:var(--muted)}
+.gb-who::before{content:"◆ ";color:var(--ember)}
+/* 밤하늘 창: 그림이 주인공, 틀은 한 겹 */
+.gb-sky{box-shadow:var(--dlg)}
+.gb-sky canvas{padding:4px;box-sizing:border-box;background:var(--ink)}
+.gb-count{right:12px;top:12px;padding:3px 8px;background:var(--ink);color:var(--gold);font-weight:400;box-shadow:inset 0 0 0 2px var(--ui-3)}
+.gb-count::before{background:var(--gold)}
+.gb-bubble{background:var(--ink);color:var(--c-title);font:400 12px/18px var(--f-pix);padding:8px 12px;box-shadow:inset 0 0 0 2px var(--ui-7),inset 0 0 0 4px var(--ui-3),0 0 0 2px var(--ui-0)}
+.gb-bubble small{color:var(--muted)}
+.gb-bubble::after{background:var(--ui-7);box-shadow:none;bottom:-6px;width:6px;height:6px;margin-left:-3px}
+/* 쓰기: 대화 상자 하나 */
+.gb-compose{background:var(--ink);box-shadow:var(--dlg);padding:18px 20px 16px;gap:12px}
+.gb-compose input[type=text],.gb-compose textarea{background:var(--ui-1);color:var(--c-title);box-shadow:inset 0 -2px 0 var(--ui-4);font-family:var(--f-body)}
+.gb-compose input[type=text]:focus,.gb-compose textarea:focus{outline:0;box-shadow:inset 0 -2px 0 var(--gold);caret-color:var(--gold)}
+.gb-compose input::placeholder,.gb-compose textarea::placeholder{color:var(--muted);opacity:1}
+.gb-compose[data-k="know"] textarea,.gb-compose[data-k="imagine"] textarea,.gb-compose[data-k="ask"] textarea{box-shadow:inset 0 -2px 0 var(--ui-4)}
+.gb-compose[data-k] textarea:focus{box-shadow:inset 0 -2px 0 var(--gold)}
+.gb-avatar{background:var(--ui-1);box-shadow:inset 0 0 0 2px var(--ui-3)}
+.gb-avatar::after{background:var(--ui-6);box-shadow:none}
+.gb-avatar:hover,.gb-avatar:focus-visible,.gb-avatar[aria-expanded="true"]{outline:0;box-shadow:inset 0 0 0 2px var(--gold)}
+.gb-dice,.gb-make{background:var(--ui-1)!important;box-shadow:inset 0 0 0 2px var(--ui-3)!important}
+.gb-dice:hover,.gb-make:hover,.gb-dice:focus-visible,.gb-make:focus-visible{outline:0;box-shadow:inset 0 0 0 2px var(--gold)!important}
+.gb-sendbtn{background:var(--gold);box-shadow:inset 0 2px 0 var(--gold-l),inset 0 -3px 0 var(--gold-d)}
+.gb-sendbtn:hover,.gb-sendbtn:focus-visible{outline:0;box-shadow:inset 0 2px 0 var(--gold-l),inset 0 -3px 0 var(--gold-d),0 0 0 2px var(--ui-0),0 0 0 4px var(--c-title)}
+.gb-icons{background:var(--ui-1);padding:6px}
+.gb-ic{background:var(--ink);box-shadow:inset 0 0 0 2px var(--ui-3)}
+/* 꼬리표: ▶ 글자 고르기 (그림 + 이름) */
+.gb-c-foot{flex-direction:column;align-items:stretch;gap:10px}
+.gb-tags{display:flex;flex-wrap:wrap;gap:2px 4px;padding:0;box-shadow:none}
+.gb-chip{position:relative;width:auto;height:auto;min-height:32px;display:inline-flex;align-items:center;gap:6px;padding:2px 10px 2px 24px;background:none;box-shadow:none;color:var(--c-body);font:400 16px/28px var(--f-body)}
+.gb-chip::before{content:"▶";position:absolute;left:6px;top:50%;transform:translateY(-50%);font:400 12px/1 var(--f-pix);color:transparent}
+.gb-chip canvas{width:18px;height:18px;opacity:1}
+.gb-chip:hover,.gb-chip:focus-visible{outline:0;color:var(--c-title);background:var(--ui-1)}
+.gb-chip:hover::before,.gb-chip:focus-visible::before{color:var(--ui-6)}
+.gb-chip[aria-checked="true"]{background:var(--ui-1);color:var(--gold);box-shadow:inset 0 -2px 0 var(--gold)}
+.gb-chip[aria-checked="true"]::before{color:var(--gold)}
+.gb-chip[aria-checked="true"] canvas{animation:none}
+.gb-favs{gap:4px;padding:2px 2px 4px}
+.gb-fav{background:var(--ui-1);box-shadow:inset 0 0 0 2px var(--ui-2);opacity:1}
+.gb-fav:hover,.gb-fav:focus-visible{outline:0;box-shadow:inset 0 0 0 2px var(--ui-5)}
+.gb-fav[aria-checked="true"]{box-shadow:inset 0 0 0 2px var(--gold)}
+.gb-status{font:400 12px/16px var(--f-pix);color:var(--muted)}
+/* 별 기록: 상자 하나 안에 글을 줄로 — 카드 없음 */
+.gb-listbox{background:var(--ink);box-shadow:var(--dlg);padding:18px 20px 12px;display:grid;gap:10px;min-height:120px}
+.gb-filter{margin:0;gap:2px;flex-wrap:wrap}
+.gb-ft{flex:none;min-height:32px;padding:2px 10px;background:none;box-shadow:none;color:var(--c-sub);font-weight:400}
+.gb-ft:hover,.gb-ft:focus-visible{outline:0;color:var(--c-title);background:var(--ui-1)}
+.gb-ft[aria-selected="true"]{background:var(--ui-1);color:var(--gold);box-shadow:inset 0 -2px 0 var(--gold)}
+.gb-list{gap:0}
+.gb-item,.gb-item.k-know,.gb-item.k-imagine,.gb-item.k-ask{background:none;padding:12px 2px;--st:0 0 0 transparent;box-shadow:none;border-top:2px dotted var(--ui-3)}
+.gb-list > .gb-item:first-child{border-top:0}
+.gb-item.k-imagine::before,.gb-item.k-know::before,.gb-item.k-ask::before{display:none}
+.gb-item.gb-focus{background:var(--ui-1)}
+.gb-av{background:var(--ui-1)}
+.gb-head b{font:400 16px/24px var(--f-body);color:var(--c-title)}
+.gb-head time,.gb-ed,.gb-tag{font-family:var(--f-pix);font-size:12px;color:var(--muted)}
+.gb-auth{font:400 12px/16px var(--f-pix);color:var(--gold)}
+.gb-item p{color:var(--c-body)}
+.gb-item p.clamp::after{background:linear-gradient(90deg,transparent,var(--ink) 40%);color:var(--gold)}
+.gb-like,.gb-rbtn,.gb-rmore{background:none;box-shadow:inset 0 0 0 2px var(--ui-2);font-weight:400}
+.gb-like:hover,.gb-rbtn:hover,.gb-rmore:hover{color:var(--c-title);box-shadow:inset 0 0 0 2px var(--ui-5)}
+.gb-like[aria-pressed="true"]{color:var(--gold);box-shadow:inset 0 0 0 2px var(--gold)}
+.gb-rbtn.ask{background:none;color:var(--c-sub);box-shadow:inset 0 0 0 2px var(--ui-2)}
+.gb-pop{background:var(--ink);box-shadow:inset 0 0 0 2px var(--ui-7),inset 0 0 0 4px var(--ui-3),0 0 0 2px var(--ui-0);padding:6px}
+.gb-rep{color:var(--c-body)!important}
+.gb-rep:hover{color:var(--gold)!important}
+.gb-more i{background:var(--ui-5)}
+.gb-more:hover i{background:var(--gold)}
+.gb-pill{background:var(--ink);color:var(--gold);box-shadow:inset 0 0 0 2px var(--ui-7),inset 0 0 0 4px var(--ui-3),0 0 0 2px var(--ui-0);font-weight:400}
+@media (max-width:760px){
+  .gb{padding-top:24px;gap:18px}
+  .gb-area h1{font-size:16px;line-height:24px;padding-bottom:4px}
+  .gb-compose,.gb-listbox{padding:14px 14px 12px}
+  .gb-chip{font:400 12px/24px var(--f-pix);padding-left:20px}
+  .gb-chip::before{left:4px}
+}

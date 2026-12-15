@@ -48,7 +48,7 @@
 
 <div class="px-page">
 <main id="main" class="px-wrap doc gb">
-  <h1 class="gb-sr"><span lang="ko">방명록</span><span lang="en">Guestbook</span></h1>
+  <header class="gb-area"><h1><span lang="ko">방명록</span><span lang="en">Guestbook</span></h1><p><span lang="ko">글 하나가 밤하늘의 별 하나가 됩니다</span><span lang="en">Every post becomes a star in this sky</span></p></header>
 
   <section class="gb-skybox">
     <div class="gb-sky">
@@ -60,6 +60,7 @@
 
   <span id="write" class="gb-anchor"></span>
   <form class="gb-compose" id="gbForm" autocomplete="off" novalidate>
+    <p class="gb-who"><span lang="ko">별 남기기</span><span lang="en">Leave a star</span></p>
     <div class="gb-c-top">
       <button type="button" class="gb-avatar" id="gbAvatar" aria-expanded="false" aria-controls="gbIcons" aria-label="아바타 바꾸기 / Change avatar"></button>
       <input id="gbName" name="n" type="text" maxlength="16" aria-label="이름 / Name">
@@ -80,6 +81,7 @@
   </form>
 
   <section class="gb-listbox" id="gbFeed" aria-label="Feed">
+    <p class="gb-who"><span lang="ko">별 기록</span><span lang="en">Star log</span></p>
     <div class="gb-filter" id="gbFilter" role="tablist" aria-label="골라 보기 / Filter"></div>
     <ul class="gb-list" id="gbList"></ul>
     <button type="button" class="gb-more" id="gbMore" hidden aria-label="더 보기 / More"><i></i><i></i><i></i></button>
@@ -88,7 +90,7 @@
 </main>
 </div>
 
-<footer class="site-footer"><div class="px-wrap"><span class="wordmark">COSMIC ATLAS</span><span><span lang="ko">Sole의 우주 리서치 아카이브 · 관측에서 상상으로, 상상에서 플레이로.</span><span lang="en">Sole's cosmic research archive · from observation to imagination to play.</span></span><a href="/practice/index.html"><span lang="ko">소개</span><span lang="en">About</span></a><a href="https://solethemoonwatcher.vercel.app/?lang=ko#work" target="_blank" rel="noopener noreferrer"><span lang="ko">Sole 포트폴리오 ↗</span><span lang="en">Sole portfolio ↗</span></a></div></footer>
+<footer class="site-footer"><div class="px-wrap"><span class="wordmark">COSMIC ATLAS</span><span><span lang="ko">Sole의 우주 리서치 아카이브. 관측에서 상상으로, 상상에서 플레이로.</span><span lang="en">Sole's cosmic research archive. From observation to imagination to play.</span></span><a href="/practice/index.html"><span lang="ko">소개</span><span lang="en">About</span></a><a href="https://solethemoonwatcher.vercel.app/?lang=ko#work" target="_blank" rel="noopener noreferrer"><span lang="ko">Sole 포트폴리오</span><span lang="en">Sole portfolio</span></a></div></footer>
 <script src="guestbook.js?v=6"></script>
 </body>
 </html>

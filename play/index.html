@@ -44,34 +44,31 @@
 </div></header>
 
 <div class="px-page">
-<main class="px-wrap doc play-hub">
-  <a class="today" id="today" href="../index.html#archive" hidden></a>
-  <section class="hub-hero" aria-labelledby="hubTitle">
-    <h1 id="hubTitle" class="px-title"><span lang="ko">게임</span><span lang="en">Games</span></h1>
-    <p class="hub-rec" id="hubRec" aria-live="polite"></p>
-  </section>
-  <ol class="open-list" id="openList" data-i18n-attr="aria-label" data-ko-aria-label="열린 게임" data-en-aria-label="Open games" aria-label="열린 게임"></ol>
-  <section class="hub-nextup" id="nextUp" aria-labelledby="nextTitle" hidden>
-    <h2 id="nextTitle"><span lang="ko">다음</span><span lang="en">Next</span></h2>
-    <ul class="next-list" id="nextList"></ul>
-  </section>
-  <section class="soon" aria-labelledby="soonTitle">
-    <div class="soon-head"><h2 id="soonTitle"><span lang="ko">준비 중</span><span lang="en">In development</span></h2>
-    <p class="soon-sub" id="soonSub"></p></div>
-    <ol class="soon-list" id="soonList"></ol>
-  </section>
-  <nav class="hub-links" data-i18n-attr="aria-label" data-ko-aria-label="다른 곳" data-en-aria-label="Elsewhere" aria-label="다른 곳">
-    <a href="../make/index.html"><canvas id="mineArt" class="hub-mine" width="24" height="24" aria-hidden="true"></canvas><b><span lang="ko">내 행성</span><span lang="en">My Planet</span></b><i aria-hidden="true">→</i></a>
-    <a href="../guestbook/index.html"><span class="gb-b-star" aria-hidden="true"></span><b><span lang="ko">방명록</span><span lang="en">Guestbook</span></b><i aria-hidden="true">→</i></a>
-  </nav>
-  <p class="hub-foot"><span lang="ko">기록은 이 브라우저에 저장됩니다.</span><span lang="en">Progress is stored in this browser.</span></p>
+<main class="px-wrap ss" id="stageSelect">
+  <header class="ss-hud">
+    <div class="ss-area"><h1 id="hubTitle"><span lang="ko">게임</span><span lang="en">Games</span></h1><p class="ss-rec" id="hubRec" aria-live="polite"></p></div>
+    <p class="ss-keys" aria-hidden="true"><span><kbd>↑↓</kbd> <span lang="ko">고르기</span><span lang="en">choose</span></span><span><kbd>Enter</kbd> <span lang="ko">결정</span><span lang="en">select</span></span></p>
+  </header>
+  <div class="ss-body">
+    <section class="ss-view" id="stageView" aria-live="polite">
+      <div class="ss-art"><canvas id="stageArt" class="px" aria-hidden="true"></canvas></div>
+      <div class="ss-talk" id="stageTalk"></div>
+    </section>
+    <div class="ss-side">
+      <ol class="ss-list" id="stageList" role="listbox" data-i18n-attr="aria-label" data-ko-aria-label="게임 여덟 곳" data-en-aria-label="Eight games" aria-label="게임 여덟 곳"></ol>
+      <ul class="ss-more" id="moreList" data-i18n-attr="aria-label" data-ko-aria-label="다른 곳" data-en-aria-label="Elsewhere" aria-label="다른 곳"></ul>
+      <a class="ss-today" id="today" href="../index.html#archive" hidden></a>
+      <p class="ss-foot"><span lang="ko">기록은 이 브라우저에 저장됩니다.</span><span lang="en">Progress is stored in this browser.</span></p>
+    </div>
+  </div>
 </main>
 </div>
 
-<footer class="site-footer"><div class="px-wrap"><span class="wordmark">COSMIC ATLAS</span><span><span lang="ko">Sole의 우주 리서치 아카이브 · 관측에서 상상으로, 상상에서 플레이로.</span><span lang="en">Sole's cosmic research archive · from observation to imagination to play.</span></span><a href="/practice/index.html"><span lang="ko">소개</span><span lang="en">About</span></a><a href="https://solethemoonwatcher.vercel.app/?lang=ko#work" target="_blank" rel="noopener noreferrer"><span lang="ko">Sole 포트폴리오 ↗</span><span lang="en">Sole portfolio ↗</span></a></div></footer>
+<footer class="site-footer"><div class="px-wrap"><span class="wordmark">COSMIC ATLAS</span><span><span lang="ko">Sole의 우주 리서치 아카이브. 관측에서 상상으로, 상상에서 플레이로.</span><span lang="en">Sole's cosmic research archive. From observation to imagination to play.</span></span><a href="/practice/index.html"><span lang="ko">소개</span><span lang="en">About</span></a><a href="https://solethemoonwatcher.vercel.app/?lang=ko#work" target="_blank" rel="noopener noreferrer"><span lang="ko">Sole 포트폴리오</span><span lang="en">Sole portfolio</span></a></div></footer>
 
 <script>
-/* 게임 목록: 게임만. 열린 게임(진행 표시) → 다음 → 준비 중(투표) → 내 행성·방명록 연결. 글은 이름 + 한 줄 + 단추. */
+/* 게임 목록 = 스테이지 고르기 화면. 왼쪽(넓은 화면) 행성 그림 + 대화 상자, 오른쪽 ▶ 목록. 고르면 대화 상자가 그 게임을 설명한다.
+   기록·메달·투표·오늘의 한 줄·다 깬 뒤의 다음 할 일은 예전 목록과 같은 데이터에서 읽는다. */
 (function(){
   const T = o => (window.CosmicLang ? CosmicLang.t(o) : (o.ko || ''));
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -79,7 +76,6 @@
   const jget = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
   const VOTE = 'cosmic-atlas-vote';
   const track = (t, v) => { try { window.caTrack && caTrack('ui', { t, v }); } catch (e) {} };
-  /* 게임마다 이 브라우저에 남긴 기록에서 읽을 수 있는 것: [라벨, 가진 수, 전체] 와 메달 */
   const GS_COL = ['sky', 'white', 'orange', 'yellow', 'pink', 'cyan', 'blue', 'lime'];
   const STATS = {
     'sand-sky': () => { const m = jget('cosmic-atlas-proto-a-v1', null) || {}, e = Object.keys(m.endings || {}).length, r = (m.runs || []).filter(x => x.ending !== 'abandoned').length;
@@ -87,87 +83,98 @@
     'green-star': () => { const m = jget('cosmic-atlas-green-star-v3', null) || {}, d = Array.isArray(m.dex) ? m.dex : [], c = d.filter(x => GS_COL.includes(x)).length;
       return { rows: [[{ ko: '별 색', en: 'Star colours' }, c, 8], [{ ko: '발견', en: 'Found' }, d.length]], medals: ['green-5'], left: 8 - c, leftLabel: { ko: `남은 별 색 ${8 - c}`, en: `${8 - c} star colours left` } }; }
   };
+  let sel = -1, ST = [], P = {};
+  const prog = st => P[st.dir] || {};
+  const isOpen = st => st.open !== false;
+  function stateOf(st){ const p = prog(st); if (!isOpen(st)) return { k: 'soon', t: T({ ko: '준비 중', en: 'Soon' }) };
+    return p.cleared ? { k: 'done', t: T({ ko: '★ 완성', en: '★ Cleared' }) } : p.visited ? { k: 'seen', t: T({ ko: '진행 중', en: 'In progress' }) } : { k: 'new', t: T({ ko: '새 게임', en: 'New' }) }; }
+
   function render(){
-    const ST = window.COSMIC_STAGES || [], P = window.cosmicProgress ? cosmicProgress() : {}, F = window.CosmicFun;
-    const openBox = document.getElementById('openList'), soonBox = document.getElementById('soonList'); if (!openBox || !soonBox) return;
-    const OPEN = ST.filter(st => st.open !== false), SOON = ST.filter(st => st.open === false);
-    const prog = st => P[st.dir] || {};
-
-    /* 오늘의 우주 한 줄: 날짜로 하나 고른다 */
-    const today = document.getElementById('today'), now = new Date();
-    const pick = ST[Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5) % (ST.length || 1)];
-    if (today && pick && pick.fact) {
-      today.hidden = false; today.href = `../notes/${pick.id}/index.html`;
-      today.innerHTML = `<b>${T({ ko: '오늘의 우주 한 줄', en: 'Today’s cosmic line' })}</b><span>${esc(T(pick.fact))}</span><i>${T({ ko: '노트', en: 'Note' })} →</i>`;
-    }
-
-    /* 열린 게임: 이름 + 한 줄 + 진행 + 단추 */
-    openBox.innerHTML = OPEN.map(st => {
-      const p = prog(st), title = esc(T({ ko: st.ko, en: st.en })), s = STATS[st.dir] ? STATS[st.dir]() : { rows: [], medals: [] };
-      const state = p.cleared ? 'done' : (p.visited ? 'seen' : 'new');
-      const tag = p.cleared ? T({ ko: '★ 완성', en: '★ Cleared' }) : (p.visited ? T({ ko: '진행 중', en: 'In progress' }) : T({ ko: '새 게임', en: 'New' }));
-      const go = p.cleared ? T({ ko: '다시 하기', en: 'Replay' }) : (p.visited ? T({ ko: '이어서 하기', en: 'Continue' }) : T({ ko: '처음 하기', en: 'Start' }));
-      const rows = s.rows.map(r => `<span class="pg-stat"><small>${T(r[0])}</small><b>${r[1]}${r[2] ? `<i>/${r[2]}</i>` : ''}</b></span>`).join('');
-      const medals = `<span class="pg-medals" aria-label="${T({ ko: '메달', en: 'Medals' })}"><span class="pg-star${p.cleared ? ' is-on' : ''}" title="${T({ ko: '완성', en: 'Cleared' })}"></span>${F ? s.medals.map(id => `<canvas class="pg-medal" data-medal="${id}"></canvas>`).join('') : ''}</span>`;
-      return `<li class="game is-${state}" data-planet="${st.id}">
-        <a class="game-art" href="${st.dir}/index.html" tabindex="-1" aria-hidden="true"><canvas class="pl-art" data-thumb="${st.id}" data-size="64"></canvas><span class="pl-state">${tag}</span></a>
-        <div class="game-body">
-          <p class="pl-planet">${no(st)} · ${esc(st.planet)}</p>
-          <h2 class="pl-title">${title}</h2>
-          <p class="pl-line">${esc(T(st.line))}</p>
-          <div class="pg-row">${medals}${rows}</div>
-          <div class="game-go"><a class="px-btn" href="${st.dir}/index.html" aria-label="${title} · ${go}">${go}</a><a class="pl-note" href="../notes/${st.id}/index.html">${T({ ko: '노트', en: 'Note' })}</a></div>
-        </div>
-      </li>`;
-    }).join('');
-    if (F) openBox.querySelectorAll('canvas[data-medal]').forEach(c => F.drawMedal(c, c.getAttribute('data-medal'), 26));
-
-    /* 준비 중: 실루엣 + 이름 + 투표(이 기기에서 한 번). 집계는 방문 기록(ui:vote:<dir>)으로만 남는다 */
-    const voted = jget(VOTE, null);
-    document.getElementById('soonSub').textContent = voted ? T({ ko: '투표 완료. 개표는 관제실이 합니다.', en: 'Vote recorded. Mission control does the counting.' }) : T({ ko: '먼저 열 게임 · 1인 1표', en: 'Next to open · one vote each' });
-    soonBox.innerHTML = SOON.map(st => { const mine = voted === st.dir, name = esc(T({ ko: st.ko, en: st.en }));
-      return `<li class="soon-card${mine ? ' is-voted' : ''}" data-planet="${st.id}">
-        <span class="soon-art"><canvas class="pl-art" data-thumb="${st.id}" data-size="32" aria-hidden="true"></canvas></span>
-        <span class="soon-text"><span class="pl-planet">${no(st)} · ${esc(st.planet)}</span><b class="soon-name">${name}</b>
-          <span class="soon-meta">${mine ? `<span class="soon-mine">✓ ${T({ ko: '내 한 표', en: 'My vote' })}</span>` : (voted ? '' : `<button type="button" class="soon-vote" data-vote="${st.dir}" aria-label="${name} · ${T({ ko: '투표', en: 'Vote' })}">${T({ ko: '투표', en: 'Vote' })}</button>`)}<a class="soon-read" href="../notes/${st.id}/index.html" aria-label="${name} · ${T({ ko: '노트', en: 'Note' })}">${T({ ko: '노트', en: 'Note' })}</a></span></span>
-      </li>`; }).join('');
-
-    /* 내 기록 + 이어서 하기 (열린 게임만) */
-    const cleared = OPEN.filter(st => prog(st).cleared).length;
+    ST = window.COSMIC_STAGES || []; P = window.cosmicProgress ? cosmicProgress() : {};
+    const F = window.CosmicFun, list = document.getElementById('stageList'); if (!list || !ST.length) return;
+    const OPEN = ST.filter(isOpen), cleared = OPEN.filter(st => prog(st).cleared).length;
     const doing = OPEN.filter(st => prog(st).visited && !prog(st).cleared).sort((a, b) => (prog(b).at || 0) - (prog(a).at || 0))[0];
     const next = doing || OPEN.find(st => !prog(st).cleared);
-    const rec = document.getElementById('hubRec');
+    if (sel < 0){ const h = decodeURIComponent((location.hash || '').slice(1)); sel = Math.max(0, ST.findIndex(st => st.dir === h || st.id === h)); if (!h || ST.findIndex(st => st.dir === h || st.id === h) < 0) sel = Math.max(0, ST.indexOf(next || OPEN[0] || ST[0])); }
+
+    /* 지역 카드 밑줄: 내 기록 */
     const nMedal = F ? F.list().filter(m => m.got).length : 0;
-    const record = `<span class="hub-count"><b>${T({ ko: '내 기록', en: 'My record' })}</b>★ ${cleared}/${OPEN.length}${F ? ` · ${T({ ko: '메달', en: 'Medals' })} ${nMedal}/${F.list().length}` : ''}</span>`;
-    rec.innerHTML = !OPEN.length ? '' : record + (next && (doing || cleared) ? `<a class="hub-next" href="${next.dir}/index.html">${esc(T({ ko: `${doing ? '이어서' : '다음'} · ${next.ko}`, en: `${doing ? 'Continue' : 'Next'} · ${next.en}` }))}</a>` : '');
+    document.getElementById('hubRec').innerHTML = `<span>★ <b>${cleared}</b>/${OPEN.length}</span>${F ? `<span>${T({ ko: '메달', en: 'Medals' })} <b>${nMedal}</b>/${F.list().length}</span>` : ''}`;
 
-    /* 다 깬 뒤: 다음에 할 것 (남은 수집 → 읽지 않은 노트 → 내 행성 → 방명록), 최대 셋 */
+    /* 목록: 번호 · 작은 행성 · 이름 · 상태 */
+    list.innerHTML = ST.map((st, i) => { const s = stateOf(st);
+      return `<li role="option" aria-selected="${i === sel}"><button type="button" class="ss-row is-${s.k}${i === sel ? ' on' : ''}" data-i="${i}" tabindex="${i === sel ? 0 : -1}"><b>${no(st)}</b><canvas class="pl-art" data-thumb="${st.id}" data-size="20" aria-hidden="true"></canvas><span class="nm">${esc(T({ ko: st.ko, en: st.en }))}</span><em>${esc(s.t)}</em></button></li>`; }).join('');
+    list.querySelectorAll('canvas[data-thumb]').forEach(cv => { try { CosmicPlanets.thumb(cv, cv.getAttribute('data-thumb'), 20); } catch (e) {} });
+
+    /* 그 밖의 곳: 다 깬 뒤의 할 일(남은 수집 → 읽지 않은 노트 → 내 행성) + 내 행성 · 방명록 */
     const nx = [], fun = jget('cosmic-atlas-fun', {}) || {}, read = fun.r || {};
-    if (OPEN.length && !next) {
-      OPEN.forEach(st => { const s = STATS[st.dir] && STATS[st.dir](); if (s && s.left > 0) nx.push({ href: `${st.dir}/index.html`, thumb: st.id, a: T({ ko: st.ko, en: st.en }), b: T(s.leftLabel) }); });
-      const un = ST.find(st => !read[st.id]); if (un) nx.push({ href: `../notes/${un.id}/index.html`, thumb: un.id, a: T({ ko: '노트', en: 'Note' }) + ' · ' + un.planet, b: T({ ko: un.ko, en: un.en }) });
-      if (!jget('cosmic-atlas-myplanet', null)) nx.push({ href: '../make/index.html', a: T({ ko: '내 행성', en: 'My Planet' }), b: T({ ko: '별 · 거리 · 대기', en: 'Star · distance · atmosphere' }) });
-      nx.push({ href: '../guestbook/index.html', a: T({ ko: '방명록', en: 'Guestbook' }), b: T({ ko: '알게 된 것 · 상상 · 질문', en: 'Facts · ideas · questions' }) });
+    if (OPEN.length && !next){
+      OPEN.forEach(st => { const s = STATS[st.dir] && STATS[st.dir](); if (s && s.left > 0) nx.push({ href: `${st.dir}/index.html`, a: T({ ko: st.ko, en: st.en }), b: T(s.leftLabel) }); });
+      const un = ST.find(st => !read[st.id]); if (un) nx.push({ href: `../notes/${un.id}/index.html`, a: T({ ko: '노트', en: 'Note' }) + ' ' + un.planet, b: T({ ko: un.ko, en: un.en }) });
     }
-    const nu = document.getElementById('nextUp'); nu.hidden = !nx.length;
-    document.getElementById('nextList').innerHTML = nx.slice(0, 3).map(x => `<li><a href="${x.href}">${x.thumb ? `<canvas class="pl-art" data-thumb="${x.thumb}" data-size="32" aria-hidden="true"></canvas>` : '<span class="next-dot" aria-hidden="true"></span>'}<span><b>${esc(x.a)}</b><small>${esc(x.b)}</small></span><i aria-hidden="true">→</i></a></li>`).join('');
+    const more = nx.slice(0, 2).concat([
+      { href: '../make/index.html', a: T({ ko: '내 행성', en: 'My Planet' }), b: jget('cosmic-atlas-myplanet', null) ? T({ ko: '돌보러 가기', en: 'Visit it' }) : T({ ko: '별, 거리, 대기를 골라 만들기', en: 'Pick a star, distance and air' }) },
+      { href: '../guestbook/index.html', a: T({ ko: '방명록', en: 'Guestbook' }), b: T({ ko: '알게 된 것, 상상, 질문', en: 'Facts, ideas, questions' }) }]);
+    document.getElementById('moreList').innerHTML = more.map(x => `<li><a href="${x.href}"><span class="nm">${esc(x.a)}</span><small>${esc(x.b)}</small></a></li>`).join('');
 
-    document.querySelectorAll('.play-hub canvas[data-thumb]').forEach(cv => { try { window.CosmicPlanets && CosmicPlanets.thumb(cv, cv.getAttribute('data-thumb'), +cv.getAttribute('data-size') || 40); } catch (e) {} });
-    drawMine();
+    /* 오늘의 우주 한 줄 */
+    const today = document.getElementById('today'), now = new Date();
+    const pick = ST[Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5) % ST.length];
+    if (today && pick && pick.fact){ today.hidden = false; today.href = `../notes/${pick.id}/index.html`;
+      today.innerHTML = `<small>${T({ ko: '오늘의 우주 한 줄', en: 'Today’s cosmic line' })}</small><span>${esc(T(pick.fact))}</span>`; }
+    show(false);
   }
-  /* 연결 띠의 작은 행성: 만든 행성이 있으면 그 모습(world.js 는 있을 때만) */
-  function drawMine(){
-    const cv = document.getElementById('mineArt'); if (!cv) return; const mp = jget('cosmic-atlas-myplanet', null);
-    if (mp && mp.w && window.CosmicWorld) { try { CosmicWorld.draw(cv, mp.w, 24, 0); return; } catch (e) {} }
-    const g = cv.getContext('2d'); g.clearRect(0, 0, 24, 24);
-    for (let y = 0; y < 24; y++) for (let x = 0; x < 24; x++) { const d = Math.hypot(x - 11.5, y - 11.5); if (d <= 9) { g.fillStyle = (x + y * 1.4 < 22) ? '#ffd36e' : ((x + y) % 2 ? '#c98a2e' : '#ff8a4c'); g.fillRect(x, y, 1, 1); } }
+
+  /* 고른 게임: 큰 행성 그림 + 대화 상자 */
+  function show(focus){
+    const st = ST[sel]; if (!st) return; const F = window.CosmicFun, s = stateOf(st), p = prog(st), title = esc(T({ ko: st.ko, en: st.en }));
+    document.querySelectorAll('#stageList .ss-row').forEach(b => { const on = +b.dataset.i === sel; b.classList.toggle('on', on); b.tabIndex = on ? 0 : -1; b.parentNode.setAttribute('aria-selected', on); });
+    const talk = document.getElementById('stageTalk'); let acts = '', stats = '';
+    if (isOpen(st)){
+      const S = STATS[st.dir] ? STATS[st.dir]() : { rows: [], medals: [] };
+      const go = p.cleared ? T({ ko: '다시 하기', en: 'Replay' }) : (p.visited ? T({ ko: '이어서 하기', en: 'Continue' }) : T({ ko: '처음 하기', en: 'Start' }));
+      stats = `<p class="ss-stats"><span class="pg-star${p.cleared ? ' is-on' : ''}" title="${T({ ko: '완성', en: 'Cleared' })}"></span>${F ? S.medals.map(id => `<canvas class="pg-medal" data-medal="${id}"></canvas>`).join('') : ''}${S.rows.map(r => `<span>${esc(T(r[0]))} <b>${r[1]}</b>${r[2] ? `/${r[2]}` : ''}</span>`).join('')}</p>`;
+      acts = `<a class="px-btn" href="${st.dir}/index.html" aria-label="${title}, ${go}">${go}</a><a class="px-btn is-lav" href="../notes/${st.id}/index.html">${T({ ko: '노트 읽기', en: 'Read the note' })}</a>`;
+    } else {
+      const voted = jget(VOTE, null), mine = voted === st.dir;
+      stats = `<p class="ss-vote-note">${esc(voted ? T({ ko: '투표 완료. 개표는 관제실이 합니다.', en: 'Vote recorded. Mission control does the counting.' }) : T({ ko: '먼저 열 게임에 한 표를 줄 수 있어요. 한 사람에 한 표.', en: 'Vote for the game to open next. One vote each.' }))}</p>`;
+      acts = (mine ? `<span class="ss-mine">✓ ${T({ ko: '내 한 표', en: 'My vote' })}</span>` : (voted ? '' : `<button type="button" class="px-btn" data-vote="${st.dir}" aria-label="${title}, ${T({ ko: '투표', en: 'Vote' })}">${T({ ko: '투표', en: 'Vote' })}</button>`))
+        + `<a class="px-btn is-lav" href="../notes/${st.id}/index.html">${T({ ko: '노트 읽기', en: 'Read the note' })}</a>`;
+    }
+    talk.innerHTML = `<p class="ss-who">${no(st)}&nbsp; ${esc(st.planet)}</p><h2 class="ss-name">${title}<em class="is-${s.k}">${esc(s.t)}</em></h2><p class="ss-line">${esc(T(st.line))}</p>${stats}<div class="ss-acts">${acts}</div>`;
+    if (F) talk.querySelectorAll('canvas[data-medal]').forEach(c => F.drawMedal(c, c.getAttribute('data-medal'), 24));
+    artFor(st);
+    if (focus){ const b = document.querySelector(`#stageList .ss-row[data-i="${sel}"]`); b && b.focus({ preventScroll: true }); }
   }
+
+  /* 큰 행성 그림: planets.js 그림을 정수 배율로, 천천히 돈다 */
+  let artId = null, raf = 0; const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function artFor(st){
+    const cv = document.getElementById('stageArt'); if (!cv || !window.CosmicPlanets) return;
+    const u = window.CosmicPixel ? CosmicPixel.unit() : 3, css = innerWidth < 760 ? 168 : 264, n = Math.floor(css / u);
+    if (cv.width !== n){ cv.width = cv.height = n; } cv.style.width = cv.style.height = n * u + 'px';
+    artId = st.id; cv.classList.toggle('is-soon', !isOpen(st));
+    cancelAnimationFrame(raf); const t0 = performance.now(); let last = 0;
+    const draw = now => { const S = CosmicPlanets.surface(cv); S.buf.fill(0); CosmicPlanets.draw(S, artId, n / 2, n / 2, n * .46, 1.7 + (still ? 0 : (now - t0) / 1000)); S.g.putImageData(S.img, 0, 0); };
+    const loop = now => { raf = requestAnimationFrame(loop); if (now - last < 90) return; last = now; draw(now); };
+    draw(t0); if (!still) raf = requestAnimationFrame(loop);
+  }
+
+  function pickRow(i, focus){ sel = Math.max(0, Math.min(ST.length - 1, i)); show(focus);
+    if (innerWidth < 760 && focus !== 'key'){ const v = document.getElementById('stageView'), r = v.getBoundingClientRect(); if (r.top < 0 || r.top > innerHeight * .5) v.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' }); }
+    try { history.replaceState(null, '', '#' + ST[sel].dir); } catch (e) {} }
   document.addEventListener('click', e => {
+    const r = e.target.closest && e.target.closest('.ss-row'); if (r){ const i = +r.dataset.i; if (i === sel && innerWidth >= 760){ const a = document.querySelector('#stageTalk .ss-acts .px-btn'); a && a.click(); } else pickRow(i, true); return; }
     const b = e.target.closest && e.target.closest('[data-vote]'); if (!b || jget(VOTE, null)) return;
     const dir = b.getAttribute('data-vote'); try { localStorage.setItem(VOTE, JSON.stringify(dir)); } catch (err) {}
     track('vote', dir); render(); window.CosmicFun && CosmicFun.unlock('vote');
-    const m = document.querySelector('.soon-card.is-voted .soon-read'); m && m.focus();
   });
+  document.addEventListener('keydown', e => {
+    const r = e.target.closest && e.target.closest('.ss-row'); if (!r) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); pickRow(sel + (e.key === 'ArrowDown' ? 1 : -1), 'key'); }
+    else if (e.key === 'Home' || e.key === 'End'){ e.preventDefault(); pickRow(e.key === 'Home' ? 0 : ST.length - 1, 'key'); }
+  });
+  let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => ST[sel] && artFor(ST[sel]), 150); });
   document.addEventListener('DOMContentLoaded', render);
   addEventListener('cosmic:lang', render); addEventListener('pageshow', e => { if (e.persisted) render(); });
   addEventListener('cosmic:fun', e => { if (e.detail && e.detail.type === 'medal') render(); });

@@ -12,17 +12,32 @@
 
 @font-face{font-family:"Pretendard Variable";src:url("../../assets/fonts/PretendardVariable.woff2") format("woff2");font-weight:45 920;font-display:swap}
 *{box-sizing:border-box}html,body{margin:0}
-body{min-height:100vh;min-height:100dvh;background:#0a0818;color:#e1cfe4;font-family:"NeoDunggeunmo Pro",Galmuri11,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-text-size-adjust:100%}
-.soon{max-width:520px;margin:0 auto;padding:56px 20px 64px;text-align:center}
-.soon canvas{width:144px;height:144px;image-rendering:pixelated;display:block;margin:0 auto 22px}
-.soon .k{font-size:12px;font-weight:700;letter-spacing:0;color:#f0df80;margin:0 0 8px;font-family:Galmuri11,"NeoDunggeunmo Pro","Apple SD Gothic Neo",sans-serif}
-.soon h1{font-size:32px;line-height:1.2;margin:0 0 12px;color:#f9f5f9;font-weight:800}
-.soon p{font-size:16px;line-height:1.65;margin:0 0 26px;color:#b59edc}
-.soon .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-.soon .btns a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;font-size:16px;font-weight:800;text-decoration:none;background:#f0df80;color:#05040c;box-shadow:inset -3px -3px 0 #b89a48}
-.soon .btns a.sec{background:#2b2245;color:#f9f5f9;box-shadow:inset -3px -3px 0 #2b2245}
-.soon .btns a:hover{filter:brightness(1.08)}
-@media (max-width:520px){.soon{padding:36px 18px 48px}.soon canvas{width:120px;height:120px}.soon h1{font-size:32px}.soon .btns a{flex:1 1 140px}}
+body{min-height:100vh;min-height:100dvh;background:#05040c;color:#e1cfe4;font-family:"NeoDunggeunmo Pro",Galmuri11,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-text-size-adjust:100%;-webkit-font-smoothing:none;font-synthesis:none;word-break:keep-all}
+/* 준비 중 화면: 지역 제목 카드(왼쪽 위) · 상태(오른쪽 위) · 가운데 행성 그림 · 아래 검은 대화 상자와 ▶ 메뉴 */
+#soonSky{position:fixed;left:0;top:0;z-index:0;image-rendering:pixelated;pointer-events:none}
+.soon{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:28px 20px 56px;display:grid;gap:18px}
+.soon-hud{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.soon-area h1{margin:0;display:inline-block;font-size:32px;line-height:40px;font-weight:400;color:#ece4ce;text-shadow:0 3px 0 #000;padding-bottom:6px;background:linear-gradient(#ece4ce,#ece4ce) left bottom/100% 2px no-repeat}
+.soon-sub{margin:8px 0 0;display:flex;gap:12px;font:400 12px/16px Galmuri11,"NeoDunggeunmo Pro",sans-serif;color:#a69cbc;text-shadow:0 2px 0 #000}
+.soon-sub b{font-weight:400;color:#ece4ce}
+.soon-state{margin:6px 0 0;font:400 12px/16px Galmuri11,"NeoDunggeunmo Pro",sans-serif;color:#a69cbc;background:#000;padding:6px 10px;box-shadow:inset 0 0 0 2px #4a3c73,0 0 0 2px #000;white-space:nowrap}
+.soon-stage{display:grid;place-items:center;min-height:264px}
+.soon-stage canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+.soon-talk{background:#05040c;box-shadow:inset 0 0 0 2px #c9b2e6,inset 0 0 0 4px #4a3c73,0 0 0 2px #000;padding:16px 20px 14px}
+.soon-talk .who{margin:0 0 6px;font:400 12px/16px Galmuri11,"NeoDunggeunmo Pro",sans-serif;color:#a69cbc}
+.soon-talk .who::before{content:"\25C6  ";color:#e792c1}
+.soon-talk .say{margin:0;font-size:16px;line-height:26px;color:#ece4ce}
+.soon-menu{list-style:none;margin:12px 0 0;padding:8px 0 0;border-top:2px dotted #4a3c73;display:grid}
+.soon-menu a{position:relative;display:block;padding:0 0 0 22px;font-size:16px;line-height:32px;color:#e1cfe4;text-decoration:none}
+.soon-menu a::before{content:"\25B6";position:absolute;left:2px;top:0;font:400 12px/32px Galmuri11,sans-serif;color:transparent}
+.soon-menu li:first-child a{color:#f0df80}
+.soon-menu li:first-child a::before{color:#f0df80}
+.soon-menu:hover li:first-child a:not(:hover){color:#e1cfe4}
+.soon-menu:hover li:first-child a:not(:hover)::before{color:transparent}
+.soon-menu a:hover,.soon-menu a:focus{outline:0;color:#f0df80}
+.soon-menu a:hover::before,.soon-menu a:focus::before{color:#f0df80}
+.soon-menu a:focus-visible{background:#1a1230}
+@media (max-width:520px){.soon{padding:20px 14px 40px;gap:14px}.soon-area h1{font-size:16px;line-height:24px;padding-bottom:4px}.soon-stage{min-height:168px}.soon-talk{padding:14px 16px 12px}}
 
 /* ---------- 사이트 공통 머리띠 + 행성 줄 ---------- */
 header.site-header{display:block;position:relative;z-index:60;background:rgba(5,4,12,.96);border-bottom:3px solid #4a3c73;height:auto;min-height:0;padding:0;margin:0;gap:0;box-shadow:none;border-radius:0;width:auto;max-width:none}
@@ -102,7 +117,7 @@ header.site-header{background:rgba(0,0,0,.94);border-bottom:0;box-shadow:0 2px 0
 </head>
 <body>
 <header class="site-header"><div class="px-wrap"><a class="site-brand" href="../../index.html" aria-label="COSMIC ATLAS"><canvas data-logo aria-hidden="true"></canvas><span class="bt">COSMIC ATLAS</span></a><nav class="site-nav" aria-label="Menu / 주요 메뉴"><a href="../../index.html#archive"><span lang="ko">행성 노트</span><span lang="en">Notes</span></a><a href="../index.html" aria-current="page"><span lang="ko">게임</span><span lang="en">Play</span></a><a href="../../make/index.html"><span lang="ko">내 행성</span><span lang="en">My Planet</span></a><a href="../../guestbook/index.html"><span lang="ko">방명록</span><span lang="en">Guestbook</span></a></nav><div class="lang-toggle" role="group" aria-label="Language / 언어"><button type="button" data-set-lang="ko" aria-pressed="true">KO</button><button type="button" data-set-lang="en" aria-pressed="false">EN</button></div></div></header>
-<nav class="stage-bar" aria-label="Stage / 행성 이동"><div class="px-wrap"><a href="../index.html"><span lang="ko"><span class="l">← 행성 목록</span><span class="s">← 목록</span></span><span lang="en"><span class="l">← All planets</span><span class="s">← List</span></span></a><span class="sb-mid"><b>STAGE 05</b><span class="sb-title">· <span lang="ko">레몬 세계</span><span lang="en">Lemon World</span></span><span class="dots"></span></span><a href="../../notes/carbon-world/index.html"><span lang="ko"><span class="l">이 행성의 노트</span><span class="s">노트</span></span><span lang="en"><span class="l">Planet note</span><span class="s">Note</span></span></a></div></nav>
+<nav class="stage-bar" aria-label="Stage / 행성 이동"><div class="px-wrap"><a href="../index.html"><span lang="ko"><span class="l">◀ 행성 목록</span><span class="s">◀ 목록</span></span><span lang="en"><span class="l">◀ All planets</span><span class="s">◀ List</span></span></a><span class="sb-mid"><b>05</b><span class="sb-title"><span lang="ko">레몬 세계</span><span lang="en">Lemon World</span></span><span class="dots"></span></span><a href="../../notes/carbon-world/index.html"><span lang="ko"><span class="l">이 행성의 노트</span><span class="s">노트</span></span><span lang="en"><span class="l">Planet note</span><span class="s">Note</span></span></a></div></nav>
 <script>
 (function(){
   var K='cosmic-atlas-lang', r=document.documentElement, l=null;
@@ -134,21 +149,47 @@ header.site-header{background:rgba(0,0,0,.94);border-bottom:0;box-shadow:0 2px 0
   document.addEventListener('click', function(e){ var b=e.target.closest&&e.target.closest('button,a'); if(!b||b.closest('.stage-bar')||b.closest('.site-header'))return; var t=(b.textContent||'').trim(); if(b.id==='next' || (t.length<30 && /다음 행성/.test(t))){ e.preventDefault(); e.stopPropagation(); cleared(); location.href=NEXT; } }, true);
 })();
 </script>
+<canvas id="soonSky" aria-hidden="true"></canvas>
 <main class="soon">
-<canvas id="soonPlanet" aria-hidden="true"></canvas>
-<p class="k">STAGE 05</p>
-<h1><span lang="ko">레몬 세계</span><span lang="en">Lemon World</span></h1>
-<p><span lang="ko">이 게임은 아직 궤도 진입 중입니다. 노트는 지금 읽을 수 있습니다.</span><span lang="en">This game is still on approach. The note is ready now.</span></p>
-<div class="btns"><a href="../../notes/carbon-world/index.html"><span lang="ko">노트 읽기</span><span lang="en">Read the note</span></a><a class="sec" href="../sand-sky/index.html"><span lang="ko">열린 게임 하기</span><span lang="en">Play an open game</span></a></div>
+<header class="soon-hud"><div class="soon-area"><h1><span lang="ko">레몬 세계</span><span lang="en">Lemon World</span></h1><p class="soon-sub"><span><b>05</b>/08</span><span id="soonWorld"></span></p></div><p class="soon-state"><span lang="ko">준비 중</span><span lang="en">In development</span></p></header>
+<div class="soon-stage"><canvas id="soonPlanet" aria-hidden="true"></canvas></div>
+<div class="soon-talk" role="group" aria-labelledby="soonSay">
+<p class="who"><span lang="ko">관제실</span><span lang="en">Mission control</span></p>
+<p class="say" id="soonSay"><span lang="ko">이 게임은 아직 궤도 진입 중입니다. 노트는 지금 읽을 수 있습니다.</span><span lang="en">This game is still on approach. The note is ready now.</span></p>
+<ul class="soon-menu" id="soonMenu"><li><a href="../../notes/carbon-world/index.html"><span lang="ko">노트 읽기</span><span lang="en">Read the note</span></a></li><li><a href="../sand-sky/index.html"><span lang="ko">열린 게임 하기</span><span lang="en">Play an open game</span></a></li><li><a href="../index.html#carbon-world"><span lang="ko">게임 목록</span><span lang="en">All games</span></a></li></ul>
+</div>
 </main>
+<script>/* planets.js가 쓰는 픽셀 도구(pixel.js와 같은 식) */
+(function(){ if (window.CosmicPixel) return; var B4=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(function(v){return (v+.5)/16;});
+  var bay=function(x,y){return B4[((y&3)<<2)|(x&3)];}, hex2u=function(h){var n=parseInt(h.slice(1),16);return ((255<<24)|((n&255)<<16)|(((n>>8)&255)<<8)|((n>>16)&255))>>>0;};
+  var P=new Uint8Array(512); (function(){var s=1337,a=[];for(var i=0;i<256;i++)a.push(i);for(var i2=255;i2>0;i2--){s=(s*1103515245+12345)&0x7fffffff;var j=s%(i2+1),t=a[i2];a[i2]=a[j];a[j]=t;}for(var k=0;k<512;k++)P[k]=a[k&255];})();
+  var h2=function(i,j){return P[(i+P[j&255])&255]/255;};
+  function vn(x,y){var xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),a=h2(xi,yi),b=h2(xi+1,yi),c=h2(xi,yi+1),d=h2(xi+1,yi+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v;}
+  var fbm=function(x,y){return vn(x,y)*.55+vn(x*2.03+5.2,y*2.03+1.3)*.3+vn(x*4.07+9.1,y*4.07+3.7)*.15;}, hsh=function(x,y){var s=Math.sin(x*12.9898+y*78.233)*43758.5453;return s-Math.floor(s);};
+  var unit=function(){return matchMedia('(max-width:760px)').matches?2:3;};
+  window.CosmicPixel={bay:bay,hex2u:hex2u,fbm:fbm,hsh:hsh,unit:unit};
+})();</script>
+<script src="../../planets.js"></script>
+<script src="../../games/meta.js"></script>
 <script>
-(function(){ /* 잠든 행성: 저해상도 픽셀 원반 + 디더 그늘 */
-  var cv=document.getElementById('soonPlanet'); if(!cv) return; var N=48; cv.width=cv.height=N; var g=cv.getContext('2d');
-  var B=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5], bay=function(x,y){return (B[((y&3)<<2)|(x&3)]+.5)/16;};
-  var s=7, rnd=function(){ s=(s*16807)%2147483647; return s/2147483647; };
-  for(var k=0;k<26;k++){ g.fillStyle=k%5===0?'#ffd36e':'#8a7fd6'; g.fillRect(Math.floor(rnd()*N),Math.floor(rnd()*N),1,1); }
-  for(var y=0;y<N;y++) for(var x=0;x<N;x++){ var dx=x+.5-24, dy=y+.5-24, d=Math.sqrt(dx*dx+dy*dy); if(d>15) continue;
-    var l=(-dx-dy)/15*.5+.5-(d/15)*.25; g.fillStyle = l>bay(x,y)*.6+.45 ? '#8a7fd6' : (l>bay(x,y)*.5+.12 ? '#4a3fa0' : '#2f2475'); g.fillRect(x,y,1,1); }
+(function(){ /* 이 행성의 그림(planets.js)을 정수 배율로 크게, 천천히 움직인다. 뒤에는 별 하늘 */
+  var ID="carbon-world", still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var st=(window.COSMIC_STAGES||[]).filter(function(s){return s.dir===ID||s.id===ID;})[0], w=document.getElementById('soonWorld'); if(st&&w) w.textContent=st.planet;
+  var sky=document.getElementById('soonSky'), cv=document.getElementById('soonPlanet');
+  var TINT=[['#2f2a66','#7f78c0','#cfcaf5'],['#4a3a52','#a08a5a','#ecd9a0'],['#472c5e','#9a5f96','#e3a6cf']];
+  function paintSky(){ var u=window.CosmicPixel.unit(), W=Math.ceil(innerWidth/u), H=Math.ceil(innerHeight/u); sky.width=W; sky.height=H; sky.style.width=W*u+'px'; sky.style.height=H*u+'px';
+    var g=sky.getContext('2d'), s=11, r=function(){s=(s*16807)%2147483647;return s/2147483647;};
+    for(var i=0;i<W*H/260;i++){ var x=Math.floor(r()*W), y=Math.floor(r()*H), t=TINT[i%7===2?1:i%9===4?2:0], v=r(); g.fillStyle=t[v<.7?0:v<.95?1:2]; g.fillRect(x,y,1,1);
+      if(v>.985){ g.fillStyle=t[1]; g.fillRect(x-1,y,1,1); g.fillRect(x+1,y,1,1); g.fillRect(x,y-1,1,1); g.fillRect(x,y+1,1,1); } } }
+  var n=0, u=3, t0=performance.now(), last=0;
+  function size(){ u=window.CosmicPixel.unit(); var css=innerWidth<520?168:264; n=Math.floor(css/u); cv.width=cv.height=n; cv.style.width=cv.style.height=n*u+'px'; }
+  function draw(now){ if(!window.CosmicPlanets) return; var S=CosmicPlanets.surface(cv); CosmicPlanets.draw(S, st?st.id:ID, n/2, n/2, n*.46, 1.7+(still?0:(now-t0)/1000)); S.g.putImageData(S.img,0,0); }
+  function loop(now){ requestAnimationFrame(loop); if(document.hidden||now-last<90) return; last=now; draw(now); }
+  paintSky(); size(); draw(t0); if(!still) requestAnimationFrame(loop);
+  var rz; addEventListener('resize', function(){ clearTimeout(rz); rz=setTimeout(function(){ paintSky(); size(); draw(performance.now()); },150); });
+  /* ▶ 메뉴: 위아래 방향키로 고르기 */
+  var items=[].slice.call(document.querySelectorAll('#soonMenu a'));
+  document.addEventListener('keydown', function(e){ if(e.key!=='ArrowDown'&&e.key!=='ArrowUp') return; var a=document.activeElement, i=items.indexOf(a); if(i<0&&a&&a!==document.body) return; e.preventDefault(); items[(i+(e.key==='ArrowDown'?1:-1)+items.length)%items.length].focus(); });
 })();
 </script>
 </body>

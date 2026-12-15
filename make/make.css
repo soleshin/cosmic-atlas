@@ -262,3 +262,128 @@ a.mk-card{text-decoration:none}
 @media (prefers-reduced-motion:reduce){.mk-cele{animation:none}}
 /* 픽셀 글꼴 크기: 좁은 화면에서는 한 단계 작게 (snapfonts.py) */
 @media (max-width:760px){.mk-temp b{font-size:32px}}
+
+/* ===== 게임 화면 스타일 (2026-12-15 밤): 캐릭터 만들기 화면처럼 ======================================
+   한 겹 상자 = 검은 대화 상자(라벤더 두 줄). 고르기는 ▶ 커서와 노랑, 단계는 작은 Galmuri 숫자, 제목은 크림 + 2px 밑줄.
+   상자 속 상자를 없애고, 묶음 사이는 2px 점선으로만 나눈다. */
+.mk{--dlg:inset 0 0 0 2px var(--ui-7),inset 0 0 0 4px var(--ui-3),0 0 0 2px var(--ui-0)}
+/* 위 띠: 지역 제목 카드 + 단계 숫자 */
+.mk-bar{gap:14px;min-height:48px;align-items:flex-end}
+.mk-bartitle{flex:0 1 auto;font-size:32px;line-height:40px;font-weight:400;color:var(--c-title);text-shadow:0 3px 0 #000;padding-bottom:6px;background:linear-gradient(var(--c-title),var(--c-title)) left bottom/100% 2px no-repeat}
+.mk-bartitle small{font-size:12px;color:var(--muted);text-shadow:none}
+.mk-barbtn{min-height:36px;padding:0 12px 0 22px;position:relative;background:var(--ui-1);color:var(--c-body);font-family:var(--f-pix);font-size:12px;box-shadow:inset 0 0 0 2px var(--ui-0),inset 0 0 0 4px var(--ui-3),0 0 0 2px var(--ui-0);text-decoration:none}
+.mk-barbtn::before{content:"▶";position:absolute;left:8px;font-size:10px;color:transparent}
+.mk-barbtn:hover,.mk-barbtn:focus-visible{outline:0;color:var(--gold);box-shadow:inset 0 0 0 2px var(--ui-0),inset 0 0 0 4px var(--ui-5),0 0 0 2px var(--ui-0)}
+.mk-barbtn:hover::before,.mk-barbtn:focus-visible::before{color:var(--gold)}
+.mk-barbtn.is-back::before{content:"◀";width:auto;height:auto;border:0;transform:none;margin:0;color:var(--muted)}
+.mk-steps{flex:0 1 auto;display:flex;gap:18px;align-items:center}
+.mk-step{min-height:36px;padding:0;background:none;box-shadow:none;color:var(--muted);font-family:var(--f-pix);font-size:12px;gap:6px}
+.mk-step i{width:auto;height:auto;background:none;color:var(--muted);font-size:12px}
+.mk-step i::after{content:"."}
+.mk-step:hover{color:var(--c-title)}
+.mk-step.done,.mk-step.done i{color:var(--lav-2);background:none}
+.mk-step.on{background:none;box-shadow:none;color:var(--gold)}
+.mk-step.on i{background:none;color:var(--gold)}
+.mk-step.on::before{content:"▶";font-size:10px}
+.mk-step:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media (max-width:480px){.mk-steps{display:flex;gap:12px}.mk-step:not(.on) span{display:none}.mk-step:not(.on){padding:0}}
+/* 장면 창: 그림이 주인공. 바깥 테두리만 라벤더 두 줄 */
+.mk-view{box-shadow:0 0 0 2px var(--ui-3),0 0 0 4px var(--ui-7),0 0 0 6px var(--ui-0)}
+.mk-globe b{font-size:16px;font-family:var(--f-body);font-weight:400}
+.mk-temp b{font-weight:400}
+.mk-state{font-weight:400;color:var(--ui-0);padding:2px 6px}
+.mk-pop{background:var(--ink);color:var(--c-body);box-shadow:var(--dlg)}
+.mk-pop small{color:var(--muted)}
+.mk-pop small::before{content:"◆ ";color:var(--ember)}
+.mk-pop b{font-weight:400;color:var(--c-title)}
+.mk-browse{background:var(--ink);box-shadow:var(--dlg);padding:12px 40px 12px 14px}
+.mk-browse small{color:var(--muted)}
+.mk-browse small::before{content:"◆ ";color:var(--ember)}
+.mk-browse p,.mk-browse.mk-sent>span{font-weight:400}
+/* 오른쪽: 검은 대화 상자 하나에 모든 고르기 */
+.mk-ctrl{background:var(--ink);box-shadow:var(--dlg);padding:18px 18px 16px;gap:0}
+.mk-ctrl>*:not([hidden])+*:not([hidden]){margin-top:14px}
+.mk-ctrl>.mk-why{margin-top:0}
+.mk-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 14px;padding-bottom:12px;border-bottom:2px dotted var(--ui-3)}
+.mk-tile{background:none;padding:2px 0;grid-template-columns:auto 1fr;align-items:baseline;gap:8px;box-shadow:none!important}
+.mk-tile small{color:var(--muted)}
+.mk-tile b{font-weight:400;text-align:right}
+.mk-tile.on b{color:#8aaea1}
+.mk-tile.on2 b{color:var(--gold)}
+/* 별 · 대기: ▶ 고르기 목록 */
+.mk-phys{gap:14px}
+.mk-stars,.mk-atm{grid-template-columns:1fr;gap:0}
+.mk-stars::before,.mk-atm::before{font:400 12px/16px var(--f-pix);color:var(--muted);margin-bottom:4px}
+html[data-lang="ko"] .mk-stars::before{content:"◆ 별"}html[data-lang="en"] .mk-stars::before{content:"◆ Star"}
+html[data-lang="ko"] .mk-atm::before{content:"◆ 대기"}html[data-lang="en"] .mk-atm::before{content:"◆ Atmosphere"}
+.mk-pick,.mk-pa{position:relative;min-height:44px;grid-template-columns:32px 1fr auto;justify-items:start;align-items:center;gap:10px;padding:4px 8px 4px 26px;background:none;box-shadow:none;color:var(--c-body);text-align:left}
+.mk-pick canvas,.mk-pa canvas{width:32px;height:32px}
+.mk-pick span{font:400 16px/22px var(--f-body);text-align:left}
+.mk-pick small{justify-self:end}
+.mk-pick::before{content:"▶";position:absolute;left:6px;top:50%;transform:translateY(-50%);font:400 12px/1 var(--f-pix);color:transparent}
+.mk-pick:hover{background:var(--ui-1)}
+.mk-pick:hover::before{color:var(--lav-2)}
+.mk-pick[aria-checked="true"]{background:var(--ui-1);color:var(--gold);box-shadow:none}
+.mk-pick[aria-checked="true"]::before{color:var(--gold)}
+.mk-pick[aria-checked="true"] span{color:var(--gold)}
+.mk-pick:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+.mk-pick:active{transform:none}
+.mk-dist{background:none;padding:0}
+.mk-dhead>span::before{content:"◆ ";color:var(--ember)}
+/* 생김새: 탭은 메뉴 탭, 견본은 아이템 칸 */
+.mk-tabs{gap:2px;border-bottom:2px solid var(--ui-3)}
+.mk-tab{background:var(--ui-1);box-shadow:inset 0 2px 0 var(--ui-3);font-family:var(--f-pix);font-size:12px;min-height:50px}
+.mk-tab[aria-selected="true"]{background:var(--gold);color:var(--ui-0);box-shadow:inset 0 2px 0 var(--gold-l)}
+.mk-chips{gap:4px}
+.mk-chip{background:none;box-shadow:inset 0 0 0 2px var(--ui-2)}
+.mk-chip:hover{background:var(--ui-1)}
+.mk-chip[aria-checked="true"]{background:var(--ui-1);box-shadow:inset 0 0 0 2px var(--gold)}
+.mk-lookhead .px-tag{font-family:var(--f-pix)}
+.mk-dice,.mk-av,.mk-ic{background:var(--ui-1);box-shadow:inset 0 0 0 2px var(--ui-3)}
+/* 이름 · 올리기 · 구경: 상자를 겹치지 않는다 */
+.mk-namebox,.mk-post,.mk-visit{background:none;box-shadow:none;padding:0}
+.mk-namebox{padding-top:2px}
+.mk-namebox::before{font:400 12px/16px var(--f-pix);color:var(--muted)}
+html[data-lang="ko"] .mk-namebox::before{content:"◆ 행성 이름"}html[data-lang="en"] .mk-namebox::before{content:"◆ Planet name"}
+.mk-namebox input[type=text],.mk-post input[type=text]{background:var(--ui-1);box-shadow:inset 0 -2px 0 var(--ui-3);font-weight:400}
+.mk-namebox input[type=text]:focus,.mk-post input[type=text]:focus{box-shadow:inset 0 -2px 0 var(--gold)}
+.mk-post{padding-top:14px;border-top:2px dotted var(--ui-3)}
+.mk-post:focus-within{box-shadow:none}
+.mk-posth{font-weight:400;color:var(--muted)}
+.mk-posth::before{content:"◆ ";color:var(--ember)}
+.mk-visit small{color:var(--muted);font-weight:400}
+.mk-visit small::before{content:"◆ ";color:var(--ember)}
+.mk-visit p{font-weight:400}
+.mk-nav{padding-top:14px;border-top:2px dotted var(--ui-3)}
+/* 닮은 실제 행성: 펼치는 ▶ 줄 */
+.mk-twin{background:none;box-shadow:none;padding:12px 0 0;border-top:2px dotted var(--ui-3)}
+.mk-twin:hover{box-shadow:none}
+.mk-twin:hover .mk-tw-t b{color:var(--gold)}
+.mk-tw-t b{font-weight:400}
+.mk-twin i{border-color:var(--lav-2)}
+.mk-why{background:none;padding:8px 0 0;margin-top:0}
+.mk-why dl>div{border-bottom:2px dotted var(--ui-2)}
+/* 발견: 아이템 칸 */
+.mk-shelf h2{font-size:16px;font-weight:400;color:var(--c-title);text-shadow:0 2px 0 #000}
+.mk-shelf h2 small{color:var(--gold)}
+.mk-badges{gap:4px}
+.mk-badge{background:var(--ink);box-shadow:inset 0 0 0 2px var(--ui-2)}
+.mk-badge.on{background:var(--ink);box-shadow:inset 0 0 0 2px var(--ui-3)}
+.mk-badge span{font-weight:400}
+.mk-card{background:var(--ink);box-shadow:inset 0 0 0 2px var(--ui-2)}
+.mk-card:hover{box-shadow:inset 0 0 0 2px var(--gold)}
+.mk-card span{font-weight:400}
+.mk-gone p{font-weight:400}
+.mk-cele p b{font-weight:400;text-shadow:0 3px 0 #000}
+.mk-cele p span{font-weight:400;color:var(--gold)}
+@media (max-width:760px){
+  .mk-bartitle{font-size:16px;line-height:24px;padding-bottom:4px}
+  .mk-ctrl{padding:14px 14px 12px}
+  .mk-view{box-shadow:0 2px 0 var(--ui-3),0 4px 0 var(--ui-7),0 6px 0 var(--ui-0)}
+}
+@media (min-width:900px){.mk-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mk-step i{display:inline}
+.mk[data-mode="create"] .mk-bar::before{flex:none;font:400 32px/40px var(--f-body);color:var(--c-title);text-shadow:0 3px 0 #000;padding-bottom:6px;background:linear-gradient(var(--c-title),var(--c-title)) left bottom/100% 2px no-repeat}
+html[data-lang="ko"] .mk[data-mode="create"] .mk-bar::before{content:"행성 만들기"}
+html[data-lang="en"] .mk[data-mode="create"] .mk-bar::before{content:"Make a planet"}
+@media (max-width:760px){.mk[data-mode="create"] .mk-bar::before{font-size:16px;line-height:24px;padding-bottom:4px}}

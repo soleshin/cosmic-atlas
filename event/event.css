@@ -96,3 +96,19 @@
   .ev-facts span:first-child{grid-column:1/-1}
   .ev-stats b{font-size:16px}
 }
+
+/* ===== 2026-12-15 사이트 대화 상자와 통일: 검정 바탕 + 라벤더 두 줄, 노랑은 숫자·선택에만 ===== */
+.ev-pill{background:var(--ink);color:var(--c-body);font-weight:400;box-shadow:inset 0 0 0 2px var(--ui-3),0 0 0 2px var(--ui-0)}
+.ev-pill:hover,.ev.is-open .ev-pill,.ev-pill:focus-visible{outline:0;background:var(--ui-1);box-shadow:inset 0 0 0 2px var(--ui-5),0 0 0 2px var(--ui-0)}
+.ev-pill.is-night{background:var(--ink);box-shadow:inset 0 0 0 2px var(--ui-3),0 0 0 2px var(--ui-0)}
+.ev-pill b{font-weight:400}
+.ev-panel{background:var(--ink);box-shadow:inset 0 0 0 2px var(--ui-7),inset 0 0 0 4px var(--ui-3),0 0 0 2px var(--ui-0);padding:18px 18px 16px}
+.ev-k{font-weight:400;color:var(--muted)}
+.ev-k::before{content:"◆ ";color:var(--ember)}
+.ev-title{font-weight:400}
+.ev-title span{font-weight:400}
+.ev-cd b{font-weight:400;text-shadow:0 3px 0 #000}
+.ev-facts{gap:0;background:none;border-top:2px dotted var(--ui-3);border-bottom:2px dotted var(--ui-3)}
+.ev-facts span{background:none;padding:8px 6px}
+.ev-vary i{font-weight:400}
+.ev-next{box-shadow:none;border-top:2px dotted var(--ui-3)}

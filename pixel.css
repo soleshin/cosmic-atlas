@@ -82,13 +82,9 @@ html[data-lang="en"] body [lang="ko"]{display:none!important}
 .px-btn.is-ghost::after,.px-btn.is-lav::after{display:none}
 .px-btn.is-small{font-size:16px;padding:6px 14px}
 
-/* 제목 글자(한 가지 방식): 크림에서 그 페이지·행성의 강조색으로 내려가는 그라데이션 + 아래로 딱 한 칸 떨어진 단단한 픽셀 그림자(흐림 없음).
-   background-clip:text 를 못 쓰는 브라우저에서는 크림 단색 + 같은 그림자. 본문·보조 글자는 언제나 단색. */
-.px-title{font-family:var(--f-body);font-weight:400;letter-spacing:0;line-height:1.25;text-wrap:balance;color:var(--c-title);text-shadow:var(--title-shadow)}
-@supports ((-webkit-background-clip:text) or (background-clip:text)){
-  .px-title{background:linear-gradient(180deg,#ffffff 0%,var(--c-title) 42%,var(--pink-l) 74%,var(--pink) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 2px 0 #000);padding-bottom:.06em}
-  .px-title.is-lav{background:linear-gradient(180deg,#fff 0%,var(--lav-3) 45%,var(--lav-2) 100%);-webkit-background-clip:text;background-clip:text}
-}
+/* 제목 글자(한 가지 방식): 크림 단색 + 아래로 한 칸 떨어진 검은 픽셀 그림자(흐림 없음). 홈의 지역 제목 카드와 같다.
+   그라데이션 채움은 쓰지 않는다. 본문·보조 글자는 언제나 단색. */
+.px-title{font-family:var(--f-body);font-weight:400;letter-spacing:0;line-height:1.25;text-wrap:balance;color:var(--c-title);text-shadow:0 3px 0 #000}
 .px-title.is-lav{color:var(--c-body)}
 
 /* 공통 머리띠: 검은 띠 + 아래 2px 줄 셋(밝은 라벤더 · 어두운 라벤더 · 검정). 메뉴는 고르거나 지금 페이지일 때 ▶ */

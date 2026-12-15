@@ -252,6 +252,150 @@ header.site-header{background:rgba(0,0,0,.94);border-bottom:0;box-shadow:0 2px 0
 .ca-guide .go:hover{filter:none;box-shadow:inset 0 2px 0 #fff6d0,inset 0 -3px 0 #b89a48,0 0 0 2px #000,0 0 0 4px #ece4ce}
 .ca-guide .x:hover{background:#4a3c73;color:#ece4ce}
 @media (max-width:760px){.site-nav a{padding:0 4px 0 14px;font-family:Galmuri11,"NeoDunggeunmo Pro","Apple SD Gothic Neo",sans-serif;font-size:12px}.site-nav a::before{left:3px;font-size:10px}}
+/* ── 새 UI 2: 홈과 같은 게임 화면 문법 (지역 제목 카드 · 검은 대화 상자 + 라벤더 두 줄 · 라벤더 무늬 틀 · ▶ 커서 · 노랑 선택) ── */
+:root{--ink:#05040c;--night:#0a0818;--ui-0:#000;--ui-1:#1a1230;--ui-2:#2b2245;--ui-3:#4a3c73;--ui-4:#604b95;--ui-5:#8b6bc3;--ui-6:#a680d1;--ui-7:#c9b2e6;--paper:#ece4ce;--lav3:#e1cfe4;--muted:#a69cbc;--gold:#f0df80;--gold-d:#b89a48;--gold-l:#fff6d0;--pink:#e792c1;--rose:#ed9c95;--sky:#a2b8cb;--lav:#8b6bc3;--lav2:#b59edc;--ember:#e792c1;
+ --f-body:"NeoDunggeunmo Pro",Galmuri11,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;--f-pix:Galmuri11,"NeoDunggeunmo Pro","Apple SD Gothic Neo","Malgun Gothic",sans-serif;--f-tiny:Galmuri9,Galmuri11,sans-serif;
+ --box:inset 0 0 0 2px var(--ui-7),inset 0 0 0 4px var(--ui-3),0 0 0 2px var(--ui-0)}
+body{background:var(--ink);color:var(--lav3);font-family:var(--f-body);font-synthesis:none;-webkit-font-smoothing:none}
+#ga,#sheet,#found,.matGhost{font-family:var(--f-body)}
+#ga *,#sheet *,#found *{font-weight:400!important;letter-spacing:0!important;text-transform:none!important}
+#ga{gap:10px;padding-left:12px;padding-right:12px}
+/* 머리: 왼쪽 지역 제목 카드, 오른쪽 작은 메뉴 막대 */
+#gaTop{align-items:flex-end;min-height:48px;gap:8px}
+#ga .lvl{display:flex;flex-direction:row;align-items:baseline;gap:10px;min-width:0}
+#ga .lvl span{font:400 16px/24px var(--f-body);color:var(--paper);text-shadow:0 2px 0 #000;padding-bottom:4px;background:linear-gradient(var(--paper),var(--paper)) left bottom/100% 2px no-repeat;white-space:nowrap}
+#ga .lvl small{order:2;font:400 12px/16px var(--f-pix);color:var(--muted);margin:0}
+#stage{height:clamp(140px,calc(100vh - var(--ca-top,90px) - 448px),320px);height:clamp(140px,calc(100dvh - var(--ca-top,90px) - 448px),320px)}
+#ga .tbtn{position:relative;height:36px;min-width:36px;padding:0 10px;font:400 12px/16px var(--f-pix);color:#f9f5f9;background:var(--ui-3) url("../../assets/ui/bar.png");background-size:4px 4px;text-shadow:0 2px 0 var(--ui-2);box-shadow:inset 0 2px 0 var(--ui-6),inset 0 -2px 0 var(--ui-2),0 0 0 2px var(--ui-0);margin:2px}
+#ga #undoBtn,#ga #restart{font:400 16px/1 var(--f-body);padding:0 8px}
+@media (hover:hover){#ga .tbtn:not(:disabled):hover{background:var(--ui-4) url("../../assets/ui/bar-on.png");background-size:4px 4px;box-shadow:inset 0 2px 0 var(--ui-7),inset 0 -2px 0 var(--ui-3),0 0 0 2px var(--ui-0)}}
+#ga .tbtn:focus-visible{outline:2px solid var(--paper);outline-offset:3px}
+#ga .tbtn b{color:var(--gold)}
+#ga .tbtn.guide{box-shadow:inset 0 0 0 2px var(--gold),0 0 0 2px var(--ui-0)}
+#hintBtn{background:var(--gold)!important;color:var(--ui-0)!important;text-shadow:none!important;box-shadow:inset 0 2px 0 var(--gold-l),inset 0 -3px 0 var(--gold-d),0 0 0 2px var(--ui-0)!important}
+#hintBtn::after{content:"◆";font:400 10px/1 var(--f-tiny);margin-left:5px}
+/* 목표 · 지금 색 · 가까움: 검은 대화 상자 하나 */
+#goal{background:var(--ink);box-shadow:var(--box);padding:10px 14px;margin:2px;gap:12px}
+#goal .chip{width:24px;height:24px;box-shadow:0 0 0 2px var(--ui-0),0 0 0 4px var(--ui-3);margin:4px}
+#goal .sw small,#near small{font:400 12px/16px var(--f-pix);color:var(--muted)}
+#goal .sw b{font:400 16px/22px var(--f-body);color:var(--paper)}
+#goal .arrow{font:400 12px/1 var(--f-pix);color:var(--ui-5)}
+#near small b{color:var(--paper)}
+#nearBar{height:8px;background:var(--ui-2);box-shadow:0 0 0 2px var(--ui-0)}
+#nearFill{background:var(--gold);transition:width .25s steps(6)}
+#goal.done #nearFill{background:var(--gold-l)}
+#goal.done{box-shadow:inset 0 0 0 2px var(--gold),inset 0 0 0 4px var(--gold-d),0 0 0 2px var(--ui-0)}
+/* 무대: 그림을 담는 창 = 라벤더 무늬 틀 (사이트 공통) */
+#stage{background:#07051a;border:12px solid transparent;border-image:url("../../assets/ui/frame-lav.png") 12 / 12px stretch;image-rendering:pixelated;background-clip:padding-box}
+#stage>*{image-rendering:auto}
+#stage #star{image-rendering:pixelated}
+#stage.over{box-shadow:inset 0 0 0 2px var(--gold)}
+#tempLb{left:10px;top:8px;font:400 12px/16px var(--f-pix);color:var(--muted);text-shadow:0 2px 0 #000}
+#tempLb b{font:400 16px/22px var(--f-body);color:var(--paper)}
+#tags{right:10px;top:10px}
+#tags span{font:400 12px/16px var(--f-pix);padding:3px 8px;background:var(--ink);box-shadow:inset 0 0 0 2px var(--ui-3);color:var(--lav3)}
+#tags span.he{background:var(--ink);color:var(--gold)}#tags span.h{background:var(--ink);color:var(--sky)}#tags span.c{background:var(--ink);color:var(--lav3)}#tags span.m{background:var(--ink);color:var(--rose)}
+#gauge small{font:400 12px/16px var(--f-pix);color:var(--paper);text-shadow:0 2px 0 #000}
+#gauge i{background:var(--ui-2);box-shadow:0 0 0 2px var(--ui-0)}
+#gauge i u{background:var(--pink)}
+#gauge.low small{color:var(--rose)}
+#floats .fl{font:400 16px/22px var(--f-body);color:var(--paper);background:var(--ink);box-shadow:var(--box);padding:6px 12px}
+#dropTip{font:400 12px/16px var(--f-pix);color:var(--muted);text-shadow:0 2px 0 #000}
+/* 무지개 띠: 대화 상자 */
+#specBox{background:var(--ink);box-shadow:var(--box);padding:10px 12px 8px;margin:2px}
+#specLb{left:12px;right:12px;top:10px}
+#specLb span{font:400 10px/15px var(--f-tiny);background:var(--ink);color:var(--rose);box-shadow:0 0 0 1px var(--ui-3)}
+#specAx{font:400 12px/16px var(--f-pix);color:var(--muted);margin-top:4px}
+#specAx b{color:var(--paper)}
+/* 한 줄 알림 = 게임의 대사 상자 */
+#toast{height:auto;min-height:60px;padding:8px 14px;background:var(--ink);box-shadow:var(--box);margin:2px;gap:10px}
+#toast p{font:400 12px/18px var(--f-pix);color:var(--lav3)}
+#toast b{color:var(--paper)}
+#toast b::before{content:"◆ ";color:var(--pink)}
+#toast.gold b{color:var(--gold)}#toast.warn b{color:var(--rose)}
+@keyframes gaFlash{0%{background:var(--ui-2)}100%{background:var(--ink)}}
+/* 재료 = 소지품 칸 */
+#tray{gap:8px;padding:2px}
+#ga .mat{background:var(--ink);box-shadow:inset 0 0 0 2px var(--ui-3),0 0 0 2px var(--ui-0);color:var(--lav3)}
+#ga .mat .n{font:400 12px/14px var(--f-pix)}
+@media (hover:hover){#ga .mat:not(.lock):hover{background:var(--ui-1);box-shadow:inset 0 0 0 2px var(--ui-6),0 0 0 2px var(--ui-0);color:var(--paper)}}
+#ga .mat:focus-visible{outline:2px solid var(--paper);outline-offset:3px}
+#ga .mat.first,#ga .mat.guide{box-shadow:inset 0 0 0 2px var(--gold),0 0 0 2px var(--ui-0)}
+#ga .mat.first::before{border-top-color:var(--gold)}
+#ga .mat.lock{background:var(--ink);box-shadow:inset 0 0 0 2px var(--ui-2),0 0 0 2px var(--ui-0);color:var(--ui-5)}
+#ga .mat.lock i{background:var(--ui-1);font:400 12px/1 var(--f-pix);color:var(--ui-5)}
+.matGhost{background:var(--ui-1);box-shadow:inset 0 0 0 2px var(--gold),0 0 0 2px var(--ui-0)}
+@keyframes gaGuide{0%{box-shadow:inset 0 0 0 2px var(--gold),0 0 0 2px #000}50%{box-shadow:inset 0 0 0 4px var(--gold),0 0 0 2px #000}}
+/* 발견 카드 = 대화 상자 (이름 줄 · 그림 · 대사 · 노랑 단추) */
+#found{background:rgba(5,4,12,.82)}
+#found .dc{background:var(--ink);box-shadow:var(--box);padding:18px 20px 16px;color:var(--lav3);text-align:left;align-items:stretch;gap:10px}
+#found .tg{align-self:flex-start;background:none;color:var(--muted);font:400 12px/16px var(--f-pix);padding:0}
+#found .tg::before{content:"◆ ";color:var(--pink)}
+#found .pic{align-self:center;background:#07051a;box-shadow:0 0 0 2px var(--ui-3)}
+#found h3{font:400 16px/24px var(--f-body);color:var(--paper);text-shadow:0 2px 0 #000}
+#found h3 small{font:400 12px/16px var(--f-pix);color:var(--muted);margin-top:4px;text-shadow:none}
+#found .ln{font:400 16px/26px var(--f-body);color:var(--paper)}
+#found .ex{gap:0}
+#found .ex div{background:none;border-top:2px dotted var(--ui-3);padding:8px 0;font:400 12px/18px var(--f-pix);color:var(--lav3)}
+#found .ex b{color:var(--paper)}
+#found .dn{font:400 12px/16px var(--f-pix);color:var(--muted)}
+#found .dn b{color:var(--gold)}
+#found .ok{height:44px;font:400 16px/24px var(--f-body);background:var(--gold);color:var(--ui-0);box-shadow:inset 0 2px 0 var(--gold-l),inset 0 -3px 0 var(--gold-d),0 0 0 2px var(--ui-0);margin:4px 2px 2px;width:calc(100% - 4px)}
+#found .ok::after{content:" ◆";font:400 12px/1 var(--f-pix)}
+#found .ok:focus-visible{outline:2px solid var(--paper);outline-offset:3px}
+/* 아래 시트(성공 · 도감) = 대화 상자 */
+#found{z-index:95}
+#sheet{z-index:90;background:var(--ink);box-shadow:inset 0 0 0 2px var(--ui-7),inset 0 0 0 4px var(--ui-3),0 0 0 2px var(--ui-0);padding:18px 18px 0}
+#sheet .pill{background:none;color:var(--muted);font:400 12px/16px var(--f-pix);padding:0}
+#sheet .pill::before{content:"◆ ";color:var(--pink)}
+#sheet .shName{font:400 16px/24px var(--f-body);color:var(--paper);text-shadow:0 2px 0 #000;padding-bottom:3px;background:linear-gradient(var(--paper),var(--paper)) left bottom/100% 2px no-repeat}
+#sheet .x{width:36px;height:36px;background:var(--ui-1);box-shadow:inset 0 0 0 2px var(--ui-3);font:400 12px/1 var(--f-pix);color:var(--lav3)}
+#sheet .x:hover,#sheet .x:focus-visible{outline:0;color:var(--gold);box-shadow:inset 0 0 0 2px var(--ui-6)}
+#sheet .q{font:400 16px/24px var(--f-body);color:var(--paper)}
+#sheet .sc{background:none;box-shadow:inset 0 0 0 2px var(--ui-2);padding:8px}
+#sheet .sc.on{box-shadow:inset 0 0 0 2px var(--gold)}
+#sheet .sc b{font:400 12px/16px var(--f-pix);color:var(--gold)}
+#sheet .sc p{font:400 12px/16px var(--f-pix);color:var(--lav3)}
+#sheet .real{font:400 12px/18px var(--f-pix);color:var(--muted)}#sheet .real b{color:var(--paper)}
+#sheet .btns{background:var(--ink);margin:12px -14px 0;padding:10px 14px calc(16px + env(safe-area-inset-bottom))}
+#sheet .big{position:relative;height:44px;font:400 16px/24px var(--f-body);background:var(--gold);color:var(--ui-0);box-shadow:inset 0 2px 0 var(--gold-l),inset 0 -3px 0 var(--gold-d),0 0 0 2px var(--ui-0);margin:2px}
+#sheet .big.next{background:var(--gold);color:var(--ui-0);box-shadow:inset 0 2px 0 var(--gold-l),inset 0 -3px 0 var(--gold-d),0 0 0 2px var(--ui-0)}
+#sheet .big.next::after{content:" ◆";font:400 12px/1 var(--f-pix)}
+#sheet .big.sub{background:var(--ui-3) url("../../assets/ui/bar.png");background-size:4px 4px;color:#f9f5f9;text-shadow:0 2px 0 var(--ui-2);box-shadow:inset 0 2px 0 var(--ui-6),inset 0 -2px 0 var(--ui-2),0 0 0 2px var(--ui-0)}
+#sheet .big:focus-visible{outline:2px solid var(--paper);outline-offset:3px}
+#sheet h4{font:400 12px/16px var(--f-pix);color:var(--muted);margin:16px 0 4px}#sheet h4 b{color:var(--gold)}
+#sheet .book{gap:0}
+#sheet .bk{background:none;border-top:2px dotted var(--ui-3);padding:10px 0}
+#sheet .bk .bn{font:400 16px/22px var(--f-body);color:var(--paper)}
+#sheet .bk .bn small{font:400 12px/16px var(--f-pix);color:var(--rose)}
+#sheet .bk .bh{font:400 12px/18px var(--f-pix);color:var(--gold)}
+#sheet .bk .bw{font:400 12px/18px var(--f-pix);color:var(--muted)}#sheet .bk .bw em{color:var(--ui-5)}
+#sheet .bk.unk{font:400 12px/16px var(--f-pix);color:var(--ui-5)}
+#sheet .bk.unk i{background:var(--ui-1);box-shadow:inset 0 0 0 2px var(--ui-2);color:var(--ui-5);font:400 12px/1 var(--f-pix)}
+/* 행성 줄 · 게임 설명: 대문자 표식 없이, 이름 줄은 ◆ */
+.stage-bar b{font-family:Galmuri11,"NeoDunggeunmo Pro",sans-serif;font-weight:400;color:#f0df80}
+.stage-bar .sb-title{color:#ece4ce}
+.ca-guide .k{color:#a69cbc;font-weight:400}
+.ca-guide .k::before{content:"◆ ";color:#e792c1}
+.ca-guide h2{display:inline-block;font-weight:400;color:#ece4ce;text-shadow:0 3px 0 #000;padding-bottom:4px;background:linear-gradient(#ece4ce,#ece4ce) left bottom/100% 2px no-repeat}
+.ca-guide h3{font-weight:400}
+.ca-guide h3::before{content:"\25B6  ";color:#f0df80;font-size:10px}
+@media (min-width:600px){
+  #ga .lvl span{font-size:32px;line-height:40px;text-shadow:0 3px 0 #000}
+  #tempLb b{font-size:32px;line-height:36px}
+  #toast p{font:400 16px/24px var(--f-body)}
+  #ga .mat .n{font-size:12px}
+}
+@media (max-width:599px){
+  #specAx{font:400 10px/14px var(--f-tiny)}
+  #goal .sw small,#near small{font:400 10px/14px var(--f-tiny)}
+  #goal .chip{width:20px;height:20px}
+  #goal .arrow{display:none}
+  #goal{padding:8px 10px;gap:8px}
+  #ga .tbtn{padding:0 8px}
+}
+@media (max-width:379px){#goal .sw b{font-size:12px;font-family:var(--f-pix)}}
+
 </style>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script><script defer src="/_vercel/insights/script.js"></script>
 <script src="/track.js"></script>
@@ -275,7 +419,7 @@ header.site-header{background:rgba(0,0,0,.94);border-bottom:0;box-shadow:0 2px 0
 </head>
 <body>
 <header class="site-header"><div class="px-wrap"><a class="site-brand" href="../../index.html" aria-label="COSMIC ATLAS"><canvas data-logo aria-hidden="true"></canvas><span class="bt">COSMIC ATLAS</span></a><nav class="site-nav" aria-label="Menu / 주요 메뉴"><a href="../../index.html#archive"><span lang="ko">행성 노트</span><span lang="en">Notes</span></a><a href="../index.html" aria-current="page"><span lang="ko">게임</span><span lang="en">Play</span></a><a href="../../make/index.html"><span lang="ko">내 행성</span><span lang="en">My Planet</span></a><a href="../../guestbook/index.html"><span lang="ko">방명록</span><span lang="en">Guestbook</span></a></nav><div class="lang-toggle" role="group" aria-label="Language / 언어"><button type="button" data-set-lang="ko" aria-pressed="true">KO</button><button type="button" data-set-lang="en" aria-pressed="false">EN</button></div></div></header>
-<nav class="stage-bar" aria-label="Stage / 행성 이동"><div class="px-wrap"><a href="../index.html"><span lang="ko"><span class="l">← 행성 목록</span><span class="s">← 목록</span></span><span lang="en"><span class="l">← All planets</span><span class="s">← List</span></span></a><span class="sb-mid"><b>STAGE 02</b><span class="sb-title">· <span lang="ko">녹색 별</span><span lang="en">Green Star</span></span><span class="dots"><i data-d="sand-sky"></i><i data-d="green-star" class=cur></i></span></span><a href="#" class="sb-guide" data-guide-open><span lang="ko"><span class="l">게임 설명</span><span class="s">설명</span></span><span lang="en"><span class="l">How to play</span><span class="s">Help</span></span></a><a href="../../notes/green-star/index.html"><span lang="ko"><span class="l">이 행성의 노트</span><span class="s">노트</span></span><span lang="en"><span class="l">Planet note</span><span class="s">Note</span></span></a><a href="../index.html" data-next><span lang="ko"><span class="l">목록으로 →</span><span class="s">목록 →</span></span><span lang="en"><span class="l">Back to list →</span><span class="s">List →</span></span></a></div></nav>
+<nav class="stage-bar" aria-label="Stage / 행성 이동"><div class="px-wrap"><a href="../index.html"><span lang="ko"><span class="l">◀ 행성 목록</span><span class="s">◀ 목록</span></span><span lang="en"><span class="l">◀ All planets</span><span class="s">◀ List</span></span></a><span class="sb-mid"><b>02</b><span class="sb-title"><span lang="ko">녹색 별</span><span lang="en">Green Star</span></span><span class="dots"><i data-d="sand-sky"></i><i data-d="green-star" class=cur></i></span></span><a href="#" class="sb-guide" data-guide-open><span lang="ko"><span class="l">게임 설명</span><span class="s">설명</span></span><span lang="en"><span class="l">How to play</span><span class="s">Help</span></span></a><a href="../../notes/green-star/index.html"><span lang="ko"><span class="l">이 행성의 노트</span><span class="s">노트</span></span><span lang="en"><span class="l">Planet note</span><span class="s">Note</span></span></a><a href="../index.html" data-next><span lang="ko"><span class="l">목록으로</span><span class="s">목록</span></span><span lang="en"><span class="l">Back to list</span><span class="s">List</span></span></a></div></nav>
 <script>
 (function(){
   var K='cosmic-atlas-lang', r=document.documentElement, l=null;
@@ -307,7 +451,7 @@ header.site-header{background:rgba(0,0,0,.94);border-bottom:0;box-shadow:0 2px 0
   document.addEventListener('click', function(e){ var b=e.target.closest&&e.target.closest('button,a'); if(!b||b.closest('.stage-bar')||b.closest('.site-header'))return; var t=(b.textContent||'').trim(); if(b.id==='next' || (t.length<30 && /다음 행성/.test(t))){ e.preventDefault(); e.stopPropagation(); cleared(); location.href=NEXT; } }, true);
 })();
 </script>
-<div class="ca-guide" id="caGuide" role="dialog" aria-modal="true" aria-labelledby="caGuideTitle"><div class="box"><div class="hd"><p class="k">WD J1330+6435 · <span lang="ko">게임 설명</span><span lang="en">How to play</span></p><h2 id="caGuideTitle"><span lang="ko">녹색 별</span><span lang="en">Green Star</span></h2><button class="x" type="button" data-guide-close aria-label="닫기 / Close">✕</button></div><div class="bd" tabindex="0"><p class="pm"><span lang="ko">2026년, 약 280광년 떨어진 백색왜성 WD J1330+6435가 사람 눈에는 연두색으로 보인다는 계산이 나왔습니다. 부서진 행성에서 떨어진 금속이 조밀한 헬륨 대기 속에서 붉은 쪽과 보라 쪽 빛을 지워, 초록 근처만 남은 것입니다.</span><span lang="en">In 2026, a calculation showed that the white dwarf WD J1330+6435, about 280 light-years away, would look yellow-green to the human eye. Metals falling from a shredded planet, inside a dense helium atmosphere, erase the red and violet ends of its light, leaving only the part near green.</span></p><h3><span lang="ko">이기는 법</span><span lang="en">Goal</span></h3><ul class="win"><li lang="ko">가운데 별을 연두색으로 만든다 — 위쪽 목표 색과 지금 색, 가까움 막대를 보세요</li><li lang="ko">다른 색 별이 나와도 괜찮습니다. 그것도 실제 백색왜성이고, 도감에 남습니다</li><li lang="en">Turn the star in the middle yellow-green. Watch the target colour, the current colour and the closeness bar at the top.</li><li lang="en">Other colours are fine too. Each is a real kind of white dwarf and goes into your collection.</li></ul><h3><span lang="ko">하는 법</span><span lang="en">How</span></h3><ul class="how"><li lang="ko">아래 재료를 별에 끌어 넣거나 누르세요. 별과 무지개 띠가 바로 변합니다.</li><li lang="ko">처음 보는 현상은 발견 카드로 나옵니다. 누르면 닫히고 이어집니다.</li><li lang="ko">실패는 없습니다. 되돌리기와 힌트를 마음껏 쓰세요.</li><li lang="en">Drag an ingredient onto the star, or tap it. The star and the rainbow band change at once.</li><li lang="en">Anything you see for the first time pops up as a discovery card. Tap to close and carry on.</li><li lang="en">You cannot fail. Use undo and hints freely.</li></ul><h3><span lang="ko">알아 두면 풀립니다</span><span lang="en">Good to know</span></h3><ul class="facts"><li lang="ko">백색왜성은 식을수록 흰색 → 노랑 → 주황으로 변합니다. 흡수가 없으면 약 4,000°C의 별은 주황입니다.</li><li lang="ko">헬륨 대기는 물만큼 조밀해서, 나트륨 하나가 노랑·주황·빨강을 넓게 지웁니다. 칼슘은 보라 쪽을 지웁니다.</li><li lang="ko">금속은 저절로 가라앉습니다. 보인다는 것은 지금 행성 잔해가 떨어지고 있다는 뜻입니다.</li><li lang="en">A white dwarf cools from white to yellow to orange. With no absorption, a star near 4,000 °C is orange.</li><li lang="en">The helium atmosphere is about as dense as water, so sodium alone wipes out yellow, orange and red broadly. Calcium takes the violet end.</li><li lang="en">Metals sink on their own. If you can see them, planetary debris is falling in right now.</li></ul><p class="src"><span lang="ko">출처</span><span lang="en">Source</span> · <span lang="ko">Hollands &amp; Gänsicke 2026, RAS Techniques and Instruments · 워릭대 보도자료</span><span lang="en">Hollands &amp; Gänsicke 2026, RAS Techniques and Instruments · University of Warwick press release</span></p></div><div class="ft"><button class="go" type="button" data-guide-close><span lang="ko">시작 ◆</span><span lang="en">Start ◆</span></button></div></div></div><script>(function(){var K="cosmic-atlas-guide-seen",ME="green-star";function seen(){try{return JSON.parse(localStorage.getItem(K)||"{}")||{};}catch(e){return {};}}function open(){var g=document.getElementById("caGuide");g.classList.add("on");document.documentElement.classList.add("ca-guide-open");var b=g.querySelector(".bd");if(b)b.scrollTop=0;}function close(){document.getElementById("caGuide").classList.remove("on");document.documentElement.classList.remove("ca-guide-open");var s=seen();s[ME]=1;try{localStorage.setItem(K,JSON.stringify(s));}catch(e){}}document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("[data-guide-close]"))return close();if(e.target.closest&&e.target.closest("[data-guide-open]")){e.preventDefault();open();}if(e.target.id==="caGuide")close();});document.addEventListener("keydown",function(e){if(e.key==="Escape")close();});document.addEventListener("DOMContentLoaded",function(){if(!seen()[ME])open();});})();</script>
+<div class="ca-guide" id="caGuide" role="dialog" aria-modal="true" aria-labelledby="caGuideTitle"><div class="box"><div class="hd"><p class="k">WD J1330+6435</p><h2 id="caGuideTitle"><span lang="ko">녹색 별</span><span lang="en">Green Star</span></h2><button class="x" type="button" data-guide-close aria-label="닫기 / Close">✕</button></div><div class="bd" tabindex="0"><p class="pm"><span lang="ko">2026년, 약 280광년 떨어진 백색왜성 WD J1330+6435가 사람 눈에는 연두색으로 보인다는 계산이 나왔습니다. 부서진 행성에서 떨어진 금속이 조밀한 헬륨 대기 속에서 붉은 쪽과 보라 쪽 빛을 지워, 초록 근처만 남은 것입니다.</span><span lang="en">In 2026, a calculation showed that the white dwarf WD J1330+6435, about 280 light-years away, would look yellow-green to the human eye. Metals falling from a shredded planet, inside a dense helium atmosphere, erase the red and violet ends of its light, leaving only the part near green.</span></p><h3><span lang="ko">이기는 법</span><span lang="en">Goal</span></h3><ul class="win"><li lang="ko">가운데 별을 연두색으로 만든다 — 위쪽 목표 색과 지금 색, 가까움 막대를 보세요</li><li lang="ko">다른 색 별이 나와도 괜찮습니다. 그것도 실제 백색왜성이고, 도감에 남습니다</li><li lang="en">Turn the star in the middle yellow-green. Watch the target colour, the current colour and the closeness bar at the top.</li><li lang="en">Other colours are fine too. Each is a real kind of white dwarf and goes into your collection.</li></ul><h3><span lang="ko">하는 법</span><span lang="en">How</span></h3><ul class="how"><li lang="ko">아래 재료를 별에 끌어 넣거나 누르세요. 별과 무지개 띠가 바로 변합니다.</li><li lang="ko">처음 보는 현상은 발견 카드로 나옵니다. 누르면 닫히고 이어집니다.</li><li lang="ko">실패는 없습니다. 되돌리기와 힌트를 마음껏 쓰세요.</li><li lang="en">Drag an ingredient onto the star, or tap it. The star and the rainbow band change at once.</li><li lang="en">Anything you see for the first time pops up as a discovery card. Tap to close and carry on.</li><li lang="en">You cannot fail. Use undo and hints freely.</li></ul><h3><span lang="ko">알아 두면 풀립니다</span><span lang="en">Good to know</span></h3><ul class="facts"><li lang="ko">백색왜성은 식을수록 흰색 → 노랑 → 주황으로 변합니다. 흡수가 없으면 약 4,000°C의 별은 주황입니다.</li><li lang="ko">헬륨 대기는 물만큼 조밀해서, 나트륨 하나가 노랑·주황·빨강을 넓게 지웁니다. 칼슘은 보라 쪽을 지웁니다.</li><li lang="ko">금속은 저절로 가라앉습니다. 보인다는 것은 지금 행성 잔해가 떨어지고 있다는 뜻입니다.</li><li lang="en">A white dwarf cools from white to yellow to orange. With no absorption, a star near 4,000 °C is orange.</li><li lang="en">The helium atmosphere is about as dense as water, so sodium alone wipes out yellow, orange and red broadly. Calcium takes the violet end.</li><li lang="en">Metals sink on their own. If you can see them, planetary debris is falling in right now.</li></ul><p class="src"><span lang="ko">출처: </span><span lang="en">Source: </span><span lang="ko">Hollands &amp; Gänsicke 2026, RAS Techniques and Instruments · 워릭대 보도자료</span><span lang="en">Hollands &amp; Gänsicke 2026, RAS Techniques and Instruments · University of Warwick press release</span></p></div><div class="ft"><button class="go" type="button" data-guide-close><span lang="ko">시작 ◆</span><span lang="en">Start ◆</span></button></div></div></div><script>(function(){var K="cosmic-atlas-guide-seen",ME="green-star";function seen(){try{return JSON.parse(localStorage.getItem(K)||"{}")||{};}catch(e){return {};}}function open(){var g=document.getElementById("caGuide");g.classList.add("on");document.documentElement.classList.add("ca-guide-open");var b=g.querySelector(".bd");if(b)b.scrollTop=0;}function close(){document.getElementById("caGuide").classList.remove("on");document.documentElement.classList.remove("ca-guide-open");var s=seen();s[ME]=1;try{localStorage.setItem(K,JSON.stringify(s));}catch(e){}}document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("[data-guide-close]"))return close();if(e.target.closest&&e.target.closest("[data-guide-open]")){e.preventDefault();open();}if(e.target.id==="caGuide")close();});document.addEventListener("keydown",function(e){if(e.key==="Escape")close();});document.addEventListener("DOMContentLoaded",function(){if(!seen()[ME])open();});})();</script>
 
 <div id="ga">
   <div id="gaTop">
@@ -383,7 +527,7 @@ let LANG = langNow();
 const loc = o => LANG === 'en' && o && o.en ? Object.assign({}, o, o.en) : o;      // planet.json 의 en 필드를 덮어쓴 사본
 const info = id => loc(id === 'sink' ? P.sink : E[id]);
 const bmsg = b => loc(b).msg;
-const NEXT_BTN = '<button type="button" class="big next" id="next">게임 목록 →</button>';      // 사이트 빌드가 마지막 열린 행성에서는 이 글을 '게임 목록 →' 으로 바꾼다
+const NEXT_BTN = '<button type="button" class="big next" id="next">게임 목록</button>';      // 사이트 빌드가 마지막 열린 행성에서는 이 글을 '게임 목록 →' 으로 바꾼다
 const UI = {
   ko: {
     hint: '힌트', book: '도감', undo: '되돌리기', restart: '처음부터', nowLb: '눈에 보이는 색', near: '가까움', stageAria: '별. 재료를 여기에 넣는다', trayAria: '재료',
@@ -397,7 +541,7 @@ const UI = {
     noneT: '아무 일도 없다.', noneS: (st, mn, m) => `지금 이 별(${st})에는 ${mn}${m === 'time' ? '이' : m === 'rock' ? '이' : '가'} 통하지 않는다. 되돌리기(↶)나 다른 재료를 써 보자.`,
     goUndo: ' 되돌리기(↶)로 돌아가자.', goRestart: ' 처음부터(↺) 다시 해 보자.',
     starCol: (cn, real) => `<b>별 색 · ${cn}</b> — 실제 예: ${real}`, sameB: '색은 그대로.', newCol: '새 별 색', newFound: '새 발견', realEx: '실제 예: ',
-    why: '왜 초록이 됐을까? →', go: '계속', sameT: '색은 그대로 ·', newT: '새 발견 · ',
+    why: '왜 초록이 됐을까?', go: '계속', sameT: '색은 그대로 ·', newT: '새 발견 · ',
     sunkT: '금속이 가라앉았다 ·', sunkS: '색이 돌아왔다. 암석 행성을 다시 넣으면 다시 보인다.', undoT: '한 단계 되돌렸다 ·', restartT: '처음부터 ·',
     hints: { time: '시간을 넣어 별을 식혀 보자.', rock: '암석 행성을 별에 떨어뜨려 보자.', he: '헬륨을 넣어 대기를 눌러 보자.', h: '수소를 넣어 보자.', c: '탄소를 넣어 보자.', undo: '이 별에서는 더 갈 곳이 없다. 되돌리기(↶)를 누르자.', restart: '처음부터(↺) 다시 해 보자.' },
     hintNew: ' 아직 못 본 현상이 나온다.', allT: '전부 찾았다.', allS: '도감이 가득 찼다.', hintT: '힌트 ·',
@@ -420,7 +564,7 @@ const UI = {
     noneT: 'Nothing happens.', noneS: (st, mn) => `${mn} has no effect on this star right now. Try undo (↶) or another ingredient.`,
     goUndo: ' Tap undo (↶) to go back.', goRestart: ' Tap restart (↺) to try again.',
     starCol: (cn, real) => `<b>Star colour · ${cn}</b> — real example: ${real}`, sameB: 'Colour unchanged.', newCol: 'New star colour', newFound: 'New discovery', realEx: 'Real example: ',
-    why: 'Why is it green? →', go: 'Continue', sameT: 'Colour unchanged ·', newT: 'New · ',
+    why: 'Why is it green?', go: 'Continue', sameT: 'Colour unchanged ·', newT: 'New · ',
     sunkT: 'The metals sank ·', sunkS: 'The colour is back. Drop the rocky planet again to bring them back.', undoT: 'Went back one step ·', restartT: 'Restarted ·',
     hints: { time: 'Add time to cool the star.', rock: 'Drop the rocky planet onto the star.', he: 'Add helium to squeeze the atmosphere.', h: 'Try adding hydrogen.', c: 'Try adding carbon.', undo: 'This star has nowhere else to go. Tap undo (↶).', restart: 'Tap restart (↺) and try again.' },
     hintNew: ' Something new will happen.', allT: 'All found.', allS: 'The collection is complete.', hintT: 'Hint ·',
@@ -433,7 +577,7 @@ const UI = {
   }
 };
 const T = (k, ...a) => { const v = UI[LANG][k]; return typeof v === 'function' ? v(...a) : v; };
-const nextBtn = () => LANG === 'en' ? NEXT_BTN.replace(/>[^<]*</, '>' + (/다음 행성/.test(NEXT_BTN) ? 'Next planet →' : 'All games →') + '<') : NEXT_BTN;
+const nextBtn = () => LANG === 'en' ? NEXT_BTN.replace(/>[^<]*</, '>' + (/다음 행성/.test(NEXT_BTN) ? 'Next planet' : 'All games') + '<') : NEXT_BTN;
 const look = s => MD.look[s] || {};
 const metalOf = s => look(s).metal || 0;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, p) => a + (b - a) * p;

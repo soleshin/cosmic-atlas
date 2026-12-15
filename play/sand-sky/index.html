@@ -335,6 +335,176 @@ header.site-header{background:rgba(0,0,0,.94);border-bottom:0;box-shadow:0 2px 0
 .ca-guide .go:hover{filter:none;box-shadow:inset 0 2px 0 #fff6d0,inset 0 -3px 0 #b89a48,0 0 0 2px #000,0 0 0 4px #ece4ce}
 .ca-guide .x:hover{background:#4a3c73;color:#ece4ce}
 @media (max-width:760px){.site-nav a{padding:0 4px 0 14px;font-family:Galmuri11,"NeoDunggeunmo Pro","Apple SD Gothic Neo",sans-serif;font-size:12px}.site-nav a::before{left:3px;font-size:10px}}
+
+/* ══ 게임 화면 UI (2026-12-15 밤): 사이트와 같은 인디게임 UI ══
+   검은 대화 상자 + 라벤더 두 줄, Neo둥근모(16/32/48) · Galmuri(12), ▶ 커서, 노랑 선택, 분홍 ◆.
+   상자는 한 겹만. 대문자 라벨·자간·체크 무늬 없음. 게임 규칙과 캔버스 그림은 그대로. */
+:root{
+  --ink:#05040c; --night:#0a0818; --deep:#0c0e23;
+  --ui-0:#000; --ui-1:#1a1230; --ui-2:#2b2245; --ui-3:#4a3c73; --ui-4:#604b95; --ui-5:#8b6bc3; --ui-6:#a680d1; --ui-7:#c9b2e6;
+  --violet:#4a3c73; --violet-2:#604b95; --lav:#8b6bc3; --lav-2:#b59edc; --lav-3:#e1cfe4; --paper:#ece4ce; --muted:#a69cbc;
+  --gold:#f0df80; --gold-d:#b89a48; --gold-l:#fff6d0; --ember:#e792c1; --rose:#ed9c95; --rose-d:#8a3f66; --rose-l:#f6c9c4; --teal:#8aaea1;
+  --f-pix:Galmuri11,"NeoDunggeunmo Pro","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --f-body:"NeoDunggeunmo Pro",Galmuri11,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --f-story:var(--f-body);
+  --box:inset 0 0 0 2px var(--ui-7),inset 0 0 0 4px var(--ui-3),0 0 0 2px var(--ui-0);
+  --line:inset 0 0 0 2px var(--ui-3);
+  --dither:none;
+}
+body{font-family:var(--f-body);font-size:16px;line-height:1.75;color:var(--lav-3);font-synthesis:none;-webkit-font-smoothing:none}
+.wrap *,.wrap *::before,.wrap *::after{letter-spacing:0!important;text-transform:none!important}
+.wrap{gap:18px;padding-top:22px}
+.step{clip-path:none}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+/* 한 겹 상자: 바깥 섹션 틀은 없애고, 정보 상자만 대화 상자로 */
+.frame{border:0;box-shadow:none;background:none}
+.frame > .pad{padding:0}
+.side .frame,#result,#intro,#logPanel{background:var(--ink);box-shadow:var(--box)}
+.side .frame > .pad,#result > .pad,#intro > .pad,#logPanel > .pad{padding:20px 22px}
+#play .ptitle,#play .handhead p,#play .small,#play .ghost{text-shadow:0 2px 0 #000}
+.pbox{background:var(--ink);box-shadow:var(--line)}
+
+/* 머리 HUD: 왼쪽 위 지역 제목 카드, 오른쪽 위 작은 수치 */
+.titlebar .pad{align-items:flex-start;gap:12px 18px}
+.tleft{display:block}
+.titlebar h1 .ttext{font-size:32px!important;line-height:40px}
+.titlebar h1{display:inline-block;padding-bottom:6px;background:linear-gradient(var(--paper),var(--paper)) left bottom/100% 2px no-repeat}
+.tsub{margin-top:8px;font:400 12px/16px var(--f-pix);color:var(--muted);display:flex;gap:10px;text-shadow:0 2px 0 #000}
+.tsub b{color:var(--gold);font-weight:400}
+.tright{gap:14px;align-items:center}
+.chip{background:none;box-shadow:none;padding:0;font:400 12px/16px var(--f-pix);color:var(--muted);text-shadow:0 2px 0 #000}
+.chip b{color:var(--gold);font-weight:400}
+.gems i{width:6px;height:6px;background:var(--ui-2);box-shadow:none}
+.gems i.h1{background:var(--ui-3)}.gems i.h2{background:var(--ui-4)}.gems i.h3{background:var(--ui-6)}.gems i.h4{background:var(--gold)}
+
+/* 제목 글자: 그라데이션 대신 크림 + 검은 그림자 */
+.ttext,.ttext.g-title,.ttext.g-name{font-family:var(--f-body)!important;font-weight:400!important;background:none!important;-webkit-text-fill-color:currentColor!important;color:var(--paper)!important;filter:none!important;text-shadow:0 3px 0 #000;line-height:1.25}
+.ttext.g-title{color:var(--paper)!important}
+
+/* 단추: 주 = 노랑, 보조 = 라벤더 막대 */
+.pbtn,.pbtn.rose{font:400 16px/24px var(--f-body);color:var(--ui-0);background:var(--gold);padding:10px 22px;box-shadow:inset 0 2px 0 var(--gold-l),inset 0 -3px 0 var(--gold-d),0 0 0 2px var(--ui-0);gap:10px;filter:none}
+.pbtn::after,.pbtn.rose::after{content:"◆";width:auto;height:auto;background:none;transform:none;font:400 12px/1 var(--f-pix)}
+.pbtn:hover,.pbtn:focus-visible{filter:none;outline:0;box-shadow:inset 0 2px 0 var(--gold-l),inset 0 -3px 0 var(--gold-d),0 0 0 2px var(--ui-0),0 0 0 4px var(--paper)}
+.pbtn.sec{position:relative;color:#f9f5f9;background:var(--ui-3) url("../../assets/ui/bar.png");background-size:4px 4px;text-shadow:0 2px 0 var(--ui-2);box-shadow:inset 0 2px 0 var(--ui-6),inset 0 -2px 0 var(--ui-2),0 0 0 2px var(--ui-0);padding:8px 16px 8px 28px}
+.pbtn.sec::after{display:none}
+.pbtn.sec::before{content:"▶";position:absolute;left:10px;top:50%;transform:translateY(-50%);font:400 12px/1 var(--f-pix);color:transparent;text-shadow:none}
+.pbtn.sec:hover,.pbtn.sec:focus-visible{background:var(--ui-4) url("../../assets/ui/bar-on.png");background-size:4px 4px;color:#fff;box-shadow:inset 0 2px 0 var(--ui-7),inset 0 -2px 0 var(--ui-3),0 0 0 2px var(--ui-0)}
+.pbtn.sec:hover::before,.pbtn.sec:focus-visible::before{color:var(--gold)}
+#showIntro{font-size:16px}
+.ghost{position:relative;font:400 12px/16px var(--f-pix);color:var(--lav-2);text-decoration:none;padding:6px 0 6px 16px}
+.ghost::before{content:"▶";position:absolute;left:0;top:50%;transform:translateY(-50%);font-size:10px;color:transparent}
+.ghost:hover,.ghost:focus-visible{color:var(--gold);outline:0}
+.ghost:hover::before,.ghost:focus-visible::before{color:var(--gold)}
+
+/* 장면 창 + 관측 일지(대화 상자) */
+.scenebox{gap:16px}
+.scenewin{box-shadow:0 0 0 2px var(--ui-3),0 0 0 4px var(--ui-0)}
+.tbox{background:var(--ink);box-shadow:var(--box);padding:16px 20px 18px}
+.tbox .who{font:400 12px/16px var(--f-pix);color:var(--muted);margin-bottom:6px}
+.tbox .who::before{content:"◆ ";color:var(--ember)}
+.tbox p{font:400 16px/28px var(--f-story);color:var(--paper)}
+.cursor{width:auto;height:auto;background:none;transform:none;box-shadow:none;right:18px;bottom:10px}
+.cursor::before{content:"▼";font:400 12px/1 var(--f-pix);color:var(--gold)}
+
+/* 상자 제목: 분홍 ◆ + 크림 글자 */
+.ptitle{font:400 16px/24px var(--f-body);color:var(--paper);gap:8px}
+.ptitle::before{content:"◆";width:auto;height:auto;background:none;transform:none;font:400 12px/1 var(--f-pix);color:var(--ember)}
+.goalhint,.small,.handhead p{font:400 12px/18px var(--f-pix);color:var(--muted)}
+.goal .gname{font-size:16px;line-height:22px;color:var(--lav-3)}
+.seg{background:var(--ui-1);box-shadow:inset 0 0 0 1px var(--ui-0)}
+.seg.t{box-shadow:inset 0 0 0 1px var(--ui-0),0 -2px 0 0 var(--gold)}
+.glv{font:400 12px/16px var(--f-pix);color:var(--lav-3)}
+.glv small{font:400 10px/14px var(--f-tiny,Galmuri9),sans-serif;color:var(--muted)}
+
+/* 넣은 순서: 인벤토리 칸 한 줄 */
+#trackSec{background:none}
+.track{gap:8px}
+.slot,.slot.pbox{background:var(--ink);box-shadow:var(--line);padding:10px;gap:6px}
+.slot.empty{background:var(--ink);box-shadow:inset 0 0 0 2px var(--ui-2);display:grid;place-items:center}
+.slot .num{font:400 12px/16px var(--f-pix);color:var(--muted)}
+.slot.empty .num{font:400 16px/24px var(--f-body);color:var(--ui-3);margin:0}
+.slot.sel{box-shadow:inset 0 0 0 2px var(--gold)}
+.slot .delta{font:400 12px/16px var(--f-pix)}
+.slot .delta.up{color:var(--gold)}.slot .delta.down{color:var(--rose)}
+.lvname{font:400 12px/16px var(--f-pix);color:var(--muted)}
+.badge{font:400 12px/16px var(--f-pix);background:var(--ui-2);color:var(--lav-3);box-shadow:none;padding:1px 6px}
+.badge.warn{background:var(--rose-d);color:#fff}
+.badge.max{background:var(--gold);color:var(--ui-0)}
+.badge.lock{background:#3f6a60;color:#e9fff6}
+.slot .why{font:400 12px/16px var(--f-pix);color:var(--lav-2)}
+.slot .why.warn{color:var(--rose-l)}
+.slot .rule{font:400 10px/14px Galmuri9,Galmuri11,sans-serif;color:var(--muted);border-top:2px dotted var(--ui-2)}
+.tracknote{font:400 12px/18px var(--f-pix)!important;color:var(--lav-2)}
+@keyframes flash{0%{box-shadow:inset 0 0 0 2px var(--gold)}100%{}}
+
+/* 손패: 카드마다 한 겹 틀, 고르면 노랑 */
+.handhead{align-items:center}
+.hcard,.hcard.pbox{background:var(--ink);box-shadow:var(--line);padding:16px;gap:8px;transition:none}
+.hcard .role-line{font:400 16px/24px var(--f-body);color:var(--lav-3)}
+.hcard .rule{font:400 12px/18px var(--f-pix);color:var(--muted);border-top:2px dotted var(--ui-2);padding-top:8px}
+.hcard:hover:not(:disabled),.hcard:focus-visible{transform:translateY(-2px);outline:0;box-shadow:inset 0 0 0 2px var(--gold)}
+.hcard:disabled{opacity:.35;filter:saturate(.4)}
+
+/* 결과 */
+.kick{font:400 12px/16px var(--f-pix);color:var(--muted)}
+.rtitle .ptx{position:relative;z-index:1;text-shadow:2px 0 0 #000,-2px 0 0 #000,0 2px 0 #000,0 -2px 0 #000,0 4px 0 #000!important}
+.kick b{color:var(--gold);font-weight:400}
+.newtag{font:400 12px/16px var(--f-pix);color:var(--ui-0);background:var(--gold);padding:1px 6px}
+.rline{font:400 16px/28px var(--f-story);color:var(--paper)}
+.obs{font:400 16px/24px var(--f-body)}
+.obs th{font:400 12px/16px var(--f-pix);color:var(--muted)}
+.obs th,.obs td{border-bottom:2px dotted var(--ui-2)}
+.obs td.ok,.obs td.no{font:400 12px/16px var(--f-pix)}
+.obs td.ok{color:var(--gold)}.obs td.no{color:var(--rose)}
+.obs td.why{font:400 12px/18px var(--f-pix);color:var(--rose-l)}
+.science,.science.pbox{background:none;box-shadow:none;padding:12px 0 0;border-top:2px dotted var(--ui-3);font:400 12px/20px var(--f-pix);color:var(--lav-2)}
+.science b{font:400 12px/16px var(--f-pix);color:var(--gold);margin-right:8px}
+.science b::before{content:"◆ ";color:var(--ember)}
+.science a{color:var(--gold)}
+
+/* 결말 도감 */
+.ecard{font:400 12px/16px var(--f-pix);color:var(--muted)}
+.ecard .thumb{box-shadow:0 0 0 2px var(--ui-2)}
+.ecard.got .thumb{box-shadow:0 0 0 2px var(--ui-5)}
+.ecard.perfect .thumb{box-shadow:0 0 0 2px var(--gold)}
+.ecard.got{color:var(--lav-3)}
+.ecard .q{font:400 16px/1 var(--f-body);color:var(--ui-3)}
+
+/* 시작 설명 */
+.title-scene .press{font:400 16px/24px var(--f-body);color:var(--paper);text-shadow:0 2px 0 #000}
+.title-scene .en{font:400 12px/16px var(--f-pix);color:var(--lav-3);text-shadow:0 2px 0 #000}
+.brief .lead{font:400 16px/28px var(--f-story);color:var(--paper)}
+.brief .lead em{color:var(--gold)}
+.brief h2{font:400 16px/24px var(--f-body);color:var(--paper);display:flex;gap:8px;align-items:center}
+.brief h2::before{content:"◆";font:400 12px/1 var(--f-pix);color:var(--ember)}
+.brief ul,.brief ol{font:400 16px/26px var(--f-body);color:var(--lav-3)}
+.brief li::marker{color:var(--ember)}
+.role{font:400 12px/18px var(--f-pix);color:var(--lav-2)}
+.role b{font:400 16px/22px var(--f-body);color:var(--paper)}
+.log textarea{box-shadow:var(--line)}
+
+@media (max-width:760px){
+  .wrap{gap:12px;padding-top:12px}
+  .side .frame > .pad,#result > .pad,#intro > .pad,#logPanel > .pad{padding:14px 14px}
+  .titlebar .pad{padding:0;align-items:center}
+  .titlebar h1 .ttext{font-size:16px!important;line-height:24px}
+  .titlebar h1{padding-bottom:4px}
+  .tsub{margin-top:4px}
+  .tright{gap:10px}
+  #showIntro{font-size:12px;font-family:var(--f-pix);padding:8px 10px 8px 24px;min-height:36px}
+  #showIntro::before{left:8px}
+  .tbox{padding:12px 14px 14px}
+  .tbox p{font-size:16px;line-height:26px}
+  .slot{padding:6px 4px}
+  .slot.empty .num{font:400 12px/16px var(--f-pix)}
+  .hcard{padding:12px}
+  .hcard .role-line{font:400 12px/18px var(--f-pix)}
+  .hcard .rule{font:400 10px/14px Galmuri9,Galmuri11,sans-serif}
+  .intro .btns{background:var(--ink);box-shadow:0 -2px 0 var(--ui-3)}
+  .obs td{font-size:12px;font-family:var(--f-pix)}
+  #sceneSec{background:var(--ink);padding:6px 0 10px;box-shadow:0 2px 0 var(--ui-3)}
+}
 </style>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script><script defer src="/_vercel/insights/script.js"></script>
 <script src="/track.js"></script>
@@ -358,7 +528,7 @@ header.site-header{background:rgba(0,0,0,.94);border-bottom:0;box-shadow:0 2px 0
 </head>
 <body>
 <header class="site-header"><div class="px-wrap"><a class="site-brand" href="../../index.html" aria-label="COSMIC ATLAS"><canvas data-logo aria-hidden="true"></canvas><span class="bt">COSMIC ATLAS</span></a><nav class="site-nav" aria-label="Menu / 주요 메뉴"><a href="../../index.html#archive"><span lang="ko">행성 노트</span><span lang="en">Notes</span></a><a href="../index.html" aria-current="page"><span lang="ko">게임</span><span lang="en">Play</span></a><a href="../../make/index.html"><span lang="ko">내 행성</span><span lang="en">My Planet</span></a><a href="../../guestbook/index.html"><span lang="ko">방명록</span><span lang="en">Guestbook</span></a></nav><div class="lang-toggle" role="group" aria-label="Language / 언어"><button type="button" data-set-lang="ko" aria-pressed="true">KO</button><button type="button" data-set-lang="en" aria-pressed="false">EN</button></div></div></header>
-<nav class="stage-bar" aria-label="Stage / 행성 이동"><div class="px-wrap"><a href="../index.html"><span lang="ko"><span class="l">← 행성 목록</span><span class="s">← 목록</span></span><span lang="en"><span class="l">← All planets</span><span class="s">← List</span></span></a><span class="sb-mid"><b>STAGE 01</b><span class="sb-title">· <span lang="ko">모래 하늘</span><span lang="en">Sand Sky</span></span><span class="dots"><i data-d="sand-sky" class=cur></i><i data-d="green-star"></i></span></span><a href="../../notes/sand-cycle/index.html"><span lang="ko"><span class="l">이 행성의 노트</span><span class="s">노트</span></span><span lang="en"><span class="l">Planet note</span><span class="s">Note</span></span></a><a href="../green-star/index.html" data-next><span lang="ko"><span class="l">다음 행성 →</span><span class="s">다음 →</span></span><span lang="en"><span class="l">Next planet →</span><span class="s">Next →</span></span></a></div></nav>
+<nav class="stage-bar" aria-label="Stage / 행성 이동"><div class="px-wrap"><a href="../index.html"><span lang="ko"><span class="l">◀ 행성 목록</span><span class="s">◀ 목록</span></span><span lang="en"><span class="l">◀ All planets</span><span class="s">◀ List</span></span></a><span class="sb-mid"><b>01</b><span class="sb-title"><span lang="ko">모래 하늘</span><span lang="en">Sand Sky</span></span><span class="dots"><i data-d="sand-sky" class=cur></i><i data-d="green-star"></i></span></span><a href="../../notes/sand-cycle/index.html"><span lang="ko"><span class="l">이 행성의 노트</span><span class="s">노트</span></span><span lang="en"><span class="l">Planet note</span><span class="s">Note</span></span></a><a href="../green-star/index.html" data-next><span lang="ko"><span class="l">다음 행성 ▶</span><span class="s">다음 ▶</span></span><span lang="en"><span class="l">Next planet ▶</span><span class="s">Next ▶</span></span></a></div></nav>
 <script>
 (function(){
   var K='cosmic-atlas-lang', r=document.documentElement, l=null;
@@ -401,7 +571,7 @@ header.site-header{background:rgba(0,0,0,.94);border-bottom:0;box-shadow:0 2px 0
         <div class="title-scene scenewin">
           <canvas id="titleScene" class="px" aria-hidden="true"></canvas>
           <div class="ttl"><span id="ttlBig" class="ptx"></span><span class="en">WASP-107 b</span></div>
-          <div class="press">PRESS START</div>
+          <div class="press"><span lang="ko">▶ 관측 시작</span><span lang="en">▶ Press start</span></div>
         </div>
         <div>
           <h2><span lang="ko">여섯 장의 카드</span><span lang="en">The six cards</span></h2>
@@ -411,7 +581,7 @@ header.site-header{background:rgba(0,0,0,.94);border-bottom:0;box-shadow:0 2px 0
       <div class="brief">
         <p class="lead" id="briefLead"><span lang="ko">제임스웹 우주망원경이 <em>모래 구름이 떠 있는 행성</em> WASP-107 b를 찾았습니다. 여섯 가지 재료를 순서대로 넣어, 망원경이 본 그 하늘을 똑같이 만들어 내세요.</span><span lang="en">The James Webb Space Telescope found <em>clouds of sand</em> in the sky of the planet WASP-107 b. Add six ingredients in the right order and rebuild the sky the telescope saw.</span></p>
         <div>
-          <h2><span lang="ko">이기는 법 · 네 가지를 모두 맞추기</span><span lang="en">How to win · match all four</span></h2>
+          <h2><span lang="ko">네 가지를 모두 맞추면 성공</span><span lang="en">Match all four to win</span></h2>
           <ul>
             <li><span lang="ko">대기가 크게 부풀어 있다</span><span lang="en">The atmosphere is hugely puffed up</span></li>
             <li><span lang="ko">이산화황이 가득하다</span><span lang="en">It is full of sulfur dioxide</span></li>
@@ -436,13 +606,13 @@ header.site-header{background:rgba(0,0,0,.94);border-bottom:0;box-shadow:0 2px 0
     <div class="pad">
       <div class="tleft">
         <h1 style="margin:0"><span id="ttlBar" class="ptx">모래 하늘</span></h1>
-        <div class="tsub"><b>STAGE 01</b><br>WASP-107 b</div>
+        <div class="tsub"><b>01</b> / 08<span>WASP-107 b</span></div>
       </div>
       <div class="tright">
         <div class="gems" id="gems" title="지난 판마다 맞춘 목표 수" aria-hidden="true"></div>
-        <span class="chip">TRY <b id="tries">0</b></span>
-        <span class="chip">END <b id="found">0</b>/7</span>
-        <button class="pbtn sec" id="showIntro" type="button" style="font-size:14px;padding:calc(var(--u)*2.5) calc(var(--u)*5)">게임 설명</button>
+        <span class="chip"><span lang="ko">시도</span><span lang="en">Tries</span> <b id="tries">0</b></span>
+        <span class="chip"><span lang="ko">결말</span><span lang="en">Endings</span> <b id="found">0</b>/7</span>
+        <button class="pbtn sec" id="showIntro" type="button"><span lang="ko">게임 설명</span><span lang="en">How to play</span></button>
       </div>
     </div>
   </header>
@@ -452,7 +622,7 @@ header.site-header{background:rgba(0,0,0,.94);border-bottom:0;box-shadow:0 2px 0
       <div class="pad scenebox">
         <div class="scenewin"><canvas id="scene" class="px" role="img" aria-label="지금 행성의 모습"></canvas></div>
         <div class="tbox pbox step" id="tbox" role="status" aria-live="polite">
-          <div class="who"><span lang="ko">관측 일지</span><span lang="en">OBSERVATION LOG</span></div>
+          <div class="who"><span lang="ko">관측 일지</span><span lang="en">Observation log</span></div>
           <p id="say"></p>
           <span class="cursor" id="cursor" aria-hidden="true"></span>
         </div>
@@ -461,14 +631,14 @@ header.site-header{background:rgba(0,0,0,.94);border-bottom:0;box-shadow:0 2px 0
     <div class="side">
       <section class="frame" aria-labelledby="goalTitle">
         <div class="pad">
-          <p class="ptitle" id="goalTitle"><span lang="ko">GOAL · 제임스웹이 본 하늘</span><span lang="en">GOAL · THE SKY JWST SAW</span></p>
+          <p class="ptitle" id="goalTitle"><span lang="ko">제임스웹이 본 하늘</span><span lang="en">The sky JWST saw</span></p>
           <p class="goalhint"><span lang="ko">네 줄이 모두 금색이 되면 성공입니다. 칸은 지금 얼마나 자랐는지(Lv 0~3), 위의 금색 선은 목표입니다.</span><span lang="en">You win when all four rows turn gold. The boxes show how far each has grown (Lv 0–3); the gold line above them marks the target.</span></p>
           <div class="goals" id="goals"></div>
         </div>
       </section>
       <section class="frame book" aria-labelledby="bookTitle">
         <div class="pad">
-          <p class="ptitle" id="bookTitle"><span lang="ko">ENDINGS · 결말 도감</span><span lang="en">ENDINGS · SKY COLLECTION</span></p>
+          <p class="ptitle" id="bookTitle"><span lang="ko">결말 도감</span><span lang="en">Sky collection</span></p>
           <div class="list" id="book"></div>
         </div>
       </section>
@@ -479,7 +649,7 @@ header.site-header{background:rgba(0,0,0,.94);border-bottom:0;box-shadow:0 2px 0
 
   <section class="frame" id="play" aria-label="카드">
     <div class="pad">
-      <div class="handhead"><p class="ptitle" style="margin:0"><span lang="ko">CARDS · 카드를 눌러 행성에 넣기</span><span lang="en">CARDS · TAP TO ADD TO THE PLANET</span></p><p><span lang="ko">순서가 결과를 바꿉니다.</span><span lang="en">Order changes the outcome.</span></p></div>
+      <div class="handhead"><p class="ptitle" style="margin:0"><span lang="ko">카드를 눌러 행성에 넣기</span><span lang="en">Tap a card to add it</span></p><p><span lang="ko">순서가 결과를 바꿉니다.</span><span lang="en">Order changes the outcome.</span></p></div>
       <div class="hand" id="hand"></div>
       <div class="bar"><span class="small" id="turnInfo">넣은 카드 0 / 6</span><button class="ghost" id="restart" type="button"><span lang="ko">이번 판 처음부터</span><span lang="en">Restart this run</span></button></div>
     </div>
@@ -490,7 +660,7 @@ header.site-header{background:rgba(0,0,0,.94);border-bottom:0;box-shadow:0 2px 0
 
   <section class="frame log" id="logPanel" hidden>
     <div class="pad">
-      <div class="bar" style="margin-top:0"><p class="ptitle" style="margin:0"><span lang="ko">LOG · 작가용 기록</span><span lang="en">LOG · AUTHOR'S RECORD</span></p><button class="ghost" id="closeLog" type="button"><span lang="ko">닫기</span><span lang="en">Close</span></button></div>
+      <div class="bar" style="margin-top:0"><p class="ptitle" style="margin:0"><span lang="ko">작가용 기록</span><span lang="en">Author's record</span></p><button class="ghost" id="closeLog" type="button"><span lang="ko">닫기</span><span lang="en">Close</span></button></div>
       <p class="small" style="margin:0"><span lang="ko">이 기기에서 한 판들만 기록됩니다. 테스트가 끝나면 복사해 두세요.</span><span lang="en">Only runs played on this device are recorded. Copy the log when a test session ends.</span></p>
       <textarea id="logText" readonly aria-label="기록"></textarea>
       <div class="btns">
@@ -833,7 +1003,7 @@ function setPX(el, text, o){ PTX.set(el, { text, o }); drawPX(el); }
 function drawPX(el){ // 프리텐다드 제목: 글자는 그대로, 픽셀식 그림자와 그라데이션만 얹는다
   const { text, o } = PTX.get(el), mob = UNIT() < 3;
   el.textContent = text; el.classList.add('ttext'); el.classList.toggle('g-title', o.ramp === TXT.title); el.classList.toggle('g-name', o.ramp !== TXT.title);
-  el.style.fontSize = Math.round((o.size||16) * (o.scale||3) * 0.8 * (mob ? 0.8 : 1)) + 'px';
+  const raw = (o.size||16) * (o.scale||3) * 0.8 * (mob ? 0.8 : 1); el.style.fontSize = (raw >= 52 ? 48 : raw >= 30 ? 32 : 16) + 'px';
 }
 function redrawPX(){ for (const el of PTX.keys()) if (el.isConnected) drawPX(el); else PTX.delete(el); }
 
@@ -1008,7 +1178,7 @@ function renderGoals(){
     let segs = ''; for (let i=1;i<=3;i++) segs += `<span class="seg${g.target>=i && g.target>0 ? ' t':''}" style="${i<=now?`background:${COLOR[g.card]}`:''}"></span>`;
     mid.innerHTML = `<div class="gname">${T(g.label)}</div><div class="segs" role="img" aria-label="${L(`지금 Lv${now}, 목표 ${g.target}`, `Now Lv${now}, target ${g.target}`)}">${segs}</div>`;
     const lvEl = document.createElement('div'); lvEl.className = 'glv' + (good ? ' ok' : '');
-    lvEl.innerHTML = `${placed ? 'LV '+now : 'LV -'}<small>${g.target===0 ? L('목표 없음','target: none') : L('목표 LV 3','target LV 3')}</small>`;
+    lvEl.innerHTML = `${placed ? 'Lv '+now : 'Lv -'}<small>${g.target===0 ? L('목표 없음','target: none') : L('목표 Lv 3','target Lv 3')}</small>`;
     row.append(mid, lvEl); box.append(row);
   });
 }
@@ -1031,7 +1201,7 @@ function renderTrack(){
     const dTxt = d===undefined ? '' : (d>0 ? `<span class="delta up">+${d}</span>` : d<0 ? `<span class="delta down">${d}</span>` : '<span class="delta">±0</span>');
     el.innerHTML = `<span class="num">${num}</span>${dTxt}`;
     el.append(head);
-    el.insertAdjacentHTML('beforeend', `<div class="segs">${segs}</div><span class="lvname">LV ${v}${card.levelNames ? ' · '+T(card.levelNames[v]) : ''}</span>
+    el.insertAdjacentHTML('beforeend', `<div class="segs">${segs}</div><span class="lvname">Lv ${v}${card.levelNames ? ' '+T(card.levelNames[v]) : ''}</span>
       ${r.label?`<span class="badge ${r.tone}">${T(r.label)}</span>`:''}${r.why?`<span class="why ${r.tone}">${T(r.why)}</span>`:''}<span class="rule">${T(card.rule)}</span>`);
     el.dataset.c = c;
     el.addEventListener('click', ()=>{ trackSel = c; paintTrackNote(); });
@@ -1050,7 +1220,7 @@ function paintTrackNote(){
   if (!c){ n.textContent = en ? 'Cards you place line up here, in order.' : '넣은 카드가 여기에 순서대로 놓입니다.'; return; }
   const card = cardById(c), v = lv(st,c), r = lastReasons[c] || { label:'', why:'', tone:'' };
   const i = st.order.indexOf(c)+1;
-  n.innerHTML = `<b>${i}. ${T(card.name)}</b> · LV ${v}${card.levelNames ? ' '+T(card.levelNames[v]) : ''}${r.label?` · <span class="${r.tone}">${T(r.label)}</span>`:''}${r.why?` — <span class="${r.tone}">${T(r.why)}</span>`:''}`;
+  n.innerHTML = `<b>${i}. ${T(card.name)}</b> Lv ${v}${card.levelNames ? ' '+T(card.levelNames[v]) : ''}${r.label?` · <span class="${r.tone}">${T(r.label)}</span>`:''}${r.why?` — <span class="${r.tone}">${T(r.why)}</span>`:''}`;
 }
 function renderHand(){
   const box = $('hand'); box.innerHTML = '';
@@ -1061,7 +1231,7 @@ function renderHand(){
     const art = archArt(c.id, UNIT()); art.classList.add('art');
     const nm = document.createElement('span'); nm.className='ptx'; setPX(nm, T(c.name), { size:16, scale:2, ramp:TXT.title });
     b.append(art, nm);
-    b.insertAdjacentHTML('beforeend', `<span class="role-line">${T(c.role)}</span><span class="rule">${L('자라는 조건','Grows when')} · ${T(c.rule)}</span>`);
+    b.insertAdjacentHTML('beforeend', `<span class="role-line">${T(c.role)}</span><span class="rule">${L('자라는 조건','Grows when')}: ${T(c.rule)}</span>`);
     box.append(b);
   });
   $('turnInfo').textContent = L(`넣은 카드 ${st.order.length} / 6`, `Cards placed ${st.order.length} / 6`);
@@ -1185,33 +1355,33 @@ function renderResult(first){
   const { ok, id, hits, e, isNew } = lastResult;
   const box = $('resultIn'); box.innerHTML = '';
   const head = document.createElement('div'); head.className = 'rhead';
-  head.innerHTML = `<span class="kick">${L('RESULT · 관측 결과','RESULT · OBSERVATION')} · ${hits} / 4</span>`;
+  head.innerHTML = `<span class="kick">${L('관측 결과','Result')} <b>${hits}</b> / 4</span>`;
   const tt = document.createElement('div'); tt.className = 'rtitle';
   const u = UNIT();
   const tx = document.createElement('span'); tx.className='ptx'; const ename = T(e.name); setPX(tx, ename, { size:18, scale:3, ramp: id==='perfect' ? TXT.title : TXT.name });
   if (isNew){ const fs = parseFloat(tx.style.fontSize), ex = 22, ey = 12; const bw = Math.ceil(ename.length*fs*L(0.78,0.5)/u) + ex, bh = Math.ceil(fs*1.3/u) + ey; tt.style.padding = `${ey/2*u}px ${ex/2*u}px`; tt.append(burst(bw, bh, u)); }
   tt.append(tx);
   head.append(tt);
-  head.insertAdjacentHTML('beforeend', `<p class="rline">${T(e.line)}${isNew ? '<span class="newtag">NEW</span>' : ''}</p>`);
+  head.insertAdjacentHTML('beforeend', `<p class="rline">${T(e.line)}${isNew ? `<span class="newtag">${L('새 결말','New')}</span>` : ''}</p>`);
   box.append(head);
   const rows = STAGE.goal.map(g => {
     const v = lv(st,g.card), good = ok[g.key];
-    const none = L('없음','None'), want = g.target===0 ? none : `LV ${g.target}`, got = g.target===0 ? (v===0?none:`LV ${v}`) : `LV ${v}`;
+    const none = L('없음','None'), want = g.target===0 ? none : `Lv ${g.target}`, got = g.target===0 ? (v===0?none:`Lv ${v}`) : `Lv ${v}`;
     const n = st.notes[g.card]; let why = '';
     if (!good){ if (n) why = `${typeof n.turn==='number' ? L(n.turn+'번째 차례','Turn '+n.turn) : L('마지막 차례','Last turn')}: ${T(n.label)}. ${T(n.why)}`; else why = g.target===0 ? L('다 줄어들기 전에 끝났다','Time ran out before it fully shrank away') : L('다 자라기 전에 끝났다','Time ran out before it fully grew'); }
     return `<tr><td><span class="oi" data-icon="${g.card}">${T(g.label)}</span></td><td>${want}</td><td>${got}</td><td class="${good?'ok':'no'}">${good?L('맞음','Match'):L('다름','Off')}</td><td class="why">${why}</td></tr>`;
   }).join('');
   box.insertAdjacentHTML('beforeend', `<div style="overflow-x:auto"><table class="obs"><thead><tr>${L(['관측','목표','이번 하늘','판정','까닭'],['Observation','Target','This sky','Verdict','Reason']).map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`);
   box.querySelectorAll('.oi').forEach(s => s.prepend(icon(s.dataset.icon, 2)));
-  box.insertAdjacentHTML('beforeend', `<div class="btns"><button class="pbtn rose" id="again" type="button">${L('다시 넣기','Try again')}</button>${id==='perfect' ? `<button class="pbtn sec" id="next" type="button">${L('다음 행성','Next planet')} → ${T(STAGE.next.label)}</button>` : ''}<span class="small" id="nextMsg" role="status">${lastResult.nextShown ? T(STAGE.next.note) : ''}</span></div>`);
+  box.insertAdjacentHTML('beforeend', `<div class="btns"><button class="pbtn rose" id="again" type="button">${L('다시 넣기','Try again')}</button>${id==='perfect' ? `<button class="pbtn sec" id="next" type="button">${L('다음 행성','Next planet')}: ${T(STAGE.next.label)}</button>` : ''}<span class="small" id="nextMsg" role="status">${lastResult.nextShown ? T(STAGE.next.note) : ''}</span></div>`);
   if (id==='perfect') box.insertAdjacentHTML('beforeend', L(`<div class="science pbox step">
-      <div><b>OBSERVED</b>제임스웹이 이 행성 대기에서 수증기, 이산화황, 규산염(모래) 구름을 찾았습니다. 메테인은 거의 보이지 않았습니다. 크기는 목성만 하지만 질량은 해왕성 정도라 대기가 매우 성깁니다.</div>
-      <div><b>READING</b>모래 알갱이가 떨어져 뜨거운 아래층에서 증발하고 다시 올라와 구름이 된다는 순환, 성긴 대기 깊이 들어온 별빛이 이산화황을 만든다는 설명은 연구진의 해석입니다.</div>
-      <div><b>GAME RULE</b>'속의 열이 대기를 부풀린다', '모래 구름이 이산화황을 멈춘다'는 게임을 위해 단순화한 규칙입니다.</div>
+      <div><b>관측된 것</b>제임스웹이 이 행성 대기에서 수증기, 이산화황, 규산염(모래) 구름을 찾았습니다. 메테인은 거의 보이지 않았습니다. 크기는 목성만 하지만 질량은 해왕성 정도라 대기가 매우 성깁니다.</div>
+      <div><b>연구진의 해석</b>모래 알갱이가 떨어져 뜨거운 아래층에서 증발하고 다시 올라와 구름이 된다는 순환, 성긴 대기 깊이 들어온 별빛이 이산화황을 만든다는 설명은 연구진의 해석입니다.</div>
+      <div><b>게임 규칙</b>'속의 열이 대기를 부풀린다', '모래 구름이 이산화황을 멈춘다'는 게임을 위해 단순화한 규칙입니다.</div>
       <div><a href="https://fys.kuleuven.be/ster/news/2023/james-webb-space-telescope-detects-water-vapour-sulfur-dioxide-and-sand-clouds-in-the-atmosphere-of-a-nearby-exoplanet-1">KU Leuven 연구 발표</a> · <a href="https://doi.org/10.1038/s41586-023-06849-0">연구 논문</a></div></div>`, `<div class="science pbox step">
-      <div><b>OBSERVED</b>JWST found water vapour, sulfur dioxide and silicate (sand) clouds in this planet’s atmosphere. Almost no methane showed up. It is about the size of Jupiter but only about as massive as Neptune, so its atmosphere is very puffy.</div>
-      <div><b>READING</b>The cycle in which sand grains fall, evaporate in the hot lower layers and rise again to form clouds, and the idea that starlight reaching deep into the puffy atmosphere makes sulfur dioxide, are the researchers’ interpretations.</div>
-      <div><b>GAME RULE</b>“Heat from the core puffs up the atmosphere” and “sand clouds stop sulfur dioxide” are simplified rules made for this game.</div>
+      <div><b>Observed</b>JWST found water vapour, sulfur dioxide and silicate (sand) clouds in this planet’s atmosphere. Almost no methane showed up. It is about the size of Jupiter but only about as massive as Neptune, so its atmosphere is very puffy.</div>
+      <div><b>Interpretation</b>The cycle in which sand grains fall, evaporate in the hot lower layers and rise again to form clouds, and the idea that starlight reaching deep into the puffy atmosphere makes sulfur dioxide, are the researchers’ interpretations.</div>
+      <div><b>Game rule</b>“Heat from the core puffs up the atmosphere” and “sand clouds stop sulfur dioxide” are simplified rules made for this game.</div>
       <div><a href="https://fys.kuleuven.be/ster/news/2023/james-webb-space-telescope-detects-water-vapour-sulfur-dioxide-and-sand-clouds-in-the-atmosphere-of-a-nearby-exoplanet-1">KU Leuven release</a> · <a href="https://doi.org/10.1038/s41586-023-06849-0">Research paper</a></div></div>`));
   $('result').hidden = false; $('play').hidden = true;
   $('again').addEventListener('click', newRun);

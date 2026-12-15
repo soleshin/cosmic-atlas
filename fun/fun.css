@@ -101,3 +101,32 @@ a.cf-today:hover,a.cf-fact:hover{background:var(--cf-deep)}
 @media (prefers-reduced-motion:reduce){.cf-root *{animation:none!important;transition:none!important}.cf-toast{opacity:1;transform:none}}
 @media print{.cf-btn,.cf-toasts,.cf-float,.cf-panel{display:none!important}}
 .cf-btn{transition:transform .25s steps(4),opacity .25s steps(4)}.cf-btn.cf-hide{transform:translateY(90px);opacity:0;pointer-events:none}@media (prefers-reduced-motion:reduce){.cf-btn{transition:none}}
+
+/* ===== 2026-12-15 사이트 대화 상자와 통일: 메달 알림·◆ 버튼·주머니 창 =====
+   금테 알림창(웹 경고창 같던 것)을 검은 상자 + 라벤더 두 줄로. 노랑은 점수 숫자와 선택에만 */
+.cf-root{--cf-dlg:inset 0 0 0 2px #c9b2e6,inset 0 0 0 4px #4a3c73,0 0 0 2px #000}
+.cf-btn{background:var(--cf-ink);font-weight:400;box-shadow:inset 0 0 0 2px #4a3c73,0 0 0 2px #000}
+.cf-btn:hover,.cf-root.is-open .cf-btn{background:#1a1230;box-shadow:inset 0 0 0 2px #8b6bc3,0 0 0 2px #000}
+.cf-toast{background:var(--cf-ink);box-shadow:var(--cf-dlg);padding:12px 16px 12px 14px}
+.cf-ttext b{font-weight:400;color:var(--cf-muted)}
+.cf-ttext b::before{content:"◆ ";color:var(--cf-ember)}
+.cf-ttext b i{color:var(--cf-gold)}
+.cf-ttext small{color:var(--cf-paper)}
+.cf-panel{background:var(--cf-ink);box-shadow:var(--cf-dlg);padding:4px}
+.cf-head{background:none;padding:10px 6px 10px 14px;border-bottom:2px dotted #4a3c73}
+.cf-title{font-weight:400}
+.cf-dust{font-weight:400}
+.cf-gift{font-weight:400;box-shadow:inset 0 2px 0 #fff6d0,inset 0 -3px 0 #b89a48}
+.cf-today,.cf-fact{background:none;border-bottom:2px dotted #4a3c73}
+.cf-today b,.cf-fact b{background:none;color:var(--cf-muted);padding:0;font-weight:400}
+.cf-today b::before,.cf-fact b::before{content:"◆ ";color:var(--cf-ember)}
+.cf-tabs{background:none;gap:2px;padding:6px 6px 0}
+.cf-tabs button{background:none;font-weight:400;min-height:36px}
+.cf-tabs button:hover{background:#1a1230}
+.cf-tabs button[aria-selected="true"]{background:#1a1230;color:var(--cf-gold)!important;box-shadow:inset 0 -2px 0 var(--cf-gold)}
+.cf-cell{background:#0a0818;box-shadow:inset 0 0 0 2px #1a1230}
+.cf-cell:hover{box-shadow:inset 0 0 0 2px #8b6bc3}
+.cf-cell.is-pick{box-shadow:inset 0 0 0 2px var(--cf-gold)}
+.cf-detail{background:none;border-top:2px dotted #4a3c73}
+.cf-detail b{font-weight:400}
+.cf-stamp{background:#0a0818;box-shadow:inset 0 0 0 2px #1a1230}

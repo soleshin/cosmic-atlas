@@ -467,7 +467,7 @@
   $('mkLookDice').addEventListener('click', function () { cur.lk = CW.randomLook(cur); track('make-look', 'dice'); put(K_DRAFT, { w: wOut(), step: step, edit: editing ? 1 : 0 }); buildLook(); this.classList.remove('roll'); void this.offsetWidth; this.classList.add('roll'); if (reduce) paintStill(); });
 
   /* ---------- 위 띠 · 단계 점 · 화면 바꾸기 ---------- */
-  var STEPS = [['별 · 거리 · 대기', 'Star · Orbit · Air'], ['생김새', 'Look'], ['이름', 'Name']];
+  var STEPS = [['별과 거리와 대기', 'Star, orbit, air'], ['생김새', 'Look'], ['이름', 'Name']];
   function btn(cls, ko, e, fn) { var b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = L(ko, e); b.addEventListener('click', fn); return b; }
   function buildBar() {
     var bar = $('mkBar'); bar.textContent = ''; bar.className = 'mk-bar is-' + mode;

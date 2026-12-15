@@ -183,3 +183,59 @@
 
 @media (prefers-reduced-motion:reduce){.hm *{animation:none!important;transition:none!important}}
 .hm-btn .hm-ic{filter:brightness(0)}
+
+/* ===== 게임 화면 스타일 (2026-12-15 밤): 풍경은 주인공, 오른쪽은 명령 메뉴 + 검은 대화 상자 하나 ===== */
+.hm{--dlg:inset 0 0 0 2px var(--ui-7),inset 0 0 0 4px var(--ui-3),0 0 0 2px var(--ui-0)}
+.hm-view{box-shadow:0 0 0 2px var(--ui-3),0 0 0 4px var(--ui-7),0 0 0 6px var(--ui-0)}
+.hm-nm b{font-weight:400}
+.hm-stage{font-weight:400;background:var(--ui-1);color:var(--gold);box-shadow:inset 0 0 0 2px var(--ui-3)}
+.hm-temp{font-weight:400}
+.hm-clock{font-weight:400}
+.hm-toast{background:var(--ink);color:var(--c-title);font-weight:400;box-shadow:var(--dlg)}
+/* 아래 상태 띠: 작은 계기 */
+.hm-dust{background:none;padding:0 4px;font-weight:400}
+.hm-prog{height:6px;background:var(--ui-2)}
+.hm-chip{background:none;box-shadow:none;font-weight:400;color:var(--muted);padding:2px 4px}
+.hm-chip.on{background:none;color:var(--gold)}
+.hm-chip.on::before{content:"▶";font-size:10px}
+/* 오른쪽: 명령 탭 + 대화 상자 */
+.hm-side{background:var(--ink);box-shadow:var(--dlg);padding:16px 16px 18px;gap:14px}
+.hm-tabs{gap:2px;border-bottom:2px solid var(--ui-3)}
+.hm-tab{background:var(--ui-1);box-shadow:inset 0 2px 0 var(--ui-3);font-family:var(--f-pix);font-weight:400;color:var(--muted)}
+.hm-tab:hover{color:var(--c-title)}
+.hm-tab.on{background:var(--gold);color:var(--ui-0);box-shadow:inset 0 2px 0 var(--gold-l)}
+/* 목록 줄: 상자 없이 ▶ 커서 */
+.hm-trip,.hm-bcard{position:relative;background:none!important;box-shadow:none!important;padding-left:24px;border-bottom:2px dotted var(--ui-2)}
+.hm-trip::before,.hm-bcard::before{content:"▶";position:absolute;left:6px;top:50%;transform:translateY(-50%);font:400 12px/1 var(--f-pix);color:transparent}
+.hm-trip:hover,.hm-bcard.can:hover,.hm-trip:focus-visible,.hm-bcard:focus-visible{background:var(--ui-1)!important}
+.hm-trip:hover::before,.hm-bcard.can:hover::before,.hm-trip:focus-visible::before,.hm-bcard:focus-visible::before{color:var(--gold)}
+.hm-trip:hover .hm-tt b,.hm-bcard.can:hover .hm-bt b{color:var(--gold)}
+.hm-bcard.got::after{content:"★";position:absolute;right:-2px;top:4px;font:400 10px/1 var(--f-tiny);color:#8aaea1}
+.hm-tt b,.hm-bt b,.hm-tm b,.hm-price,.hm-wleft,.hm-chead b,.hm-sh{font-weight:400}
+.hm-wait{background:none;padding:6px 0}
+.hm-map{box-shadow:0 0 0 2px var(--ui-3)}
+.hm-mcount{font-weight:400}
+.hm-fact{background:none;box-shadow:none;padding:12px 0 0;border-top:2px dotted var(--ui-3)}
+.hm-tag{font-weight:400}
+.hm-btn{font-weight:400;box-shadow:inset 0 2px 0 var(--gold-l),inset 0 -3px 0 var(--gold-d),0 0 0 2px var(--ui-0)}
+.hm-btn:disabled,.hm-btn.done{background:var(--ui-1);color:var(--muted)!important;box-shadow:inset 0 0 0 2px var(--ui-3)}
+.hm-btn2{background:var(--ui-1);box-shadow:inset 0 0 0 2px var(--ui-3);font-weight:400}
+.hm-btn2.on{background:var(--gold);color:var(--ui-0);box-shadow:inset 0 2px 0 var(--gold-l)}
+/* 도감 · 이웃: 아이템 칸 */
+.hm-cgrid{gap:4px}
+.hm-cell{background:none;box-shadow:inset 0 0 0 2px var(--ui-2)}
+.hm-cell.got{background:var(--ui-1);box-shadow:inset 0 0 0 2px var(--ui-3)}
+.hm-cell.got.r3{box-shadow:inset 0 0 0 2px var(--gold)}
+.hm-cn{font-weight:400}
+.hm-mini{background:var(--ui-1)}
+.hm-ncard{background:none;box-shadow:inset 0 0 0 2px var(--ui-2)}
+.hm-ncard:hover{background:var(--ui-1);box-shadow:inset 0 0 0 2px var(--gold)}
+.hm-ncard b{font-weight:400}
+.hm-old{box-shadow:none;border-top:2px dotted var(--ui-3)}
+/* 바닥 시트도 같은 대화 상자 */
+.hm-sbox{background:var(--ink)!important;box-shadow:var(--dlg)!important}
+.hm-lcard{background:none;box-shadow:none;border-bottom:2px dotted var(--ui-2);padding:10px 0}
+.hm-lcard.r3{box-shadow:none;border-bottom-color:var(--gold)}
+.hm-name{background:var(--ui-1);box-shadow:inset 0 -2px 0 var(--ui-3)}
+.hm-name:focus-within{box-shadow:inset 0 -2px 0 var(--gold)}
+@media (max-width:760px){.hm-side{padding:12px 12px 14px}.hm-view{box-shadow:0 2px 0 var(--ui-3),0 4px 0 var(--ui-7),0 6px 0 var(--ui-0)}}

@@ -7,42 +7,45 @@ h1,h2,h3,h4{margin:0}
 p{margin:0}
 :focus-visible{outline:var(--u) solid var(--accent);outline-offset:var(--u)}
 
-/* ---------- 소개 (practice/) ---------- */
-.about{max-width:860px;gap:calc(var(--u)*16);padding-top:calc(var(--u)*14);padding-bottom:calc(var(--u)*10)}
-.about-hero h1{font-size:48px;margin:6px 0 16px}
-.about-hero .lede{font-size:16px;line-height:1.75;color:var(--lav-3);max-width:34em;text-wrap:pretty}
-.about-sec{display:grid;gap:16px}
-.about-sec h2{font-size:32px;font-weight:800;color:var(--accent)}
-.about-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(var(--u)*5)}
-.about-steps li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start;padding:calc(var(--u)*7);background:var(--night)}
-.about-steps .step-no{font-family:var(--f-pix);font-size:12px;font-weight:700;letter-spacing:0;color:var(--ink);background:var(--accent);padding:2px 8px;line-height:1.5}
-.about-steps div{display:grid;gap:10px;justify-items:start}
-.about-steps h3{font-size:16px;font-weight:800;color:var(--paper);line-height:1.3}
-.about-steps p{font-size:16px;line-height:1.75;color:var(--lav-3)}
-.about-note{font-size:12px;line-height:1.75;color:var(--muted);max-width:46em;font-family:var(--f-pix)}
-.about-maker{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between;padding:calc(var(--u)*7);background:var(--night)}
-.about-maker p{font-size:16px;line-height:1.7;color:var(--lav-3);max-width:32em}
-.about-maker b{color:var(--paper);font-size:16px}
-.cr-h{font-size:12px;font-weight:700;letter-spacing:0;color:var(--lav-2);margin-top:6px;font-family:var(--f-pix)}
-.credits{list-style:none;margin:0;padding:0;display:grid}
-.credits li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;align-items:baseline;padding:12px 0;border-top:1px solid rgba(166,128,209,.25)}
-.credits li:first-child{border-top:0}
-.cr-note{color:var(--paper);font-weight:700;font-size:16px;text-decoration:none}
-.cr-note:hover{color:var(--accent)}
-.cr-cat{grid-column:1;grid-row:2;font-size:12px;color:var(--muted);font-family:var(--f-pix)}
-.cr-links{grid-column:2;grid-row:1/3;display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:flex-end;font-size:12px;font-family:var(--f-pix)}
-.cr-links a,.cr-list a{color:var(--accent);font-weight:600;text-underline-offset:3px}
-.cr-list{margin:0;padding:0;list-style:none;display:grid;gap:8px;font-size:12px;line-height:1.7;color:var(--lav-3);font-family:var(--f-pix)}
+/* ---------- 소개 (practice/) — 크레딧 화면: 지역 제목 카드 + 검은 대화 상자 ---------- */
+.about{max-width:760px;gap:28px;padding-top:40px;padding-bottom:56px}
+.ab-area h1{margin:0;display:inline-block;font:400 32px/40px var(--f-body);color:var(--c-title);text-shadow:0 3px 0 #000;padding-bottom:6px;background:linear-gradient(var(--c-title),var(--c-title)) left bottom/100% 2px no-repeat}
+.ab-area p{margin:8px 0 0;font:400 12px/16px var(--f-pix);color:var(--muted)}
+.ab-box{display:grid;gap:12px;justify-items:start;background:var(--ink);box-shadow:inset 0 0 0 2px var(--ui-7),inset 0 0 0 4px var(--ui-3),0 0 0 2px var(--ui-0);padding:20px 24px 22px}
+.ab-who{margin:0;font:400 12px/16px var(--f-pix);color:var(--muted)}
+.ab-who::before{content:"◆ ";color:var(--ember)}
+.ab-line{font:400 16px/28px var(--f-body);color:var(--c-title);max-width:34em;text-wrap:pretty}
+.ab-small{font:400 12px/20px var(--f-pix);color:var(--muted);max-width:46em}
+.ab-menu{list-style:none;margin:0;padding:0;display:grid;width:100%}
+.ab-menu li+li{border-top:2px dotted var(--ui-3)}
+.ab-item{position:relative;display:grid;gap:2px;padding:10px 8px 10px 26px;text-decoration:none;color:var(--c-body)}
+.ab-item::before{content:"▶";position:absolute;left:6px;top:12px;font:400 12px/20px var(--f-pix);color:transparent}
+.ab-item b{font:400 16px/24px var(--f-body);color:var(--c-title)}
+.ab-item span{font:400 16px/26px var(--f-body);color:var(--c-body)}
+.ab-item:hover,.ab-item:focus-visible{outline:0;background:var(--ui-1)}
+.ab-item:hover::before,.ab-item:focus-visible::before{color:var(--gold)}
+.ab-item:hover b,.ab-item:focus-visible b{color:var(--gold)}
+.ab-maker .px-btn{margin-top:4px}
+.ab-sub{margin:6px 0 0;font:400 12px/16px var(--f-pix);color:var(--lav-2)}
+.about .credits{list-style:none;margin:0;padding:0;display:grid;width:100%}
+.about .credits li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;align-items:baseline;padding:10px 0;border-top:2px dotted var(--ui-3)}
+.about .credits li:first-child{border-top:0}
+.cr-note{color:var(--c-title);font:400 16px/24px var(--f-body);text-decoration:none}
+.cr-note:hover,.cr-note:focus-visible{color:var(--gold);outline:0}
+.cr-cat{grid-column:1;grid-row:2;font:400 12px/16px var(--f-pix);color:var(--muted)}
+.cr-links{grid-column:2;grid-row:1/3;display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:flex-end;font:400 12px/16px var(--f-pix)}
+.cr-links a,.cr-list a{color:var(--lav-2);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}
+.cr-links a:hover,.cr-list a:hover,.cr-links a:focus-visible,.cr-list a:focus-visible{color:var(--gold);outline:0}
+.cr-list{margin:0;padding:0;list-style:none;display:grid;gap:8px;font:400 12px/20px var(--f-pix);color:var(--c-body)}
+.ab-privacy{padding:0 4px}
 
 @media (max-width:760px){
-  .about{gap:calc(var(--u)*18)}
-  .about-steps{grid-template-columns:1fr}
-  .about-steps li{padding:calc(var(--u)*8)}
-  .about-maker{padding:calc(var(--u)*8)}
-  .credits li{grid-template-columns:1fr}
+  .about{gap:22px;padding-top:28px}
+  .ab-area h1{font-size:16px;line-height:24px;padding-bottom:4px}
+  .ab-box{padding:16px 16px 18px}
+  .about .credits li{grid-template-columns:1fr}
   .cr-links{grid-column:1;grid-row:auto;justify-content:flex-start;margin-top:4px}
   .cr-links a{padding:4px 0}
 }
-.about-steps h3 a{color:inherit;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:var(--u)}
 /* 픽셀 글꼴 크기: 좁은 화면에서는 한 단계 작게 (snapfonts.py) */
-@media (max-width:760px){.about-hero h1{font-size:32px}.about-sec h2{font-size:16px}}
+
