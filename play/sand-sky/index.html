@@ -10,7 +10,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400..800&display=swap" rel="stylesheet">
-<style>
+<style>@font-face{font-family:"NeoDunggeunmo Pro";src:url("../../assets/fonts/NeoDunggeunmoPro-Regular.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Galmuri11";src:url("../../assets/fonts/Galmuri11.woff2") format("woff2");font-weight:100 600;font-display:swap}
+@font-face{font-family:"Galmuri11";src:url("../../assets/fonts/Galmuri11-Bold.woff2") format("woff2");font-weight:700 900;font-display:swap}
+@font-face{font-family:"Galmuri9";src:url("../../assets/fonts/Galmuri9.woff2") format("woff2");font-weight:100 900;font-display:swap}
+
 @font-face{font-family:"Pretendard Variable";font-weight:45 920;font-style:normal;font-display:swap;src:url("../../assets/fonts/PretendardVariable.woff2") format("woff2-variations"),url("../../assets/fonts/PretendardVariable.woff2") format("woff2")}
 /* 회화적 픽셀 어드벤처: 디더링 밤하늘 위에 PC-98 식 장식 테두리 패널. 위 = 장면 창 + 대사창 | 목표, 가운데 = 넣은 순서, 아래 = 카드(아치 그림) 또는 결과, 맨 아래 = 결말 그림 도감. 그림은 모두 저해상도로 그려 확대한다. */
 :root{
@@ -274,32 +278,32 @@ html:not([data-lang="en"]) body [lang="en"],html[data-lang="en"] body [lang="ko"
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 /* ---------- 사이트 공통 머리띠 + 행성 줄 ---------- */
-header.site-header{display:block;position:relative;z-index:60;background:rgba(7,5,26,.96);border-bottom:3px solid #2f2475;height:auto;min-height:0;padding:0;margin:0;gap:0;box-shadow:none;border-radius:0;width:auto;max-width:none}
+header.site-header{display:block;position:relative;z-index:60;background:rgba(7,5,26,.96);border-bottom:3px solid #4a3c73;height:auto;min-height:0;padding:0;margin:0;gap:0;box-shadow:none;border-radius:0;width:auto;max-width:none}
 nav.stage-bar{display:block;height:auto;min-height:0;padding:0;margin:0}
 .site-header .px-wrap{max-width:1140px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:18px;min-height:56px;flex-wrap:nowrap}
-.site-brand{display:flex;align-items:center;gap:10px;min-height:40px;text-decoration:none;color:#fffbea;font-family:"Pretendard Variable",Pretendard,sans-serif;font-weight:800;font-size:16px;letter-spacing:.14em;white-space:nowrap;flex:none}
+.site-brand{display:flex;align-items:center;gap:10px;min-height:40px;text-decoration:none;color:#fffbea;font-family:"NeoDunggeunmo Pro",Galmuri11,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-weight:800;font-size:16px;letter-spacing:0;white-space:nowrap;flex:none}
 .site-brand canvas{width:30px;height:30px;image-rendering:pixelated;flex:none}
 .site-nav{display:flex;gap:4px;flex-wrap:nowrap;margin-left:auto;min-width:0}
-.site-nav a{display:inline-flex;align-items:center;min-height:40px;box-sizing:border-box;font-family:"Pretendard Variable",Pretendard,sans-serif;font-size:14px;font-weight:600;color:#e4e0ff;text-decoration:none;padding:0 10px;line-height:1.2;white-space:nowrap}
+.site-nav a{display:inline-flex;align-items:center;min-height:40px;box-sizing:border-box;font-family:Galmuri11,"NeoDunggeunmo Pro","Apple SD Gothic Neo",sans-serif;font-size:12px;font-weight:600;color:#e4e0ff;text-decoration:none;padding:0 10px;line-height:1.2;white-space:nowrap}
 .site-nav a:hover,.site-nav a[aria-current="page"]{color:#07051a;background:#ffd36e}
-.lang-toggle{display:inline-flex;flex:none;box-shadow:inset 0 0 0 3px #8a7fd6;background:#07051a}
-.lang-toggle button{border:0;background:none;cursor:pointer;font-family:"Pretendard Variable",Pretendard,sans-serif;font-weight:700;font-size:12px;letter-spacing:.08em;color:#b9b0f0;padding:0 10px;min-width:40px;min-height:40px;height:40px;width:auto;box-shadow:none;line-height:1;border-radius:0;margin:0}
+.lang-toggle{display:inline-flex;flex:none;box-shadow:inset 0 0 0 3px #a680d1;background:#07051a}
+.lang-toggle button{border:0;background:none;cursor:pointer;font-family:Galmuri11,"NeoDunggeunmo Pro","Apple SD Gothic Neo",sans-serif;font-weight:700;font-size:12px;letter-spacing:0;color:#b9b0f0;padding:0 10px;min-width:40px;min-height:40px;height:40px;width:auto;box-shadow:none;line-height:1;border-radius:0;margin:0}
 .lang-toggle button[aria-pressed="true"]{background:#ff8a4c;color:#07051a}
-.stage-bar{position:relative;z-index:59;background:#0e0a2a;border-bottom:2px solid #221a5e}
-.stage-bar .px-wrap{max-width:1140px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:6px;min-height:40px;flex-wrap:nowrap;font-family:"Pretendard Variable",Pretendard,sans-serif;font-size:13px;color:#b9b0f0;white-space:nowrap}
+.stage-bar{position:relative;z-index:59;background:#0a0818;border-bottom:2px solid #2b2245}
+.stage-bar .px-wrap{max-width:1140px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:6px;min-height:40px;flex-wrap:nowrap;font-family:Galmuri11,"NeoDunggeunmo Pro","Apple SD Gothic Neo",sans-serif;font-size:12px;color:#b9b0f0;white-space:nowrap}
 .stage-bar a{display:inline-flex;align-items:center;justify-content:center;min-height:40px;min-width:40px;box-sizing:border-box;color:#e4e0ff;text-decoration:none;padding:0 9px;font-weight:600;flex:none}
 .stage-bar a:hover{background:#ffd36e;color:#07051a}
 .stage-bar .sb-mid{margin:0 auto;display:flex;gap:6px;align-items:center;min-width:0;overflow:hidden}
 .stage-bar .sb-title{overflow:hidden;text-overflow:ellipsis}
 .stage-bar b{color:#ffd36e;font-weight:800}
-.stage-bar .dots{display:inline-flex;gap:3px;margin-left:6px}.stage-bar .dots i{width:7px;height:7px;background:#2f2475;display:block}.stage-bar .dots i.on{background:#ffd36e}.stage-bar .dots i.cur{box-shadow:0 0 0 2px #ff8a4c}
+.stage-bar .dots{display:inline-flex;gap:3px;margin-left:6px}.stage-bar .dots i{width:7px;height:7px;background:#4a3c73;display:block}.stage-bar .dots i.on{background:#ffd36e}.stage-bar .dots i.cur{box-shadow:0 0 0 2px #ff8a4c}
 .stage-bar .s{display:none}
 @media (max-width:760px){
  .site-header .px-wrap{gap:6px;padding:0 8px 0 10px;min-height:44px}
- .site-brand{font-size:13px;letter-spacing:.1em;gap:7px}.site-brand canvas{width:24px;height:24px}
- .site-nav{gap:0}.site-nav a{padding:0 8px;font-size:13px}
- .lang-toggle{box-shadow:inset 0 0 0 2px #8a7fd6}.lang-toggle button{padding:0 6px;min-width:36px;font-size:11px}
- .stage-bar .px-wrap{padding:0 4px;gap:0;font-size:12.5px}
+ .site-brand{font-size:12px;letter-spacing:0;gap:7px;font-family:Galmuri11,"NeoDunggeunmo Pro","Apple SD Gothic Neo",sans-serif}.site-brand canvas{width:24px;height:24px}
+ .site-nav{gap:0}.site-nav a{padding:0 8px;font-size:12px;font-family:Galmuri11,"NeoDunggeunmo Pro","Apple SD Gothic Neo",sans-serif}
+ .lang-toggle{box-shadow:inset 0 0 0 2px #a680d1}.lang-toggle button{padding:0 6px;min-width:36px;font-size:12px;font-family:Galmuri11,"NeoDunggeunmo Pro","Apple SD Gothic Neo",sans-serif}
+ .stage-bar .px-wrap{padding:0 4px;gap:0;font-size:12px;font-family:Galmuri11,"NeoDunggeunmo Pro","Apple SD Gothic Neo",sans-serif}
  .stage-bar a{padding:0 8px}
  .stage-bar .sb-title,.stage-bar .dots{display:none}
  .stage-bar .l{display:none}.stage-bar .s{display:inline}
@@ -311,6 +315,25 @@ html[data-lang="en"] body [lang="ko"]{display:none!important}
 
 /* 사이트판: 시제품 표기와 작가용 기록 단추는 방문자에게 보이지 않는다 */
 body > footer{display:none}
+
+/* ── 새 UI: 본 사이트 pixel.css 머리띠와 같은 모양 (snapgames.py) ── */
+header.site-header{background:rgba(0,0,0,.94);border-bottom:0;box-shadow:0 2px 0 #c9b2e6,0 4px 0 #4a3c73,0 6px 0 #000}
+.site-brand{font-family:"NeoDunggeunmo Pro",Galmuri11,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-weight:400;letter-spacing:0;color:#fff3d6}
+.site-nav a{position:relative;font-family:"NeoDunggeunmo Pro",Galmuri11,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:16px;font-weight:400;color:#ebe8ff;padding:0 10px 0 22px}
+.site-nav a::before{content:"\25B6";position:absolute;left:6px;top:50%;transform:translateY(-50%);font-size:12px;line-height:1;color:transparent}
+.site-nav a:hover,.site-nav a[aria-current="page"]{color:#fff3d6;background:none}
+.site-nav a:hover::before,.site-nav a[aria-current="page"]::before{color:#ffd36e}
+.lang-toggle{box-shadow:inset 0 0 0 2px #604b95,0 0 0 2px #000;background:#000}
+.lang-toggle button{font-family:Galmuri11,"NeoDunggeunmo Pro","Apple SD Gothic Neo",sans-serif;font-size:12px;font-weight:400;letter-spacing:0}
+.stage-bar{background:#000;border-bottom:0;box-shadow:0 2px 0 #4a3c73}
+.stage-bar a:hover{background:#4a3c73;color:#fff3d6}
+.stage-bar .dots i{background:#4a3c73}
+.ca-guide .box{background:#000;box-shadow:inset 0 0 0 2px #c9b2e6,inset 0 0 0 4px #4a3c73,0 0 0 2px #000}
+.ca-guide .hd,.ca-guide .ft{border-color:#2b2245;background:transparent}
+.ca-guide .go{box-shadow:inset 0 2px 0 #fff4c8,inset 0 -3px 0 #c98a2e,0 0 0 2px #000}
+.ca-guide .go:hover{filter:none;box-shadow:inset 0 2px 0 #fff4c8,inset 0 -3px 0 #c98a2e,0 0 0 2px #000,0 0 0 4px #fff3d6}
+.ca-guide .x:hover{background:#4a3c73;color:#fff3d6}
+@media (max-width:760px){.site-nav a{padding:0 4px 0 14px;font-family:Galmuri11,"NeoDunggeunmo Pro","Apple SD Gothic Neo",sans-serif;font-size:12px}.site-nav a::before{left:3px;font-size:10px}}
 </style>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script><script defer src="/_vercel/insights/script.js"></script>
 <script src="/track.js"></script>
