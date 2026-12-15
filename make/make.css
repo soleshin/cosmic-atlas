@@ -1,5 +1,5 @@
 /* 내 행성 만들기: 위에 큰 픽셀 장면, 아래 조작 셋(별 · 거리 · 대기). 글은 최소, 모양과 색으로 보여 준다. */
-body[data-planet="make"]{--accent:#ffd36e;--accent-2:#ff8a4c}
+body[data-planet="make"]{--accent:#f0df80;--accent-2:#e792c1}
 .mk{display:grid;gap:calc(var(--u)*6);max-width:1080px;padding-top:calc(var(--u)*5);padding-bottom:calc(var(--u)*12)}
 .mk-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
@@ -12,10 +12,10 @@ body[data-planet="make"]{--accent:#ffd36e;--accent-2:#ff8a4c}
 .mk-hud{position:absolute;inset:8px 8px auto 8px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}
 .mk-globe{display:flex;align-items:center;gap:6px;min-width:0;max-width:55%}
 .mk-globe canvas{width:44px;height:44px;flex:none;image-rendering:pixelated}
-.mk-globe>span{display:grid;min-width:0;line-height:1.25;text-shadow:0 2px 0 rgba(7,5,26,.95)}
+.mk-globe>span{display:grid;min-width:0;line-height:1.25;text-shadow:0 2px 0 rgba(5,4,12,.95)}
 .mk-globe b{font-size:12px;font-weight:800;color:var(--paper);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--f-pix)}
 .mk-globe small{display:none;font-size:12px;font-weight:700;color:var(--lav-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--f-pix)}
-.mk-temp{display:grid;justify-items:end;gap:3px;text-shadow:0 2px 0 rgba(7,5,26,.95),0 0 10px rgba(7,5,26,.7)}
+.mk-temp{display:grid;justify-items:end;gap:3px;text-shadow:0 2px 0 rgba(5,4,12,.95),0 0 10px rgba(5,4,12,.7)}
 .mk-temp b{font-size:48px;font-weight:900;line-height:1;letter-spacing:0;color:var(--paper)}
 .mk-temp b small{font-size:.5em;font-weight:800;margin-left:2px;color:var(--lav-3)}
 .mk-state{font-size:12px;font-weight:800;padding:3px 8px;color:var(--ink);background:var(--paper);text-shadow:none;font-family:var(--f-pix)}
@@ -27,9 +27,9 @@ body[data-planet="make"]{--accent:#ffd36e;--accent-2:#ff8a4c}
 @keyframes mkPop{0%{transform:translate(-50%,-30%) scale(.6);opacity:0}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
 .mk-pop canvas{width:35px;height:35px;image-rendering:pixelated}
 .mk-pop span{display:grid;line-height:1.2}
-.mk-pop small{font-size:12px;font-weight:800;letter-spacing:0;color:#b8501f;font-family:var(--f-pix)}
+.mk-pop small{font-size:12px;font-weight:800;letter-spacing:0;color:#b4679d;font-family:var(--f-pix)}
 .mk-pop b{font-size:16px;font-weight:900}
-.mk-browse{position:absolute;left:8px;right:8px;bottom:8px;display:grid;gap:4px;padding:10px 40px 10px 12px;background:rgba(7,5,26,.86);color:var(--lav-3)}
+.mk-browse{position:absolute;left:8px;right:8px;bottom:8px;display:grid;gap:4px;padding:10px 40px 10px 12px;background:rgba(5,4,12,.86);color:var(--lav-3)}
 .mk-browse small{font-size:12px;font-weight:700;color:var(--accent);font-family:var(--f-pix)}
 .mk-browse p{margin:0;font-size:16px;line-height:1.5;font-weight:600;color:var(--paper);display:flex;gap:8px;align-items:baseline;overflow-wrap:anywhere}
 .mk-browse .px-tag{flex:none}
@@ -44,7 +44,7 @@ body[data-planet="make"]{--accent:#ffd36e;--accent-2:#ff8a4c}
 .mk-tile{display:grid;gap:1px;padding:7px 8px;background:var(--night);min-width:0}
 .mk-tile small{font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--f-pix)}
 .mk-tile b{font-size:16px;font-weight:800;color:var(--paper);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mk-tile.on{box-shadow:inset 0 calc(var(--u)*-1) 0 #55d3a6}.mk-tile.on b{color:#7ff0c4}
+.mk-tile.on{box-shadow:inset 0 calc(var(--u)*-1) 0 #8aaea1}.mk-tile.on b{color:#7ff0c4}
 .mk-tile.on2{box-shadow:inset 0 calc(var(--u)*-1) 0 var(--accent)}.mk-tile.on2 b{color:var(--accent)}
 
 /* 별 · 대기 고르기 */
@@ -170,7 +170,7 @@ html[data-lang="en"] .mk-line input[type=text]{padding-left:86px}
 .mk-bar{display:flex;align-items:center;gap:8px;min-width:0;min-height:44px}
 .mk-bartitle{flex:1;min-width:0;font-size:16px;font-weight:900;color:var(--paper);text-shadow:var(--title-shadow);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mk-bartitle small{font-size:12px;font-weight:700;color:var(--muted);margin-left:6px;font-family:var(--f-pix)}
-.mk-barbtn{appearance:none;border:0;cursor:pointer;flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;background:rgba(7,5,26,.6);color:var(--lav-3);font:inherit;font-size:12px;font-weight:700;text-decoration:none;box-shadow:inset 0 0 0 var(--u) var(--lav)}
+.mk-barbtn{appearance:none;border:0;cursor:pointer;flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;background:rgba(5,4,12,.6);color:var(--lav-3);font:inherit;font-size:12px;font-weight:700;text-decoration:none;box-shadow:inset 0 0 0 var(--u) var(--lav)}
 .mk-barbtn:hover{color:var(--paper);box-shadow:inset 0 0 0 var(--u) var(--accent)}
 .mk-barbtn.is-back::before{content:"";width:8px;height:8px;border-left:3px solid var(--accent);border-bottom:3px solid var(--accent);transform:rotate(45deg);margin-right:2px}
 .mk-steps{list-style:none;margin:0;padding:0;flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;min-width:0}
@@ -239,7 +239,7 @@ a.mk-card{text-decoration:none}
 .mk.has-home .mk-stage{grid-template-columns:minmax(0,1fr)}
 
 /* 완성 연출 */
-.mk-cele{position:fixed;inset:0;z-index:60;display:grid;place-items:center;align-content:center;gap:18px;background:rgba(7,5,26,.88);cursor:pointer;animation:mkCele .3s steps(3)}
+.mk-cele{position:fixed;inset:0;z-index:60;display:grid;place-items:center;align-content:center;gap:18px;background:rgba(5,4,12,.88);cursor:pointer;animation:mkCele .3s steps(3)}
 @keyframes mkCele{from{opacity:0}}
 .mk-cele-fx{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
 .mk-cele-p{position:relative;width:240px;height:240px;image-rendering:pixelated}

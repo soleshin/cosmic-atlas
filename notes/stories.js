@@ -15,10 +15,10 @@
   /* ---- 픽셀 그림 (7×7) ---- */
   var PAL = { y: '#ffd36e', Y: '#fff4c8', o: '#ff8a4c', w: '#fff3d6', p: '#ff9ec4', P: '#ffd6ea', s: '#8fd8ff', S: '#dff6ff', l: '#b6aeea', v: '#8a7fd6', g: '#c8e87a', t: '#7fe0d0', k: '#07051a', r: '#ff6b6b' };
   var TAGS = {
-    know:    { c: '#ffd36e', ko: '알게 된 것', en: 'I learned', px: ['..yyy..', '.yYYyy.', 'yYyyyyy', 'yyyyyyy', '.yyyyy.', '..lll..', '..lll..'] },
-    imagine: { c: '#ff9ec4', ko: '상상', en: 'I imagine', px: ['...p..P', '...p...', '..pPp..', 'ppPwPpp', '..pPp..', '...p...', 'P..p...'] },
-    ask:     { c: '#8fd8ff', ko: '궁금한 것', en: 'I wonder', px: ['..sss..', '.sS..s.', '.....s.', '...ss..', '...s...', '.......', '...s...'] },
-    hi:      { c: '#b6aeea', ko: '인사', en: 'Hello', px: ['.......', '.lllll.', 'lwlwlwl', 'lllllll', '.lllll.', '.l.....', 'l......'] }
+    know:    { c: '#f0df80', ko: '알게 된 것', en: 'I learned', px: ['..yyy..', '.yYYyy.', 'yYyyyyy', 'yyyyyyy', '.yyyyy.', '..lll..', '..lll..'] },
+    imagine: { c: '#e792c1', ko: '상상', en: 'I imagine', px: ['...p..P', '...p...', '..pPp..', 'ppPwPpp', '..pPp..', '...p...', 'P..p...'] },
+    ask:     { c: '#a2b8cb', ko: '궁금한 것', en: 'I wonder', px: ['..sss..', '.sS..s.', '.....s.', '...ss..', '...s...', '.......', '...s...'] },
+    hi:      { c: '#b59edc', ko: '인사', en: 'Hello', px: ['.......', '.lllll.', 'lwlwlwl', 'lllllll', '.lllll.', '.l.....', 'l......'] }
   };
   var ORDER = ['know', 'imagine', 'ask'];
   var ICONS = [ // 방명록의 모양 i (guestbook.js 와 같은 그림)

@@ -8,17 +8,19 @@
 @font-face{font-family:"Galmuri9";src:url("assets/fonts/Galmuri9.woff2") format("woff2");font-weight:100 900;font-display:swap}
 :root{
   --u:3px;
-  --ink:#07051a; --night:#0a0818; --deep:#17113f; --violet:#4a3c73; --violet-2:#604b95; --violet-3:#8b6bc3;
+  --ink:#05040c; --night:#0a0818; --deep:#0c0e23; --violet:#4a3c73; --violet-2:#604b95; --violet-3:#8b6bc3;
   /* UI 틀 램프 (PC-98 라벤더): 0 검정 · 1~2 어둠 · 3~4 선 · 5~6 밝은 선 */
   --ui-0:#000000; --ui-1:#1a1230; --ui-2:#2b2245; --ui-3:#4a3c73; --ui-4:#604b95; --ui-5:#8b6bc3; --ui-6:#a680d1; --ui-7:#c9b2e6;
   /* 글자 색은 3단: 제목 --paper(따뜻한 크림) · 본문 --lav-3(연보라빛 흰색) · 보조 --muted/--lav-2(차분한 라벤더). 강조는 --gold 하나. */
-  --lav:#a680d1; --lav-2:#b6aeea; --lav-3:#ebe8ff; --paper:#fff3d6; --muted:#a59ddc;
+  --lav:#a680d1; --lav-2:#b59edc; --lav-3:#e1cfe4; --paper:#ece4ce; --muted:#a69cbc;
   --c-title:var(--paper); --c-body:var(--lav-3); --c-sub:var(--muted); --c-key:var(--gold);
   /* 크기 4단과 라벨 자간, 제목 그림자(한 가지: 아래로 딱 한 칸) */
   --fs-title:32px; --fs-sub:16px; --fs-body:16px; --fs-label:12px; --ls-label:0;
   --title-shadow:0 2px 0 #000;
-  --gold:#ffd36e; --gold-d:#c98a2e; --gold-l:#fff4c8; --ember:#ff8a4c; --ember-d:#b8501f; --ember-l:#ffc49a;
-  --rose:#ff5fa2; --rose-l:#ffb0d0; --teal:#55d3a6;
+  --gold:#f0df80; --gold-d:#b89a48; --gold-l:#fff6d0; --ember:#e792c1; --ember-d:#b4679d; --ember-l:#efc1e1;
+  /* 새 UI 색 체계: 선택·링크·주 단추 = 노랑(--gold) · 반짝임 = 분홍(--pink, 예전 이름 --ember) · 정보 = 청록 · 경고·도장 = 연어 */
+  --pink:#e792c1; --pink-d:#b4679d; --pink-l:#efc1e1; --info:#8aaea1; --salmon:#ed9c95;
+  --rose:#ed9c95; --rose-l:#f6c9c4; --teal:#8aaea1;
   /* 행성이 바꿔 끼우는 주인공 색 (기본: 사이트 공통) */
   --accent:var(--gold); --accent-d:var(--gold-d); --accent-l:var(--gold-l);
   --accent-2:var(--ember); --accent-2-d:var(--ember-d); --accent-2-l:var(--ember-l);
@@ -84,7 +86,7 @@ html[data-lang="en"] body [lang="ko"]{display:none!important}
    background-clip:text 를 못 쓰는 브라우저에서는 크림 단색 + 같은 그림자. 본문·보조 글자는 언제나 단색. */
 .px-title{font-family:var(--f-body);font-weight:400;letter-spacing:0;line-height:1.25;text-wrap:balance;color:var(--c-title);text-shadow:var(--title-shadow)}
 @supports ((-webkit-background-clip:text) or (background-clip:text)){
-  .px-title{background:linear-gradient(180deg,var(--c-title) 0%,var(--c-title) 38%,var(--accent-l,var(--c-title)) 62%,var(--accent) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 2px 0 #000);padding-bottom:.06em}
+  .px-title{background:linear-gradient(180deg,#ffffff 0%,var(--c-title) 42%,var(--pink-l) 74%,var(--pink) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 2px 0 #000);padding-bottom:.06em}
   .px-title.is-lav{background:linear-gradient(180deg,#fff 0%,var(--lav-3) 45%,var(--lav-2) 100%);-webkit-background-clip:text;background-clip:text}
 }
 .px-title.is-lav{color:var(--c-body)}
@@ -111,15 +113,7 @@ html[data-lang="en"] body [lang="ko"]{display:none!important}
 .site-footer .wordmark{font-family:var(--f-body);font-weight:400;font-size:16px;letter-spacing:0;color:var(--lav-2)}
 .site-footer a{color:var(--lav-2)}
 
-/* 행성별 주인공 색 (제안값). 그림 팔레트는 행성마다 따로 정한다. */
-[data-planet="green-star"]{--accent:#c8eb85;--accent-d:#7fa84a;--accent-l:#eefbd2;--accent-2:#6fd6a4;--accent-2-d:#2f8f68;--accent-2-l:#c4f2db}
-[data-planet="salt-clouds"]{--accent:#f6b8d4;--accent-d:#c47898;--accent-l:#fff0f7;--accent-2:#e6e0ff;--accent-2-d:#9a8fd6;--accent-2-l:#ffffff}
-[data-planet="sand-cycle"]{--accent:#ffd36e;--accent-d:#c98a2e;--accent-l:#fff4c8;--accent-2:#ff8a4c;--accent-2-d:#b8501f;--accent-2-l:#ffc49a}
-[data-planet="apep"]{--accent:#ffb35a;--accent-d:#b8741f;--accent-l:#ffe2b8;--accent-2:#ff6a4c;--accent-2-d:#a8352a;--accent-2-l:#ffb8a6}
-[data-planet="janus"]{--accent:#8fe3ff;--accent-d:#3f8fb0;--accent-l:#dff8ff;--accent-2:#ff9bd0;--accent-2-d:#b05a8a;--accent-2-l:#ffd6ec}
-[data-planet="long-pulse"]{--accent:#8dffb8;--accent-d:#3fae6e;--accent-l:#dcffe9;--accent-2:#b98cff;--accent-2-d:#6e4bc8;--accent-2-l:#e6d8ff}
-[data-planet="iron-rain"]{--accent:#b8c8ff;--accent-d:#6f80c4;--accent-l:#eef2ff;--accent-2:#ff7a3d;--accent-2-d:#b0451a;--accent-2-l:#ffbf9a}
-[data-planet="carbon-world"]{--accent:#fff27a;--accent-d:#bfb030;--accent-l:#fffbd0;--accent-2:#d0d0e0;--accent-2-d:#8a8aa6;--accent-2-l:#ffffff}
+/* 행성별 UI 강조색은 쓰지 않는다: UI 색은 사이트 전체가 하나(위 :root). 행성의 색은 그림 안에만 있다. */
 
 /* 방명록으로 가는 띠 (홈 · 게임 목록) */
 .gb-banner{display:flex;align-items:center;gap:14px;margin-top:calc(var(--u)*8);padding:16px 18px;text-decoration:none;color:var(--c-title);background:var(--night);box-shadow:inset 0 0 0 2px var(--ui-7),inset 0 0 0 4px var(--ui-3),0 0 0 2px var(--ui-0)}

@@ -9,7 +9,7 @@ body.home{background:var(--ink);word-break:keep-all;overflow-wrap:break-word;ove
 
 /* 머리띠: 비행 화면 위에 고정. 아래로 내려가면 바탕이 찬다 */
 .home .site-header{position:fixed;left:0;right:0;top:0;background:transparent;border-bottom-color:transparent;backdrop-filter:none}
-.home.below-space .site-header{background:rgba(7,5,26,.94);border-bottom-color:var(--violet)}
+.home.below-space .site-header{background:rgba(5,4,12,.94);border-bottom-color:var(--violet)}
 
 /* ---------- 우주 비행 ---------- */
 #journey{position:relative;height:990vh;height:990svh}
@@ -22,12 +22,12 @@ body.home{background:var(--ink);word-break:keep-all;overflow-wrap:break-word;ove
 
 .stop{position:absolute;left:0;right:0;bottom:78px;z-index:30;padding:0 20px;text-align:center;display:flex;flex-direction:column;align-items:center}
 .stop-label{font:600 var(--fs-label)/1.4 var(--f-pix);letter-spacing:0;color:var(--lav-2);display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 10px;text-shadow:var(--title-shadow)}
-.stop-label b{color:var(--hue,var(--c-key));font-weight:700}
+.stop-label b{color:var(--c-key);font-weight:700}
 .stop-label i{font-style:normal}
 .stop-label span{color:var(--lav-2);padding-left:12px;position:relative}
-.stop-label span::before{content:"";position:absolute;left:0;top:50%;width:var(--u);height:var(--u);margin-top:calc(var(--u)*-.5);background:var(--hue,var(--lav))}
+.stop-label span::before{content:"";position:absolute;left:0;top:50%;width:var(--u);height:var(--u);margin-top:calc(var(--u)*-.5);background:var(--pink)}
 .stop-label em{font-style:normal;color:var(--c-key)}
-.stop-name{font-size:var(--fs-title);--accent:var(--hue);--accent-l:var(--hue);margin-top:10px!important;max-width:19em}
+.stop-name{font-size:var(--fs-title);margin-top:10px!important;max-width:19em}
 .stop-line{font:500 12px/1.5 var(--f-pix);letter-spacing:0;color:var(--lav-2);margin-top:8px!important;text-shadow:var(--title-shadow)}
 .stop-actions{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px;margin-top:20px}
 .stop-actions .px-btn{min-height:46px;min-width:8.5em}

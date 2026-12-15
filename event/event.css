@@ -13,7 +13,7 @@
 @keyframes ev-blink{50%{opacity:.25}}
 
 .ev-panel{position:absolute;left:0;top:calc(100% + 8px);z-index:45;width:min(372px,calc(100vw - 24px));max-height:calc(100vh - 150px);max-height:calc(100svh - 150px);overflow:auto;overscroll-behavior:contain;
-  background:var(--night);box-shadow:0 0 0 var(--u) var(--violet-3),0 0 0 calc(var(--u)*2) var(--ink),0 12px 0 rgba(7,5,26,.5);padding:16px 16px 14px;color:var(--c-body)}
+  background:var(--night);box-shadow:0 0 0 var(--u) var(--violet-3),0 0 0 calc(var(--u)*2) var(--ink),0 12px 0 rgba(5,4,12,.5);padding:16px 16px 14px;color:var(--c-body)}
 .ev-panel[hidden]{display:none}
 .ev-panel p{margin:0}
 .ev-head{position:relative;padding-right:40px}

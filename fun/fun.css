@@ -3,7 +3,7 @@
 @font-face{font-family:"Galmuri11";src:url("../assets/fonts/Galmuri11-Bold.woff2") format("woff2");font-weight:700 900;font-display:swap}
 @font-face{font-family:"Galmuri9";src:url("../assets/fonts/Galmuri9.woff2") format("woff2");font-weight:100 900;font-display:swap}
 /* COSMIC ATLAS 재미 층(fun.js 가 붙인다). 게임 페이지는 자체 변수라 여기서 색을 따로 정한다. 장식 테두리 없음, 픽셀 한 칸 그림자만. */
-.cf-root{--cf-ink:#07051a;--cf-night:#0a0818;--cf-deep:#17113f;--cf-violet:#4a3c73;--cf-v3:#8b6bc3;--cf-lav:#b6aeea;--cf-text:#ebe8ff;--cf-paper:#fff3d6;--cf-gold:#ffd36e;--cf-ember:#ff8a4c;--cf-muted:#a59ddc;
+.cf-root{--cf-ink:#05040c;--cf-night:#0a0818;--cf-deep:#0c0e23;--cf-violet:#4a3c73;--cf-v3:#8b6bc3;--cf-lav:#b59edc;--cf-text:#e1cfe4;--cf-paper:#ece4ce;--cf-gold:#f0df80;--cf-ember:#e792c1;--cf-muted:#a69cbc;
   font-family:"NeoDunggeunmo Pro",Galmuri11,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-synthesis:none;--f-pix:Galmuri11,"NeoDunggeunmo Pro",sans-serif;--f-tiny:Galmuri9,Galmuri11,sans-serif;font-variant-numeric:tabular-nums}
 .cf-root *{box-sizing:border-box}
 .cf-root canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block}

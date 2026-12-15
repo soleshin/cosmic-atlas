@@ -146,7 +146,7 @@
 .st-tags{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(var(--u)*3)}
 .st-tag{--tc:var(--accent);display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:6px 8px;text-decoration:none;color:var(--lav-3);font-weight:700;font-size:16px;line-height:1.25;background:var(--ink);box-shadow:inset 0 0 0 var(--u) color-mix(in srgb,var(--tc) 55%,transparent),inset 0 calc(var(--u)*-1) 0 calc(var(--u)*1) color-mix(in srgb,var(--tc) 30%,transparent);position:relative}
 .st-tag:hover,.st-tag:focus-visible{color:var(--ink);background:var(--tc);box-shadow:none}
-.st-tag.is-q{color:var(--ink);background:var(--tc);box-shadow:inset 0 calc(var(--u)*-1) 0 rgba(7,5,26,.35)}
+.st-tag.is-q{color:var(--ink);background:var(--tc);box-shadow:inset 0 calc(var(--u)*-1) 0 rgba(5,4,12,.35)}
 .st-tag.is-q .st-tag-ic{background:var(--ink)}
 .st-tag:active{transform:translateY(var(--u))}
 .st-tag-ic{display:grid;place-items:center;width:30px;height:30px;flex:none;background:#1a1230}
