@@ -1,5 +1,5 @@
 /* COSMIC ATLAS 홈 — Eastward식 게임 화면 (타이틀 · 관측 지도 · 일시정지 메뉴).
-   색과 글꼴은 pixel.css 토큰 그대로. 말풍선만 크림색(#ece4ce) 위 짙은 글자 — 게임 속 대화창 문법. */
+   색과 글꼴은 pixel.css 토큰 그대로. 말풍선도 사이트의 검은 대화 상자(라벤더 두 줄)와 같은 모양. */
 html,body{height:100%}
 body.home2{margin:0;overflow:hidden;background:#07051a;color:var(--c-body);font-family:var(--f-body)}
 .home2 [hidden]{display:none!important}
@@ -61,8 +61,8 @@ body.home2{margin:0;overflow:hidden;background:#07051a;color:var(--c-body);font-
 .node-tag{font:400 12px/16px var(--f-pix);color:var(--lav-3);white-space:nowrap;text-shadow:0 2px 0 #000;padding:2px 6px}
 .node-tag b{font-weight:400;color:var(--muted);margin-right:2px}
 .node-tag em{font-style:normal;color:var(--muted);margin-left:2px}
-.node.on .node-tag{color:#1a1230;text-shadow:none;background:var(--paper);box-shadow:0 0 0 2px #2b2245,0 0 0 4px #000}
-.node.on .node-tag b,.node.on .node-tag em{color:#6e6582}
+.node.on .node-tag{color:var(--c-title);text-shadow:none;background:var(--ink);box-shadow:inset 0 0 0 2px var(--ui-3),0 0 0 2px var(--ui-0)}
+.node.on .node-tag b,.node.on .node-tag em{color:var(--muted)}
 .node::before{content:"▼";position:absolute;left:50%;top:-22px;transform:translateX(-50%);font:400 12px/16px var(--f-pix);color:var(--gold);text-shadow:0 2px 0 #000;opacity:0}
 .node.on::before{opacity:1;animation:bob 1s steps(2) infinite}
 @keyframes bob{50%{transform:translate(-50%,-4px)}}
@@ -83,25 +83,26 @@ body.home2{margin:0;overflow:hidden;background:#07051a;color:var(--c-body);font-
 .route button.on{background:var(--gold);color:var(--ui-0);box-shadow:inset 0 2px 0 var(--gold-l),inset 0 -2px 0 var(--gold-d),0 0 0 2px var(--ui-0)}
 .route button:hover,.route button:focus-visible{outline:0;color:var(--c-title);box-shadow:inset 0 0 0 2px var(--ui-0),inset 0 0 0 4px var(--ui-5),0 0 0 2px var(--ui-0)}
 .route button.on:hover,.route button.on:focus-visible{color:var(--ui-0);box-shadow:inset 0 2px 0 var(--gold-l),inset 0 -2px 0 var(--gold-d),0 0 0 2px var(--ui-0),0 0 0 4px var(--c-title)}
-.hover-tag{position:fixed;z-index:5;margin:0;transform:translate(-50%,-100%);pointer-events:none;font:400 12px/16px var(--f-pix);color:#1a1230;background:var(--paper);padding:2px 6px;box-shadow:0 0 0 2px #2b2245,0 0 0 4px #000;white-space:nowrap}
-.hover-tag b{font-weight:400;color:#6e6582;margin-right:2px}
-.bubble.side-l::after,.bubble.side-r::after{bottom:auto;top:calc(var(--tail-y,40px) - 12px - 9px);left:auto;right:auto;width:30px;height:18px}
-.bubble.side-l::after{left:-33px;transform:rotate(90deg)}
-.bubble.side-r::after{right:-33px;transform:rotate(-90deg)}
+.hover-tag{position:fixed;z-index:5;margin:0;transform:translate(-50%,-100%);pointer-events:none;font:400 12px/16px var(--f-pix);color:var(--c-title);background:var(--ink);padding:3px 8px;box-shadow:inset 0 0 0 2px var(--ui-3),0 0 0 2px var(--ui-0);white-space:nowrap}
+.hover-tag b{font-weight:400;color:var(--gold);margin-right:2px}
+.bubble.side-l::after,.bubble.side-r::after{bottom:auto;top:calc(var(--tail-y,40px) - 8px);left:auto;right:auto}
+.bubble.side-l::after{left:-17px;transform:rotate(90deg)}
+.bubble.side-r::after{right:-17px;transform:rotate(-90deg)}
 
 /* 말풍선 — 크림 바탕, 위에 회색 이름, 아래 짙은 대사, 꼬리는 고른 행성 쪽 */
-.bubble{position:fixed;z-index:6;width:340px;box-sizing:border-box;border:12px solid transparent;border-image:url("assets/ui/bubble.png") 4 fill / 12px stretch;image-rendering:pixelated;padding:2px 6px 4px;color:#1a1230}
-.bubble::after{content:"";position:absolute;left:calc(var(--tail,170px) - 12px - 15px);bottom:-27px;width:30px;height:18px;background:url("assets/ui/bubble-tail.png") 0 0/30px 18px;image-rendering:pixelated}
-.bubble.below::after{bottom:auto;top:-27px;background-image:url("assets/ui/bubble-tail-up.png")}
-.b-name{margin:0 0 4px;font:400 12px/16px var(--f-pix);color:#958ca5}
-.b-text{margin:0;font:400 16px/26px var(--f-body);color:#1a1230;min-height:52px;word-break:keep-all}
-.b-opts{list-style:none;margin:10px 0 0;padding:8px 0 0;border-top:2px dotted #cfc4b4;display:flex;flex-direction:column}
-.b-opts a,.b-opts button,.b-off{position:relative;display:block;width:100%;text-align:left;border:0;background:none;cursor:pointer;font:400 16px/30px var(--f-body);color:#4a3c73;text-decoration:none;padding:0 0 0 22px;box-sizing:border-box}
+.bubble{position:fixed;z-index:6;width:340px;box-sizing:border-box;background:var(--ink);box-shadow:inset 0 0 0 2px var(--ui-7),inset 0 0 0 4px var(--ui-3),0 0 0 2px var(--ui-0);padding:14px 18px 12px;color:var(--c-body)}
+.bubble::after{content:"";position:absolute;left:calc(var(--tail,170px) - 13px);bottom:-12px;width:26px;height:16px;background:url("assets/ui/talk-tail.png") 0 0/26px 16px;image-rendering:pixelated}
+.bubble.below::after{bottom:auto;top:-12px;transform:scaleY(-1)}
+.b-name{margin:0 0 6px;font:400 12px/16px var(--f-pix);color:var(--muted)}
+.b-name::before{content:"◆ ";color:var(--ember)}
+.b-text{margin:0;font:400 16px/26px var(--f-body);color:var(--c-title);min-height:52px;word-break:keep-all}
+.b-opts{list-style:none;margin:10px 0 0;padding:8px 0 0;border-top:2px dotted var(--ui-3);display:flex;flex-direction:column}
+.b-opts a,.b-opts button,.b-off{position:relative;display:block;width:100%;text-align:left;border:0;background:none;cursor:pointer;font:400 16px/30px var(--f-body);color:var(--c-body);text-decoration:none;padding:0 0 0 22px;box-sizing:border-box}
 .b-opts a::before,.b-opts button::before{content:"▶";position:absolute;left:2px;top:0;font:400 12px/30px var(--f-pix);color:transparent}
-.b-opts a:hover,.b-opts a:focus,.b-opts button:hover,.b-opts button:focus{outline:0;color:#000}
-.b-opts a:hover::before,.b-opts a:focus::before,.b-opts button:hover::before,.b-opts button:focus::before{color:#b4679d}
-.b-opts a:focus-visible,.b-opts button:focus-visible{background:#e0d6bf}
-.b-off{cursor:default;color:#958ca5}
+.b-opts a:hover,.b-opts a:focus,.b-opts button:hover,.b-opts button:focus{outline:0;color:var(--gold)}
+.b-opts a:hover::before,.b-opts a:focus::before,.b-opts button:hover::before,.b-opts button:focus::before{color:var(--gold)}
+.b-opts a:focus-visible,.b-opts button:focus-visible{background:var(--ui-1)}
+.b-off{cursor:default;color:var(--muted)}
 .b-off::before{content:"·";position:absolute;left:6px}
 
 /* ───── 일시정지 메뉴 ───── */
@@ -159,7 +160,7 @@ body.home2{margin:0;overflow:hidden;background:#07051a;color:var(--c-body);font-
   .route button::after{top:12px;width:3px}
   .is-3d .route{left:auto;right:12px;transform:none}
   .node-tag{font-size:10px;line-height:14px;font-family:var(--f-tiny)}
-  .bubble{left:8px!important;right:8px;bottom:calc(64px + env(safe-area-inset-bottom,0px));top:auto!important;width:auto;border-width:8px;border-image-width:8px}
+  .bubble{left:8px!important;right:8px;bottom:calc(64px + env(safe-area-inset-bottom,0px));top:auto!important;width:auto;padding:12px 14px 10px}
   .bubble::after{display:none}
   .m-panel{border-width:12px;border-image-width:12px;padding:2px 4px 4px;max-height:calc(100dvh - 24px)}
   .menu{padding:12px}
