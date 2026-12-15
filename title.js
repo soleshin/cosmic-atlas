@@ -24,6 +24,9 @@ const prog = id => (window.cosmicStageProgress ? window.cosmicStageProgress(id) 
 const RM = matchMedia('(prefers-reduced-motion: reduce)');
 let still = RM.matches; RM.addEventListener && RM.addEventListener('change', e => { still = e.matches; });
 const narrow = () => innerWidth < 720;
+/* 3D 픽셀 우주(world3d.js)가 켜지면 그쪽을 무대로 쓰고, WebGL이 없으면 아래 2D 하늘·지도로 그린다 */
+const W3 = window.CosmicWorld, USE3D = !!(W3 && document.getElementById('world') && W3.init(document.getElementById('world')));
+if (USE3D){ document.body.classList.add('is-3d'); W3.setStill(still); RM.addEventListener && RM.addEventListener('change', e => W3.setStill(e.matches)); }
 
 /* ───────── 그림: 예전 홈의 밤하늘 (색·모양 그대로) ───────── */
 const canvas = $('#sky2'), ctx = canvas.getContext('2d');
@@ -179,6 +182,7 @@ function layoutMap(){
   });
 }
 function labelMap(){
+  if (USE3D){ labelRoute(); return; }
   worlds.forEach((w, i) => {
     const p = prog(w.id), state = !w.open ? T({ ko: '준비 중', en: 'Soon' }) : p.clear ? '★' : '';
     w.node.querySelector('.node-tag').innerHTML = `<b>${pad(i + 1)}</b> ${esc(gameName(w))}${state ? ` <em>${esc(state)}</em>` : ''}`;
@@ -189,6 +193,7 @@ function labelMap(){
   $('#areaSub').innerHTML = `<span>${esc(T({ ko: '게임', en: 'Games' }))} <b>${openN}</b>/${N}</span><span>★ <b>${done}</b></span>`;
 }
 function select(i){
+  if (USE3D){ sel = Math.max(0, Math.min(N - 1, i)); if (bubbleOpen && W3.arrived !== sel) hideBubble(); W3.goTo(sel); labelRoute(); return; }
   sel = (i + N) % N;
   worlds.forEach((w, j) => { w.node.classList.toggle('on', j === sel); w.node.setAttribute('aria-current', j === sel ? 'true' : 'false'); });
   if (bubbleOpen) fillBubble();
@@ -210,7 +215,18 @@ function fillBubble(){
   placeBubble();
 }
 function placeBubble(){
-  const b = $('#bubble'); if (narrow()){ b.style.left = b.style.top = ''; b.classList.add('is-sheet'); b.classList.remove('below'); return; }
+  const b = $('#bubble');
+  if (USE3D && !narrow()){ // 고른 행성 곁(오른쪽, 자리가 없으면 왼쪽)에 띄우고 꼬리를 행성 쪽으로
+    const a = W3.anchor(sel); if (!a) return; b.classList.remove('is-sheet', 'below');
+    const bw = b.offsetWidth, bh = b.offsetHeight, gap = 30; let x = a.x + a.r + gap, side = 'l';
+    if (x + bw > innerWidth - 16){ x = a.x - a.r - gap - bw; side = 'r'; }
+    x = Math.max(16, Math.min(innerWidth - bw - 16, x));
+    const y = Math.max(92, Math.min(innerHeight - bh - 64, a.y - bh / 2));
+    b.style.left = Math.round(x) + 'px'; b.style.top = Math.round(y) + 'px';
+    b.classList.toggle('side-l', side === 'l'); b.classList.toggle('side-r', side === 'r');
+    b.style.setProperty('--tail-y', Math.round(Math.max(18, Math.min(bh - 30, a.y - y))) + 'px'); return;
+  }
+  if (narrow()){ b.style.left = b.style.top = ''; b.classList.add('is-sheet'); b.classList.remove('below'); return; }
   b.classList.remove('is-sheet');
   const r = worlds[sel].node.firstChild.getBoundingClientRect(), bw = b.offsetWidth, bh = b.offsetHeight;
   let x = r.left + r.width / 2 - bw / 2, y = r.top - bh - 18, below = false;
@@ -219,8 +235,9 @@ function placeBubble(){
   b.style.left = Math.round(x) + 'px'; b.style.top = Math.round(y) + 'px';
   b.style.setProperty('--tail', Math.round(r.left + r.width / 2 - x) + 'px'); b.classList.toggle('below', below);
 }
-function openBubble(){ bubbleOpen = true; const b = $('#bubble'); b.hidden = false; fillBubble(); requestAnimationFrame(() => { placeBubble(); const f = b.querySelector('[data-b]'); f && f.focus(); }); }
-function closeBubble(){ bubbleOpen = false; $('#bubble').hidden = true; clearTimeout(typeTimer); worlds[sel].node.focus(); }
+function hideBubble(){ bubbleOpen = false; $('#bubble').hidden = true; clearTimeout(typeTimer); }
+function openBubble(){ if (USE3D && W3.arrived !== sel){ W3.goTo(sel); return; } bubbleOpen = true; const b = $('#bubble'); b.hidden = false; fillBubble(); requestAnimationFrame(() => { placeBubble(); const f = b.querySelector('[data-b]'); f && f.focus(); }); }
+function closeBubble(){ hideBubble(); const f = USE3D ? $(`#route [data-i="${sel}"]`) : worlds[sel].node; f && f.focus(); }
 
 /* 일시정지 메뉴: 탭(도감 · 게임 · 내 행성 · 방명록 · 설정) */
 const TABS = [{ ko: '행성 도감', en: 'Codex' }, { ko: '게임', en: 'Games' }, { ko: '내 행성', en: 'My Planet' }, { ko: '방명록', en: 'Guestbook' }, { ko: '설정', en: 'Settings' }];
@@ -246,13 +263,14 @@ function renderMenu(){
   body.querySelectorAll('canvas[data-thumb]').forEach(cv => { const s = narrow() ? 28 : 36; cv.width = cv.height = s; cv.style.width = cv.style.height = s * 2 + 'px'; drawPlanet(cv, worlds[+cv.dataset.thumb].id, 1.7 + +cv.dataset.thumb * .7); });
 }
 function openMenu(tab){ if (typeof tab === 'number') menuTab = tab; menuOpen = true; if (bubbleOpen) closeBubble(); $('#menu').hidden = false; renderMenu(); $(`#menuTabs [data-tab="${menuTab}"]`).focus(); document.body.classList.add('menu-open'); }
-function closeMenu(){ menuOpen = false; $('#menu').hidden = true; document.body.classList.remove('menu-open'); const f = mode === 'map' ? worlds[sel].node : titleItems()[titleIdx]; f && f.focus(); }
+function closeMenu(){ menuOpen = false; $('#menu').hidden = true; document.body.classList.remove('menu-open'); const f = mode === 'map' ? (USE3D ? $(`#route [data-i="${sel}"]`) : worlds[sel].node) : titleItems()[titleIdx]; f && f.focus(); }
 
 function setMode(m, push = true){
   mode = m; document.body.dataset.mode = m;
   $('#titleScreen').hidden = m !== 'title'; $('#mapScreen').hidden = m !== 'map';
-  if (m === 'map'){ layoutMap(); labelMap(); select(sel); requestAnimationFrame(() => worlds[sel].node.focus()); }
-  else { if (bubbleOpen) closeBubble(); requestAnimationFrame(() => { const it = titleItems()[titleIdx]; it && it.focus(); }); }
+  if (USE3D){ W3.setMode(m); if (m === 'map'){ labelRoute(); W3.goTo(sel); requestAnimationFrame(() => { const f = $(`#route [data-i="${sel}"]`); f && f.focus({ preventScroll: true }); }); } else { hideBubble(); hideHover(); requestAnimationFrame(() => { const it = titleItems()[titleIdx]; it && it.focus(); }); } }
+  else if (m === 'map'){ layoutMap(); labelMap(); select(sel); requestAnimationFrame(() => worlds[sel].node.focus()); }
+  else if (!USE3D){ if (bubbleOpen) closeBubble(); requestAnimationFrame(() => { const it = titleItems()[titleIdx]; it && it.focus(); }); }
   if (push){ const h = m === 'map' ? '#map' : ''; if (location.hash !== h) history.pushState(null, '', h || location.pathname); }
   window.caTrack && caTrack('home_mode', { m }, { once: 1 });
 }
@@ -287,19 +305,74 @@ addEventListener('keydown', e => {
   if (k === 'Escape'){ e.preventDefault(); if (bubbleOpen) closeBubble(); else openMenu(); return; }
   if (mode === 'title'){
     if (k === 'ArrowDown' || k === 'ArrowUp'){ e.preventDefault(); titleMove(k === 'ArrowDown' ? 1 : -1); }
+    else if (USE3D && k === 'PageDown'){ e.preventDefault(); setMode('map'); }
   } else if (mode === 'map'){
     if (bubbleOpen){ if (k === 'ArrowDown' || k === 'ArrowUp'){ e.preventDefault(); const it = [...$('#bubble').querySelectorAll('[data-b]')], i = it.indexOf(document.activeElement); it[(i + (k === 'ArrowDown' ? 1 : -1) + it.length) % it.length].focus(); }
-      else if (k === 'ArrowLeft' || k === 'ArrowRight'){ e.preventDefault(); select(sel + (k === 'ArrowRight' ? 1 : -1)); } return; }
-    if (k === 'ArrowRight' || k === 'ArrowDown'){ e.preventDefault(); select(sel + 1); worlds[sel].node.focus(); }
-    else if (k === 'ArrowLeft' || k === 'ArrowUp'){ e.preventDefault(); select(sel - 1); worlds[sel].node.focus(); }
+      else if (k === 'ArrowLeft' || k === 'ArrowRight' || k === 'PageDown' || k === 'PageUp'){ e.preventDefault(); select(sel + (k === 'ArrowRight' || k === 'PageDown' ? 1 : -1)); } return; }
+    const fwd = k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown', back = k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp';
+    if (USE3D && (fwd || back)){ e.preventDefault(); if (back && sel === 0 && W3.arrived === 0) setMode('title'); else select(sel + (fwd ? 1 : -1)); const f = $(`#route [data-i="${sel}"]`); f && f.focus({ preventScroll: true }); }
+    else if (fwd){ e.preventDefault(); select(sel + 1); worlds[sel].node.focus(); }
+    else if (back){ e.preventDefault(); select(sel - 1); worlds[sel].node.focus(); }
   }
 });
 addEventListener('popstate', () => { if (menuOpen) closeMenu(); setMode(location.hash === '#map' ? 'map' : 'title', false); });
+
+/* ───────── 3D 무대 전용: 아래 길 표시 · 지역 제목 카드 · 휠/밀기/누르기 · 도착하면 말풍선 ───────── */
+function buildRoute(){
+  const r = $('#route'); if (!r) return;
+  r.innerHTML = worlds.map((w, i) => `<button type="button" data-i="${i}"><span>${pad(i + 1)}</span></button>`).join('');
+  r.querySelectorAll('[data-i]').forEach(b => b.addEventListener('click', () => { const i = +b.dataset.i; if (i === sel && W3.arrived === i) openBubble(); else select(i); }));
+  labelRoute();
+}
+function labelRoute(){
+  $$('#route [data-i]').forEach(b => { const i = +b.dataset.i, w = worlds[i], p = prog(w.id);
+    b.classList.toggle('on', i === sel); b.classList.toggle('done', !!p.clear); b.classList.toggle('is-off', !w.open);
+    b.setAttribute('aria-current', i === sel ? 'true' : 'false'); b.setAttribute('aria-label', `${pad(i + 1)} ${gameName(w)} · ${w.st.planet}`); b.title = `${pad(i + 1)} ${gameName(w)}`; });
+  if (W3.arrived < 0){ const openN = worlds.filter(w => w.open).length, done = worlds.filter(w => prog(w.id).clear).length;
+    $('#areaTitle').innerHTML = esc(T({ ko: '관측 지도', en: 'Star Map' }));
+    $('#areaSub').innerHTML = `<span>${esc(T({ ko: '게임', en: 'Games' }))} <b>${openN}</b>/${N}</span><span>★ <b>${done}</b></span>`; }
+}
+function showArea(i, quiet){ // Eastward식 지역 제목 카드: 도착할 때마다 새로 그려진다
+  const w = worlds[i], p = prog(w.id), card = $('.area');
+  $('#areaTitle').textContent = gameName(w);
+  $('#areaSub').innerHTML = `<span><b>${pad(i + 1)}</b>/${N}</span><span>${esc(w.st.planet)}</span>${p.clear ? '<span>★</span>' : ''}`;
+  card.classList.remove('away'); if (!quiet){ card.classList.remove('in'); void card.offsetWidth; card.classList.add('in'); }
+}
+let hoverI = -1;
+function hideHover(){ hoverI = -1; const h = $('#hoverTag'); if (h) h.hidden = true; document.body.style.cursor = ''; }
+function placeHover(){ const h = $('#hoverTag'), a = hoverI >= 0 && W3.anchor(hoverI); if (!a){ hideHover(); return; }
+  h.style.left = Math.round(a.x) + 'px'; h.style.top = Math.round(a.y - a.r - 14) + 'px'; }
+if (USE3D){
+  W3.on('arrive', i => { if (mode !== 'map') return; sel = i; labelRoute(); showArea(i); openBubble(); window.caTrack && caTrack('world_arrive', { id: worlds[i].id }); });
+  W3.on('leave', () => { if (bubbleOpen) hideBubble(); $('.area').classList.add('away'); });
+  W3.on('move', () => { if (bubbleOpen && !narrow()) placeBubble(); if (hoverI >= 0) placeHover(); });
+  const onStage = e => e.target === document.body || e.target.matches('.t-screen, .m-screen, .nodes, .t-top, .hud');
+  let wheelAcc = 0, wheelT = 0;
+  addEventListener('wheel', e => { // 스크롤 한 번 = 다음 행성 (orbyte처럼 스크롤로 날아간다)
+    if (menuOpen || e.target.closest('.menu')) return;
+    wheelAcc += e.deltaY; if (Math.abs(wheelAcc) < 40) return;
+    const now = performance.now(), d = Math.sign(wheelAcc); wheelAcc = 0; if (now - wheelT < 650) return; wheelT = now;
+    if (mode === 'title'){ if (d > 0) setMode('map'); }
+    else if (d < 0 && sel === 0) setMode('title'); else select(sel + d);
+  }, { passive: true });
+  let ts = null;
+  addEventListener('touchstart', e => { ts = e.touches.length === 1 && !e.target.closest('.bubble, .menu, .hud, .route, .t-menu') ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
+  addEventListener('touchend', e => { if (!ts || menuOpen) return; const t = e.changedTouches[0], dx = t.clientX - ts[0], dy = t.clientY - ts[1]; ts = null;
+    const big = Math.max(Math.abs(dx), Math.abs(dy)); if (big < 44) return; const d = Math.abs(dy) > Math.abs(dx) ? (dy < 0 ? 1 : -1) : (dx < 0 ? 1 : -1);
+    if (mode === 'title'){ if (d > 0) setMode('map'); } else if (d < 0 && sel === 0) setMode('title'); else select(sel + d); }, { passive: true });
+  addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || menuOpen) return; const i = onStage(e) ? W3.pick(e.clientX, e.clientY) : -1;
+    if (i === hoverI) return; hoverI = i; const h = $('#hoverTag');
+    if (i < 0 || (mode === 'map' && i === sel && bubbleOpen)){ hideHover(); return; }
+    h.innerHTML = `<b>${pad(i + 1)}</b> ${esc(gameName(worlds[i]))}`; h.hidden = false; placeHover(); document.body.style.cursor = 'pointer'; });
+  addEventListener('click', e => { if (menuOpen || !onStage(e)) return; const i = W3.pick(e.clientX, e.clientY); if (i < 0) return;
+    hideHover(); sel = i; if (mode === 'title') setMode('map'); else if (W3.arrived === i) openBubble(); else select(i); });
+}
 
 /* ───────── 시작 ───────── */
 let lastSky = 0, lastPl = 0;
 function resize(){
   vw = innerWidth; vh = innerHeight; U = PX.unit();
+  if (USE3D){ drawLogo(); if (mode === 'map' && bubbleOpen) placeBubble(); return; }
   CW = Math.ceil(vw / U); CH = Math.ceil(vh / U); canvas.width = CW; canvas.height = CH;
   img = ctx.createImageData(CW, CH); buf = new Uint32Array(img.data.buffer); paintBase();
   const count = vw < 600 ? [40, 20, 6] : [72, 34, 9]; stars = [];
@@ -311,16 +384,17 @@ function resize(){
 function tick(t){
   requestAnimationFrame(tick);
   if (document.hidden) return;
+  if (USE3D) return;
   if (!still && t - lastPl > 120){ lastPl = t;
     if (mode === 'title') drawPlanet(heroEl, worlds[hero].id, 1.7 + hero * .7 + t / 1000);
     else if (mode === 'map') drawPlanet(worlds[sel].ncv, worlds[sel].id, 1.7 + sel * .7 + t / 1000); }
   if (t - lastSky >= 1000 / 14){ lastSky = t; renderSky(t); }
 }
-buildMap(); labelTitle(); resize();
+if (USE3D) buildRoute(); else buildMap(); labelTitle(); resize();
 let rsz; addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(resize, 120); });
 document.fonts && document.fonts.load('48px "NeoDunggeunmo Pro"', 'COSMIC ATLAS').then(drawLogo);
 setMode(location.hash === '#map' ? 'map' : 'title', false);
 nextShoot = performance.now() + 3500; requestAnimationFrame(tick);
-addEventListener('cosmic:lang', () => { labelTitle(); labelMap(); if (bubbleOpen) fillBubble(); if (menuOpen) renderMenu(); });
+addEventListener('cosmic:lang', () => { labelTitle(); labelMap(); if (USE3D && W3.arrived >= 0) showArea(W3.arrived, true); if (bubbleOpen) fillBubble(); if (menuOpen) renderMenu(); });
 addEventListener('storage', e => { if (e.key === window.COSMIC_PROGRESS_KEY){ labelMap(); if (menuOpen) renderMenu(); } });
 })();

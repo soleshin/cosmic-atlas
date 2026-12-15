@@ -6,6 +6,14 @@ body.home2{margin:0;overflow:hidden;background:#07051a;color:var(--c-body);font-
 .sky2{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;display:block}
 .home2 kbd{display:inline-block;font:400 10px/14px var(--f-tiny);color:var(--lav-3);background:var(--ui-2);padding:0 4px 1px;box-shadow:inset 0 -2px 0 var(--ui-0),0 0 0 1px var(--ui-4);margin-right:4px}
 
+/* 3D 픽셀 우주: 낮은 해상도로 렌더한 캔버스를 정수 배율로 키운다 */
+.world3d{position:fixed;left:0;top:0;z-index:0;display:none}
+.is-3d .world3d{display:block}
+.is-3d .sky2,.is-3d .t-hero,.is-3d .nodes{display:none!important}
+.k3d{display:none}.is-3d .k3d{display:inline}.is-3d .k2d{display:none}
+.is-3d .t-menu{margin-top:auto}
+.is-3d .t-screen{padding-bottom:72px}
+
 /* ───── 타이틀 화면 ───── */
 .t-screen{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;padding:7vh 16px 64px;box-sizing:border-box;overflow-y:auto}
 .t-top{display:flex;flex-direction:column;align-items:center;gap:10px}
@@ -60,6 +68,26 @@ body.home2{margin:0;overflow:hidden;background:#07051a;color:var(--c-body);font-
 @keyframes bob{50%{transform:translate(-50%,-4px)}}
 .node:focus{outline:0}
 .m-keys{position:absolute;right:24px;bottom:16px;margin:0;display:flex;gap:16px;font:400 12px/16px var(--f-pix);color:var(--muted);z-index:3}
+
+/* 3D: 지역 제목 카드는 도착할 때마다 새로 펼쳐진다 */
+.area.in{animation:card-in .42s steps(6) both}
+.area.away{visibility:hidden}
+/* 3D: 아래 가운데 길 표시 — 행성 여덟 곳 */
+.route{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:none;gap:4px;z-index:4;align-items:center}
+.is-3d .route{display:flex}
+.route button{position:relative;border:0;cursor:pointer;width:30px;height:30px;padding:0;background:var(--ui-1);color:var(--muted);font:400 10px/30px var(--f-tiny);box-shadow:inset 0 0 0 2px var(--ui-0),inset 0 0 0 4px var(--ui-3),0 0 0 2px var(--ui-0)}
+.route button::after{content:"";position:absolute;left:calc(100% + 0px);top:14px;width:4px;height:2px;background:var(--ui-3)}
+.route button:last-child::after{display:none}
+.route button.done{color:var(--gold)}
+.route button.is-off{color:#6e6582}
+.route button.on{background:var(--gold);color:var(--ui-0);box-shadow:inset 0 2px 0 var(--gold-l),inset 0 -2px 0 var(--gold-d),0 0 0 2px var(--ui-0)}
+.route button:hover,.route button:focus-visible{outline:0;color:var(--c-title);box-shadow:inset 0 0 0 2px var(--ui-0),inset 0 0 0 4px var(--ui-5),0 0 0 2px var(--ui-0)}
+.route button.on:hover,.route button.on:focus-visible{color:var(--ui-0);box-shadow:inset 0 2px 0 var(--gold-l),inset 0 -2px 0 var(--gold-d),0 0 0 2px var(--ui-0),0 0 0 4px var(--c-title)}
+.hover-tag{position:fixed;z-index:5;margin:0;transform:translate(-50%,-100%);pointer-events:none;font:400 12px/16px var(--f-pix);color:#1a1230;background:var(--paper);padding:2px 6px;box-shadow:0 0 0 2px #2b2245,0 0 0 4px #000;white-space:nowrap}
+.hover-tag b{font-weight:400;color:#6e6582;margin-right:2px}
+.bubble.side-l::after,.bubble.side-r::after{bottom:auto;top:calc(var(--tail-y,40px) - 12px - 9px);left:auto;right:auto;width:30px;height:18px}
+.bubble.side-l::after{left:-33px;transform:rotate(90deg)}
+.bubble.side-r::after{right:-33px;transform:rotate(-90deg)}
 
 /* 말풍선 — 크림 바탕, 위에 회색 이름, 아래 짙은 대사, 꼬리는 고른 행성 쪽 */
 .bubble{position:fixed;z-index:6;width:340px;box-sizing:border-box;border:12px solid transparent;border-image:url("assets/ui/bubble.png") 4 fill / 12px stretch;image-rendering:pixelated;padding:2px 6px 4px;color:#1a1230}
@@ -126,6 +154,10 @@ body.home2{margin:0;overflow:hidden;background:#07051a;color:var(--c-body);font-
   .area p{margin-top:6px;gap:10px}
   .hud-r{flex-direction:column;align-items:flex-end;gap:8px}
   .m-keys{display:none}
+  .route{bottom:16px;gap:3px}
+  .route button{width:26px;height:26px;line-height:26px}
+  .route button::after{top:12px;width:3px}
+  .is-3d .route{left:auto;right:12px;transform:none}
   .node-tag{font-size:10px;line-height:14px;font-family:var(--f-tiny)}
   .bubble{left:8px!important;right:8px;bottom:calc(64px + env(safe-area-inset-bottom,0px));top:auto!important;width:auto;border-width:8px;border-image-width:8px}
   .bubble::after{display:none}

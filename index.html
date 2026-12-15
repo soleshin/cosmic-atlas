@@ -14,6 +14,7 @@
   <script src="editorial.js" defer></script>
   <script src="games/meta.js" defer></script>
   <script src="planets.js" defer></script>
+  <script src="world3d.js" defer></script>
   <script src="title.js" defer></script>
   <script src="event/event.js" defer></script>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script><script defer src="/_vercel/insights/script.js"></script>
@@ -38,6 +39,7 @@
 </head>
 <body class="home2" data-mode="title">
   <h1 class="sr">COSMIC ATLAS <span lang="ko">여덟 천체의 노트와 게임</span><span lang="en">notes and games from eight worlds</span></h1>
+  <canvas id="world" class="world3d px" aria-hidden="true"></canvas>
   <canvas id="sky2" class="sky2 px" aria-hidden="true"></canvas>
 
   <!-- 타이틀 화면: 로고 · 오늘의 행성 · ▶ 메뉴 -->
@@ -54,22 +56,25 @@
       <button type="button" data-act="guest"><span lang="ko">방명록</span><span lang="en">Guestbook</span></button>
       <button type="button" data-act="settings"><span lang="ko">설정</span><span lang="en">Settings</span></button>
     </nav>
-    <p class="t-keys" aria-hidden="true"><span><kbd>↑↓</kbd> <span lang="ko">고르기</span><span lang="en">choose</span></span><span><kbd>Enter</kbd> <span lang="ko">결정</span><span lang="en">select</span></span><span><kbd>Esc</kbd> <span lang="ko">메뉴</span><span lang="en">menu</span></span></p>
+    <p class="t-keys" aria-hidden="true"><span class="k3d"><kbd>Scroll</kbd> <span lang="ko">출발</span><span lang="en">launch</span></span><span><kbd>↑↓</kbd> <span lang="ko">고르기</span><span lang="en">choose</span></span><span><kbd>Enter</kbd> <span lang="ko">결정</span><span lang="en">select</span></span><span><kbd>Esc</kbd> <span lang="ko">메뉴</span><span lang="en">menu</span></span></p>
     <p class="t-copy">© 2026 Sole</p>
   </section>
 
   <!-- 관측 지도: 행성 여덟 곳이 길 위에. 고르면 말풍선 -->
   <section id="mapScreen" class="m-screen" hidden data-i18n-attr="aria-label" data-ko-aria-label="관측 지도" data-en-aria-label="Star map" aria-label="관측 지도">
     <header class="hud">
-      <div class="area"><h2><span lang="ko">관측 지도</span><span lang="en">Star Map</span></h2><p id="areaSub"></p></div>
+      <div class="area"><h2 id="areaTitle"><span lang="ko">관측 지도</span><span lang="en">Star Map</span></h2><p id="areaSub"></p></div>
       <div class="hud-r"><div class="ev-home" id="evHome" data-ev-banner></div><button type="button" id="menuBtn" class="hud-btn"><span lang="ko">메뉴</span><span lang="en">Menu</span> <kbd>Esc</kbd></button></div>
     </header>
     <div id="mapNodes" class="nodes"></div>
+    <nav id="route" class="route" data-i18n-attr="aria-label" data-ko-aria-label="행성 여덟 곳" data-en-aria-label="Eight worlds" aria-label="행성 여덟 곳"></nav>
     <div id="bubble" class="bubble" hidden role="dialog" aria-live="polite" data-i18n-attr="aria-label" data-ko-aria-label="행성" data-en-aria-label="World" aria-label="행성">
       <p class="b-name"></p><p class="b-text"></p><ul class="b-opts"></ul>
     </div>
-    <p class="m-keys" aria-hidden="true"><span><kbd>←→</kbd> <span lang="ko">행성 고르기</span><span lang="en">choose a world</span></span><span><kbd>Enter</kbd> <span lang="ko">말 걸기</span><span lang="en">talk</span></span><span><kbd>Esc</kbd> <span lang="ko">메뉴</span><span lang="en">menu</span></span></p>
+    <p class="m-keys" aria-hidden="true"><span class="k3d"><kbd>Scroll</kbd><kbd>←→</kbd> <span lang="ko">날아가기</span><span lang="en">fly</span></span><span class="k2d"><kbd>←→</kbd> <span lang="ko">행성 고르기</span><span lang="en">choose a world</span></span><span><kbd>Enter</kbd> <span lang="ko">말 걸기</span><span lang="en">talk</span></span><span><kbd>Esc</kbd> <span lang="ko">메뉴</span><span lang="en">menu</span></span></p>
   </section>
+
+  <p id="hoverTag" class="hover-tag" hidden></p>
 
   <!-- 일시정지 메뉴 -->
   <div id="menu" class="menu" hidden role="dialog" aria-modal="true" data-i18n-attr="aria-label" data-ko-aria-label="메뉴" data-en-aria-label="Menu" aria-label="메뉴">
