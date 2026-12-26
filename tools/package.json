@@ -1,0 +1,7 @@
+{
+  "name": "cosmic-atlas-tools",
+  "private": true,
+  "type": "module",
+  "scripts": { "build:3d": "node build-3d.mjs" },
+  "dependencies": { "esbuild": "0.28.1", "three": "0.175.0" }
+}

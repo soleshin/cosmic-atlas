@@ -1,0 +1,11 @@
+node_modules/
+.env*
+.vercel/
+__pycache__/
+.DS_Store
+Thumbs.db
+
+# 혼자 볼 메모 (이 저장소는 공개)
+CLAUDE.local.md
+.claude/settings.local.json
+private/
